@@ -3072,7 +3072,600 @@ async function runAllTests() {
     }
   });
 
-  // Test 78: Clean Database Teardown & Synthetic User Cleanup
+  // Test 78: A7 Silent-Device Watchdog - Transition, Parent-friendly Alert & Duplicate Prevention
+  await assertTest('A7 Watchdog: Transitions silent devices, generates parent-friendly alert, and prevents duplicate alerts', async () => {
+    const { DeviceWatchdog } = await import('../services/deviceWatchdog');
+    const watchdog = DeviceWatchdog.getInstance();
+
+    const pEmail = `watchdog_p_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Watchdog Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parent.user.id,
+        name: 'Watchdog Baby',
+        birthDate: new Date(),
+        gender: 'FEMALE',
+      },
+    });
+
+    const testDevId = `DEV_SILENT_${Date.now()}`;
+    const testRegKey = `REG_SILENT_${Date.now()}`;
+
+    // Create device with status ONLINE but lastSeen 4 minutes ago (> 3 mins threshold)
+    const fourMinsAgo = new Date(Date.now() - 4 * 60 * 1000);
+    await prisma.device.create({
+      data: {
+        deviceId: testDevId,
+        deviceName: 'Nursery Cradle Pro',
+        type: 'Smart Cradle',
+        registrationKey: testRegKey,
+        status: 'ONLINE',
+        lastSeen: fourMinsAgo,
+      },
+    });
+
+    await prisma.deviceAssignment.create({
+      data: {
+        deviceId: testDevId,
+        babyId: baby.id,
+      },
+    });
+
+    try {
+      // 1. First sweep: Transition ONLINE -> OFFLINE and create alert
+      const transitioned = await watchdog.checkSilentDevices();
+      if (transitioned === 0) {
+        throw new Error('Watchdog failed to transition silent device to OFFLINE');
+      }
+
+      const updatedDev = await prisma.device.findUnique({ where: { deviceId: testDevId } });
+      if (updatedDev?.status !== 'OFFLINE') {
+        throw new Error(`Expected device status OFFLINE, got ${updatedDev?.status}`);
+      }
+
+      const alerts = await prisma.alert.findMany({
+        where: { deviceId: testDevId, babyId: baby.id, type: 'device_offline' },
+      });
+      if (alerts.length !== 1) {
+        throw new Error(`Expected exactly 1 device_offline alert, found ${alerts.length}`);
+      }
+
+      const alert = alerts[0];
+      if (alert.severity !== 'danger') {
+        throw new Error(`Expected severity 'danger', got '${alert.severity}'`);
+      }
+      if (!alert.message.includes('power') || !alert.message.includes('Wi-Fi')) {
+        throw new Error(`Alert message did not instruct parent to check power and Wi-Fi: "${alert.message}"`);
+      }
+
+      // 2. Duplicate prevention: Second sweep immediately after must NOT create duplicate alert
+      const secondTransitioned = await watchdog.checkSilentDevices();
+      if (secondTransitioned !== 0) {
+        throw new Error(`Second sweep unexpectedly transitioned ${secondTransitioned} devices`);
+      }
+
+      const alertsAfter = await prisma.alert.findMany({
+        where: { deviceId: testDevId, babyId: baby.id, type: 'device_offline' },
+      });
+      if (alertsAfter.length !== 1) {
+        throw new Error(`Duplicate alert created! Expected 1 alert, found ${alertsAfter.length}`);
+      }
+    } finally {
+      await prisma.alert.deleteMany({ where: { deviceId: testDevId } });
+      await prisma.deviceAssignment.deleteMany({ where: { deviceId: testDevId } });
+      await prisma.device.delete({ where: { deviceId: testDevId } }).catch(() => {});
+      await prisma.baby.delete({ where: { id: baby.id } }).catch(() => {});
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 79: A8 Push Notifications - Recipient Resolution Correctness
+  await assertTest('A8 Push Recipients: Strictly resolves Parent, Accepted Caregivers, and Active Temporary Caregivers with alerts', async () => {
+    const { PushService } = await import('../services/pushService');
+    const pushService = PushService.getInstance();
+
+    const pEmail = `push_p_${Date.now()}@maatriva-test.local`;
+    const cgAcceptedEmail = `push_cg_acc_${Date.now()}@maatriva-test.local`;
+    const cgPendingEmail = `push_cg_pen_${Date.now()}@maatriva-test.local`;
+    const tempWithAlertsEmail = `push_temp_yes_${Date.now()}@maatriva-test.local`;
+    const tempNoAlertsEmail = `push_temp_no_${Date.now()}@maatriva-test.local`;
+
+    const parent = await authService.register({ fullName: 'Push Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const cgAccepted = await authService.register({ fullName: 'CG Accepted', email: cgAcceptedEmail, passwordPlain: 'Pass12345!', role: UserRole.CAREGIVER });
+    const cgPending = await authService.register({ fullName: 'CG Pending', email: cgPendingEmail, passwordPlain: 'Pass12345!', role: UserRole.CAREGIVER });
+    const tempWithAlerts = await authService.register({ fullName: 'Temp Alerts Yes', email: tempWithAlertsEmail, passwordPlain: 'Pass12345!', role: UserRole.CAREGIVER });
+    const tempNoAlerts = await authService.register({ fullName: 'Temp Alerts No', email: tempNoAlertsEmail, passwordPlain: 'Pass12345!', role: UserRole.CAREGIVER });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parent.user.id,
+        name: 'Push Baby',
+        birthDate: new Date(),
+        gender: 'FEMALE',
+      },
+    });
+
+    // 1. Accepted permanent caregiver
+    await prisma.caregiver.create({
+      data: {
+        babyId: baby.id,
+        userId: cgAccepted.user.id,
+        status: 'accepted',
+        invitedBy: parent.user.id,
+      },
+    });
+
+    // 2. Pending caregiver (must NOT receive)
+    await prisma.caregiver.create({
+      data: {
+        babyId: baby.id,
+        userId: cgPending.user.id,
+        status: 'pending',
+        invitedBy: parent.user.id,
+      },
+    });
+
+    // 3. Active temporary caregiver WITH canReceiveAlerts = true (MUST receive)
+    await (prisma as any).temporaryCaregiverPermission.create({
+      data: {
+        parentId: parent.user.id,
+        caregiverId: tempWithAlerts.user.id,
+        babyId: baby.id,
+        status: 'ACTIVE',
+        revoked: false,
+        durationMinutes: 60,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        canReceiveAlerts: true,
+      },
+    });
+
+    // 4. Active temporary caregiver WITHOUT canReceiveAlerts = false (must NOT receive)
+    await (prisma as any).temporaryCaregiverPermission.create({
+      data: {
+        parentId: parent.user.id,
+        caregiverId: tempNoAlerts.user.id,
+        babyId: baby.id,
+        status: 'ACTIVE',
+        revoked: false,
+        durationMinutes: 60,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        canReceiveAlerts: false,
+      },
+    });
+
+    try {
+      const recipients = await pushService.resolveRecipients(baby.id);
+
+      // Verify inclusions
+      if (!recipients.includes(parent.user.id)) {
+        throw new Error('Parent was missing from push notification recipients');
+      }
+      if (!recipients.includes(cgAccepted.user.id)) {
+        throw new Error('Accepted caregiver was missing from push notification recipients');
+      }
+      if (!recipients.includes(tempWithAlerts.user.id)) {
+        throw new Error('Temporary caregiver with canReceiveAlerts=true was missing from recipients');
+      }
+
+      // Verify exclusions
+      if (recipients.includes(cgPending.user.id)) {
+        throw new Error('Pending caregiver was improperly included in push recipients');
+      }
+      if (recipients.includes(tempNoAlerts.user.id)) {
+        throw new Error('Temporary caregiver with canReceiveAlerts=false was improperly included');
+      }
+      if (recipients.length !== 3) {
+        throw new Error(`Expected exactly 3 recipients, got ${recipients.length}`);
+      }
+    } finally {
+      await (prisma as any).temporaryCaregiverPermission.deleteMany({ where: { babyId: baby.id } });
+      await prisma.caregiver.deleteMany({ where: { babyId: baby.id } });
+      await prisma.baby.delete({ where: { id: baby.id } });
+      await prisma.user.delete({ where: { id: parent.user.id } });
+      await prisma.user.delete({ where: { id: cgAccepted.user.id } });
+      await prisma.user.delete({ where: { id: cgPending.user.id } });
+      await prisma.user.delete({ where: { id: tempWithAlerts.user.id } });
+      await prisma.user.delete({ where: { id: tempNoAlerts.user.id } });
+    }
+  });
+
+  // Test 80: A8 Push Notifications - Token Upsert, Single Ownership & Dead Token Pruning
+  await assertTest('A8 Push Tokens: Token routes enforce single user ownership and prune dead tokens', async () => {
+    const { PushService } = await import('../services/pushService');
+    const pushService = PushService.getInstance();
+
+    const u1Email = `pushtok_1_${Date.now()}@maatriva-test.local`;
+    const u2Email = `pushtok_2_${Date.now()}@maatriva-test.local`;
+
+    const user1 = await authService.register({ fullName: 'Token User 1', email: u1Email, passwordPlain: 'Pass12345!' });
+    const user2 = await authService.register({ fullName: 'Token User 2', email: u2Email, passwordPlain: 'Pass12345!' });
+
+    const u1Token = jwt.sign({ userId: user1.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const u2Token = jwt.sign({ userId: user2.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const sharedFcmToken = `FCM_DEVICE_TOKEN_SHARED_${Date.now()}`;
+    const deadFcmToken = `FCM_DEAD_TOKEN_${Date.now()}`;
+
+    try {
+      // 1. User 1 registers shared device token
+      const reg1 = await fetch(`http://localhost:${domainPort}/api/notifications/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${u1Token}` },
+        body: JSON.stringify({ token: sharedFcmToken, platform: 'android' }),
+      });
+      if (reg1.status !== 200) {
+        throw new Error(`User 1 token registration failed with status ${reg1.status}`);
+      }
+
+      let check = await prisma.pushToken.findUnique({ where: { token: sharedFcmToken } });
+      if (check?.userId !== user1.user.id) {
+        throw new Error('Token was not assigned to User 1');
+      }
+
+      // 2. User 2 registers the SAME device token (e.g. account switch on same device)
+      // Must take over ownership to prevent token ownership conflict / duplicate dispatch
+      const reg2 = await fetch(`http://localhost:${domainPort}/api/notifications/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${u2Token}` },
+        body: JSON.stringify({ token: sharedFcmToken, platform: 'android' }),
+      });
+      if (reg2.status !== 200) {
+        throw new Error(`User 2 token takeover failed with status ${reg2.status}`);
+      }
+
+      check = await prisma.pushToken.findUnique({ where: { token: sharedFcmToken } });
+      if (check?.userId !== user2.user.id) {
+        throw new Error('Token ownership was not reassigned to User 2');
+      }
+
+      // Register dead token for User 1
+      await prisma.pushToken.create({
+        data: {
+          userId: user1.user.id,
+          token: deadFcmToken,
+          platform: 'ios',
+        },
+      });
+
+      // 3. Prune dead token
+      const pruned = await pushService.removeDeadTokens([deadFcmToken]);
+      if (pruned !== 1) {
+        throw new Error(`Expected 1 dead token pruned, got ${pruned}`);
+      }
+
+      const deadCheck = await prisma.pushToken.findUnique({ where: { token: deadFcmToken } });
+      if (deadCheck) {
+        throw new Error('Dead token still exists after pruning');
+      }
+
+      // Valid token for User 2 must still remain
+      const validCheck = await prisma.pushToken.findUnique({ where: { token: sharedFcmToken } });
+      if (!validCheck) {
+        throw new Error('Valid token was mistakenly pruned');
+      }
+
+      // 4. Test Notification History real DB retrieval
+      await prisma.notificationHistory.create({
+        data: {
+          userId: user2.user.id,
+          title: 'Test Notification',
+          message: 'Battery level low',
+          status: 'sent',
+        },
+      });
+
+      const histRes = await fetch(`http://localhost:${domainPort}/api/notifications/history`, {
+        headers: { Authorization: `Bearer ${u2Token}` },
+      });
+      if (histRes.status !== 200) {
+        throw new Error(`History endpoint returned status ${histRes.status}`);
+      }
+      const histData: any = await histRes.json();
+      if (!histData.data || histData.data.length === 0 || histData.data[0].title !== 'Test Notification') {
+        throw new Error(`Expected real notification history records, got: ${JSON.stringify(histData)}`);
+      }
+    } finally {
+      await prisma.pushToken.deleteMany({ where: { token: { in: [sharedFcmToken, deadFcmToken] } } });
+      await prisma.notificationHistory.deleteMany({ where: { userId: { in: [user1.user.id, user2.user.id] } } });
+      await prisma.user.delete({ where: { id: user1.user.id } });
+      await prisma.user.delete({ where: { id: user2.user.id } });
+    }
+  });
+
+  // Test 81: A9 Authentication Hygiene - Login Timing-Safe Flow
+  await assertTest('A9 Auth Hygiene: Login always executes constant-time bcrypt to prevent user-enumeration leaks', async () => {
+    const unknownEmail = `unknown_nonexistent_${Date.now()}@maatriva-test.local`;
+    const realEmail = `timing_user_${Date.now()}@maatriva-test.local`;
+    const realPass = 'CorrectPassword123!';
+
+    const realUser = await authService.register({ fullName: 'Timing User', email: realEmail, passwordPlain: realPass });
+
+    try {
+      // 1. Unknown user login attempt -> rejected with 401
+      const startUnknown = Date.now();
+      try {
+        await authService.login(unknownEmail, 'WrongPassword123!');
+        throw new Error('Expected unknown user login to fail');
+      } catch (err: any) {
+        if (err.statusCode !== 401 || err.message !== 'Invalid email or password.') {
+          throw new Error(`Expected 401 Invalid email or password, got ${JSON.stringify(err)}`);
+        }
+      }
+      const durationUnknown = Date.now() - startUnknown;
+
+      // 2. Existing user with wrong password attempt -> rejected with 401
+      const startRealWrong = Date.now();
+      try {
+        await authService.login(realEmail, 'WrongPassword123!');
+        throw new Error('Expected wrong password login to fail');
+      } catch (err: any) {
+        if (err.statusCode !== 401 || err.message !== 'Invalid email or password.') {
+          throw new Error(`Expected 401 Invalid email or password, got ${JSON.stringify(err)}`);
+        }
+      }
+      const durationRealWrong = Date.now() - startRealWrong;
+
+      // Bcrypt hash duration is non-zero (typically 40-150ms for 10 rounds) for BOTH flows
+      if (durationUnknown < 20 || durationRealWrong < 20) {
+        throw new Error(`Bcrypt compare was bypassed! durationUnknown=${durationUnknown}ms, durationRealWrong=${durationRealWrong}ms`);
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: realUser.user.id } });
+    }
+  });
+
+  // Test 82: A9 Authentication Hygiene - Email Normalization in updateProfile
+  await assertTest('A9 Auth Hygiene: updateProfile trims and lowercases email to match registration normalization', async () => {
+    const origEmail = `norm_orig_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'Norm User', email: origEmail, passwordPlain: 'Pass12345!' });
+
+    try {
+      // Update with whitespace and mixed-case
+      const rawInputEmail = `   UPDATED_Email_${Date.now()}@MaAtRiVa-TeSt.LoCaL   `;
+      const expectedNormalized = rawInputEmail.trim().toLowerCase();
+
+      const updated = await authService.updateProfile(user.user.id, {
+        email: rawInputEmail,
+      });
+
+      if (updated.email !== expectedNormalized) {
+        throw new Error(`Expected normalized email "${expectedNormalized}", got "${updated.email}"`);
+      }
+
+      // Verify DB record
+      const dbUser = await prisma.user.findUnique({ where: { id: user.user.id } });
+      if (dbUser?.email !== expectedNormalized) {
+        throw new Error(`Database record email was not normalized: "${dbUser?.email}"`);
+      }
+
+      // Can log in with all-caps version of new email
+      const loginRes = await authService.login(expectedNormalized.toUpperCase(), 'Pass12345!');
+      if (!loginRes.accessToken) {
+        throw new Error('Login failed with normalized email');
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 83: A9 Authentication Hygiene - Refresh Token Reuse Detection & Grace Window
+  await assertTest('A9 Auth Hygiene: Refresh token permits 10s grace window and revokes session family on replay', async () => {
+    const pEmail = `reuse_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'Reuse User', email: pEmail, passwordPlain: 'Pass12345!' });
+
+    // Login to establish session family
+    const login = await authService.login(pEmail, 'Pass12345!');
+    const tokenA = login.refreshToken;
+
+    // 1. Initial rotation: tokenA -> tokenB
+    const rotation1 = await authService.refresh(tokenA);
+    const tokenB = rotation1.refreshToken;
+
+    try {
+      // 2. Legitimate race condition (immediate replay <= 10s) -> rejected with 401, does NOT revoke family
+      try {
+        await authService.refresh(tokenA);
+        throw new Error('Expected immediate replayed token to fail with 401');
+      } catch (err: any) {
+        if (err.statusCode !== 401) {
+          throw new Error(`Expected status 401 during grace window, got ${err.statusCode}`);
+        }
+      }
+
+      // Verify tokenB is STILL active and not revoked
+      const rotation2 = await authService.refresh(tokenB);
+      const tokenC = rotation2.refreshToken;
+      if (!tokenC) {
+        throw new Error('Session family was prematurely destroyed during grace window');
+      }
+
+      // 3. Replay outside grace window (> 10s) -> Detect reuse and revoke session family
+      // Artificially age the revokedAt timestamp of tokenA's session to 15 seconds ago
+      const tokenAHash = crypto.createHash('sha256').update(tokenA).digest('hex');
+      await prisma.session.update({
+        where: { tokenHash: tokenAHash },
+        data: { revokedAt: new Date(Date.now() - 15000) },
+      });
+
+      // Presenting replayed tokenA outside grace -> throws TOKEN_REUSE_DETECTED
+      try {
+        await authService.refresh(tokenA);
+        throw new Error('Expected token reuse detection to trigger, but it succeeded');
+      } catch (reuseErr: any) {
+        if (reuseErr.code !== 'TOKEN_REUSE_DETECTED') {
+          throw new Error(`Expected TOKEN_REUSE_DETECTED, got: ${JSON.stringify(reuseErr)}`);
+        }
+      }
+
+      // 4. Verify that tokenC (from the compromised family) was REVOKED
+      try {
+        await authService.refresh(tokenC);
+        throw new Error('Compromised session tokenC was unexpectedly usable after reuse detection');
+      } catch (revokedErr: any) {
+        if (revokedErr.statusCode !== 401) {
+          throw new Error(`Expected status 401 for revoked family token, got ${revokedErr.statusCode}`);
+        }
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 84: A9 Authentication Hygiene - Password Change Revokes Other Sessions
+  await assertTest('A9 Auth Hygiene: Change password requires current password and revokes other active sessions', async () => {
+    const pEmail = `chgpass_${Date.now()}@maatriva-test.local`;
+    const oldPass = 'OldSecretPass123!';
+    const newPass = 'NewSecretPass999!';
+
+    const user = await authService.register({ fullName: 'ChangePass User', email: pEmail, passwordPlain: oldPass });
+
+    // Establish 2 concurrent device sessions
+    const device1 = await authService.login(pEmail, oldPass);
+    const device2 = await authService.login(pEmail, oldPass);
+
+    try {
+      // 1. Wrong current password -> 400
+      try {
+        await authService.changePassword(user.user.id, 'WrongOldPass123!', newPass, device1.refreshToken);
+        throw new Error('Expected wrong current password to fail');
+      } catch (err: any) {
+        if (err.statusCode !== 400) {
+          throw new Error(`Expected status 400 for incorrect current password, got ${err.statusCode}`);
+        }
+      }
+
+      // 2. Correct change password on Device 1
+      const result = await authService.changePassword(user.user.id, oldPass, newPass, device1.refreshToken);
+      if (!result.success) {
+        throw new Error('Password change failed');
+      }
+
+      // 3. Old password fails login
+      try {
+        await authService.login(pEmail, oldPass);
+        throw new Error('Expected old password login to fail');
+      } catch (err: any) {
+        if (err.statusCode !== 401) throw err;
+      }
+
+      // 4. New password succeeds login
+      const newLogin = await authService.login(pEmail, newPass);
+      if (!newLogin.accessToken) throw new Error('Login with new password failed');
+
+      // 5. Device 2 session was REVOKED
+      try {
+        await authService.refresh(device2.refreshToken);
+        throw new Error('Device 2 session was not revoked during password change');
+      } catch (err: any) {
+        if (err.statusCode !== 401) throw err;
+      }
+
+      // 6. Device 1 session remains active
+      const dev1Refresh = await authService.refresh(device1.refreshToken);
+      if (!dev1Refresh.accessToken) {
+        throw new Error('Device 1 session was mistakenly revoked');
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 85: A9 Authentication Hygiene - Forgot Password Single-Use Hashed Token & Expiry
+  await assertTest('A9 Auth Hygiene: Forgot password enforces single-use, 15m expiry, email privacy, and session revocation', async () => {
+    const { EmailService } = await import('../services/emailService');
+    const pEmail = `forgot_${Date.now()}@maatriva-test.local`;
+    const initialPass = 'InitialPass123!';
+    const user = await authService.register({ fullName: 'Forgot User', email: pEmail, passwordPlain: initialPass });
+    const existingSession = await authService.login(pEmail, initialPass);
+
+    try {
+      // 1. Non-existent email -> Returns generic message without leaking existence
+      const nonExistentRes = await authService.forgotPassword('does_not_exist@maatriva-test.local');
+      if (!nonExistentRes.message.includes('If an account with that email exists')) {
+        throw new Error('Forgot password leaked account non-existence');
+      }
+
+      // 2. Real user request -> Identical message
+      const realRes = await authService.forgotPassword(pEmail);
+      if (!realRes.message.includes('If an account with that email exists')) {
+        throw new Error('Forgot password returned non-standard message for real account');
+      }
+
+      // Inspect sent token from the EmailService provider
+      const provider: any = EmailService.getInstance().getProvider();
+      const rawResetToken = provider.lastSentEmail?.resetToken;
+      if (!rawResetToken) {
+        throw new Error('Email provider did not record sent password reset email');
+      }
+
+      // Verify token in DB is stored HASHED (raw token never stored)
+      const tokenHash = crypto.createHash('sha256').update(rawResetToken).digest('hex');
+      const resetRecord = await prisma.passwordResetToken.findUnique({
+        where: { tokenHash },
+      });
+      if (!resetRecord) {
+        throw new Error('Password reset token was not stored hashed in DB');
+      }
+
+      // 3. Test Expiry (artificially expire token)
+      await prisma.passwordResetToken.update({
+        where: { id: resetRecord.id },
+        data: { expiresAt: new Date(Date.now() - 5000) },
+      });
+
+      try {
+        await authService.resetPassword(rawResetToken, 'NewSecurePass123!');
+        throw new Error('Expected expired reset token to fail');
+      } catch (err: any) {
+        if (err.statusCode !== 400 || !err.message.includes('expired')) {
+          throw new Error(`Expected expired token error, got: ${JSON.stringify(err)}`);
+        }
+      }
+
+      // 4. Request a fresh valid token
+      await authService.forgotPassword(pEmail);
+      const newRawToken = provider.lastSentEmail?.resetToken;
+      if (!newRawToken || newRawToken === rawResetToken) {
+        throw new Error('Failed to generate fresh distinct reset token');
+      }
+
+      // 5. Successful reset with valid token
+      const resetSuccess = await authService.resetPassword(newRawToken, 'NewSecurePass123!');
+      if (!resetSuccess.success) {
+        throw new Error('Password reset failed with valid token');
+      }
+
+      // 6. Single-use enforcement: Attempting to reuse the exact same token -> fails
+      try {
+        await authService.resetPassword(newRawToken, 'AnotherPassword999!');
+        throw new Error('Expected reused reset token to fail single-use check');
+      } catch (err: any) {
+        if (err.statusCode !== 400) {
+          throw new Error(`Expected status 400 on single-use token reuse, got ${err.statusCode}`);
+        }
+      }
+
+      // 7. Verify all prior sessions for the user were revoked upon password reset
+      try {
+        await authService.refresh(existingSession.refreshToken);
+        throw new Error('Existing session was not revoked upon password reset');
+      } catch (err: any) {
+        if (err.statusCode !== 401) throw err;
+      }
+
+      // 8. Log in with new password succeeds
+      const newLogin = await authService.login(pEmail, 'NewSecurePass123!');
+      if (!newLogin.accessToken) {
+        throw new Error('Login with new password after reset failed');
+      }
+    } finally {
+      await prisma.passwordResetToken.deleteMany({ where: { userId: user.user.id } });
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 86: Clean Database Teardown & Synthetic User Cleanup
   await assertTest('Clean Test Isolation: All synthetic test users deleted without residue', async () => {
     await prisma.user.deleteMany({
       where: {

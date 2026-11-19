@@ -175,7 +175,7 @@ export class CaregiversService {
           });
         }
         return access;
-      }, { isolationLevel: 'Serializable' });
+      }, { isolationLevel: 'Serializable', timeout: 15000, maxWait: 10000 });
 
       // Audit Log
       await prisma.auditLog.create({
@@ -641,7 +641,7 @@ export class CaregiversService {
           baby: { select: { id: true, name: true, gender: true, birthDate: true, photoUrl: true } },
         },
       });
-    }, { isolationLevel: 'Serializable' });
+    }, { isolationLevel: 'Serializable', timeout: 15000, maxWait: 10000 });
 
     await prisma.auditLog.create({
       data: {

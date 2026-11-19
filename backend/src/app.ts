@@ -8,6 +8,8 @@ import { getMusicUploadsDirectory, getBgmUploadsDirectory, getRecordingsUploadsD
 import { MusicService } from './modules/music/music.service';
 import { MusicController } from './modules/music/music.controller';
 import { AlertEngine } from './services/alertEngine';
+import { PushService } from './services/pushService';
+import { DeviceWatchdog } from './services/deviceWatchdog';
 import { MqttClientManager } from './mqtt/mqttClient';
 import { WebsocketServerManager } from './websocket/websocketServer';
 import { errorHandler } from './middleware/error.middleware';
@@ -95,18 +97,36 @@ async function startServer() {
   const wsManager = WebsocketServerManager.getInstance();
   wsManager.initialize(server);
 
-  // 3. Initialize Alert Engine
+  // 3. Initialize Alert Engine & Wire Push Notifications (A8)
   const alertEngine = new AlertEngine();
-  alertEngine.onAlertTriggered = (alert) => {
+  const pushService = PushService.getInstance();
+
+  alertEngine.onAlertTriggered = async (alert) => {
     Logger.info(`Alert triggered: [${alert.severity?.toUpperCase()}] ${alert.message}`);
     if (alert.babyId) {
       wsManager.broadcastAlert(alert.babyId, alert);
+      try {
+        await pushService.notifyBaby(alert.babyId, {
+          title: alert.severity === 'emergency' ? '🚨 Baby Emergency Alert' : 'Baby Safety Alert',
+          message: alert.message,
+          severity: alert.severity,
+          type: alert.type,
+          deviceId: alert.deviceId,
+          alertId: alert.id || alert.alertId,
+        });
+      } catch (pushErr) {
+        Logger.error('[PushNotification] Error sending push alert:', { error: pushErr });
+      }
     }
   };
 
   // 4. Initialize MQTT Telemetry Ingestion client
   const mqttManager = new MqttClientManager(alertEngine);
   mqttManager.connect();
+
+  // 5. Start Silent-Device Watchdog (A7)
+  const watchdog = DeviceWatchdog.getInstance();
+  watchdog.start();
 
   // 5. Register Routes (Canonical /api base path & root fallback)
   app.use('/api', apiRouter);
