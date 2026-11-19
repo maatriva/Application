@@ -33,8 +33,14 @@ export class AuthService {
     // 2. Hash password (bcryptjs with 10 salt rounds)
     const passwordHash = await bcrypt.hash(data.passwordPlain, 10);
 
-    // 3. Save user (default role is PARENT)
-    const role = data.role || UserRole.PARENT;
+    // 3. Save user (default role is PARENT, defense-in-depth against privilege escalation)
+    if (data.role && data.role !== UserRole.PARENT && data.role !== UserRole.CAREGIVER) {
+      throw {
+        statusCode: 403,
+        message: 'Privilege escalation rejected: Public registration only permits PARENT or CAREGIVER roles.',
+      };
+    }
+    const role = data.role === UserRole.CAREGIVER ? UserRole.CAREGIVER : UserRole.PARENT;
 
     const user = await prisma.user.create({
       data: {
@@ -149,7 +155,7 @@ export class AuthService {
 
     let decoded: TokenPayload;
     try {
-      decoded = jwt.verify(refreshToken, env.JWT_SECRET) as TokenPayload;
+      decoded = jwt.verify(refreshToken, env.JWT_SECRET, { algorithms: ['HS256'] }) as TokenPayload;
     } catch {
       throw { statusCode: 401, message: 'Invalid or expired refresh token.' };
     }

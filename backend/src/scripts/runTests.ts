@@ -10,6 +10,9 @@ import { seedAdmin } from './seedAdmin';
 import { UserRole } from '@prisma/client';
 import express from 'express';
 import http from 'http';
+import { resolveBabyAccess, isValidUuid } from '../services/accessControl';
+import { WebsocketServerManager } from '../websocket/websocketServer';
+import { io as ClientSocket, Socket as ClientSocketType } from 'socket.io-client';
 
 async function runAllTests() {
   console.log('\n========================================');
@@ -958,6 +961,7 @@ async function runAllTests() {
   const domainServer = http.createServer(domainApp);
   await new Promise<void>((resolve) => domainServer.listen(0, resolve));
   const domainPort = (domainServer.address() as any).port;
+  WebsocketServerManager.getInstance().initialize(domainServer);
 
   const domainTestEmailParentA = `parent_a_${Date.now()}@maatriva-test.local`;
   const domainTestEmailParentB = `parent_b_${Date.now()}@maatriva-test.local`;
@@ -2080,7 +2084,471 @@ async function runAllTests() {
     await prisma.user.delete({ where: { id: parentA.user.id } });
   });
 
-  // Test 61: Clean Database Teardown & Synthetic User Cleanup
+  // =========================================================================
+  // ANTIGRAVITY PART 1: Backend Auth, Registration & Real-Time Access Security
+  // =========================================================================
+
+  function connectSocket(token: string, port: number): Promise<ClientSocketType> {
+    return new Promise((resolve, reject) => {
+      const s = ClientSocket(`http://localhost:${port}`, {
+        auth: { token },
+        transports: ['websocket'],
+        forceNew: true,
+        reconnection: false,
+      });
+      const timer = setTimeout(() => {
+        s.disconnect();
+        reject(new Error('Socket connection timed out'));
+      }, 5000);
+      s.on('connect', () => {
+        clearTimeout(timer);
+        resolve(s);
+      });
+      s.on('connect_error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
+  function waitForEvent(socket: ClientSocketType, event: string, timeoutMs = 3000): Promise<any> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error(`Timed out waiting for event "${event}" after ${timeoutMs}ms`));
+      }, timeoutMs);
+      socket.once(event, (data) => {
+        clearTimeout(timer);
+        resolve(data);
+      });
+    });
+  }
+
+  function assertEventNotReceived(socket: ClientSocketType, event: string, waitMs = 500): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const handler = (data: any) => {
+        reject(new Error(`Unexpectedly received event "${event}": ${JSON.stringify(data)}`));
+      };
+      socket.once(event, handler);
+      setTimeout(() => {
+        socket.off(event, handler);
+        resolve();
+      }, waitMs);
+    });
+  }
+
+  // Test 61: Registration Privilege Escalation - Reject ADMIN and DOCTOR roles
+  await assertTest('A1: Registration privilege escalation: Public registration strictly rejects ADMIN and DOCTOR roles', async () => {
+    const adminAttemptEmail = `atk_admin_${Date.now()}@maatriva-test.local`;
+    const docAttemptEmail = `atk_doc_${Date.now()}@maatriva-test.local`;
+    const legitParentEmail = `legit_parent_${Date.now()}@maatriva-test.local`;
+    const testPassword = 'AttackerPass123!';
+
+    // 1. API Schema validation rejection for ADMIN
+    const adminRes = await fetch(`http://localhost:${domainPort}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Admin Attacker',
+        email: adminAttemptEmail,
+        password: testPassword,
+        role: 'ADMIN',
+      }),
+    });
+    if (adminRes.status !== 400) {
+      throw new Error(`Expected 400 when attempting to register as ADMIN via API, got ${adminRes.status}`);
+    }
+
+    // 2. API Schema validation rejection for DOCTOR
+    const docRes = await fetch(`http://localhost:${domainPort}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Doctor Attacker',
+        email: docAttemptEmail,
+        password: testPassword,
+        role: 'DOCTOR',
+      }),
+    });
+    if (docRes.status !== 400) {
+      throw new Error(`Expected 400 when attempting to register as DOCTOR via API, got ${docRes.status}`);
+    }
+
+    // 3. Service defense-in-depth rejection for ADMIN
+    try {
+      await authService.register({
+        fullName: 'Direct Admin Attacker',
+        email: adminAttemptEmail,
+        passwordPlain: testPassword,
+        role: UserRole.ADMIN,
+      });
+      throw new Error('Expected authService.register to throw 403 for ADMIN role, but it succeeded');
+    } catch (e: any) {
+      if (e.statusCode !== 403 && !e.message?.includes('Privilege escalation')) {
+        throw new Error(`Expected 403 privilege escalation rejection, got: ${e.message}`);
+      }
+    }
+
+    // 4. Service defense-in-depth rejection for DOCTOR
+    try {
+      await authService.register({
+        fullName: 'Direct Doc Attacker',
+        email: docAttemptEmail,
+        passwordPlain: testPassword,
+        role: UserRole.DOCTOR,
+      });
+      throw new Error('Expected authService.register to throw 403 for DOCTOR role, but it succeeded');
+    } catch (e: any) {
+      if (e.statusCode !== 403 && !e.message?.includes('Privilege escalation')) {
+        throw new Error(`Expected 403 privilege escalation rejection, got: ${e.message}`);
+      }
+    }
+
+    // 5. Default role is PARENT when role is omitted
+    const legitParent = await authService.register({
+      fullName: 'Legit Parent',
+      email: legitParentEmail,
+      passwordPlain: testPassword,
+    });
+    if (legitParent.user.role !== UserRole.PARENT) {
+      throw new Error(`Expected default role PARENT when omitted, got ${legitParent.user.role}`);
+    }
+
+    await prisma.user.delete({ where: { id: legitParent.user.id } });
+  });
+
+  // Test 62: A2 Access Control - Invalid UUIDs are rejected
+  await assertTest('A2: Invalid UUIDs are rejected by resolveBabyAccess and isValidUuid', async () => {
+    if (isValidUuid('not-a-uuid') !== false) throw new Error('Expected false for not-a-uuid');
+    if (isValidUuid('12345') !== false) throw new Error('Expected false for 12345');
+    if (isValidUuid("'; DROP TABLE users; --") !== false) throw new Error('Expected false for SQL injection string');
+    if (isValidUuid(null) !== false) throw new Error('Expected false for null');
+    if (isValidUuid(undefined) !== false) throw new Error('Expected false for undefined');
+    if (isValidUuid('550e8400-e29b-41d4-a716-446655440000') !== true) throw new Error('Expected true for valid UUID');
+
+    const res1 = await resolveBabyAccess('not-a-uuid', 'PARENT', '550e8400-e29b-41d4-a716-446655440000');
+    if (res1 !== false) throw new Error('Expected false for invalid userId');
+
+    const res2 = await resolveBabyAccess('550e8400-e29b-41d4-a716-446655440000', 'PARENT', 'not-a-uuid');
+    if (res2 !== false) throw new Error('Expected false for invalid babyId');
+
+    const res3 = await resolveBabyAccess('', '', '');
+    if (res3 !== false) throw new Error('Expected false for empty parameters');
+  });
+
+  // Test 63: A2 Access Control - Deleted babies cannot be accessed
+  await assertTest('A2: Deleted babies cannot be accessed by parents, caregivers, or admins', async () => {
+    const parentEmail = `del_parent_${Date.now()}@maatriva-test.local`;
+    const parentUser = await authService.register({ fullName: 'Deleted Test Parent', email: parentEmail, passwordPlain: 'Pass12345!' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parentUser.user.id,
+        name: 'Soft Deleted Baby',
+        birthDate: new Date(),
+        gender: 'MALE',
+        deletedAt: new Date(), // Soft deleted
+      },
+    });
+
+    // Parent owner access check
+    const ownerAccess = await resolveBabyAccess(parentUser.user.id, 'PARENT', baby.id, 'telemetry');
+    if (ownerAccess !== false) throw new Error('Expected false for parent accessing deleted baby');
+
+    // Admin access check
+    const adminAccess = await resolveBabyAccess(crypto.randomUUID(), 'ADMIN', baby.id, 'camera');
+    if (adminAccess !== false) throw new Error('Expected false for admin accessing deleted baby');
+
+    // Cleanup
+    await prisma.baby.delete({ where: { id: baby.id } });
+    await prisma.user.delete({ where: { id: parentUser.user.id } });
+  });
+
+  // Test 64: A2 Access Control - Pending permanent caregivers cannot access baby
+  await assertTest('A2: Pending permanent caregivers cannot access baby telemetry or camera', async () => {
+    const pEmail = `p_perm_${Date.now()}@maatriva-test.local`;
+    const cEmail = `c_perm_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Perm Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const caregiver = await authService.register({ fullName: 'Perm Caregiver', email: cEmail, passwordPlain: 'Pass12345!' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parent.user.id,
+        name: 'Perm Baby',
+        birthDate: new Date(),
+        gender: 'FEMALE',
+      },
+    });
+
+    // Create caregiver mapping with status = 'pending'
+    await prisma.caregiver.create({
+      data: {
+        babyId: baby.id,
+        userId: caregiver.user.id,
+        accessLevel: 'CO_PARENT',
+        status: 'pending',
+        invitedBy: parent.user.id,
+      },
+    });
+
+    const pendingTelemetry = await resolveBabyAccess(caregiver.user.id, 'CAREGIVER', baby.id, 'telemetry');
+    if (pendingTelemetry !== false) throw new Error('Expected false for pending caregiver telemetry access');
+
+    const pendingCamera = await resolveBabyAccess(caregiver.user.id, 'CAREGIVER', baby.id, 'camera');
+    if (pendingCamera !== false) throw new Error('Expected false for pending caregiver camera access');
+
+    // Update to accepted status
+    await prisma.caregiver.update({
+      where: { babyId_userId: { babyId: baby.id, userId: caregiver.user.id } },
+      data: { status: 'accepted' },
+    });
+
+    const acceptedAccess = await resolveBabyAccess(caregiver.user.id, 'CAREGIVER', baby.id, 'telemetry');
+    if (acceptedAccess !== true) throw new Error('Expected true for accepted CO_PARENT caregiver');
+
+    // Cleanup
+    await prisma.caregiver.deleteMany({ where: { babyId: baby.id } });
+    await prisma.baby.delete({ where: { id: baby.id } });
+    await prisma.user.delete({ where: { id: caregiver.user.id } });
+    await prisma.user.delete({ where: { id: parent.user.id } });
+  });
+
+  // Test 65: A2 WebSocket Authorization - User cannot access another user's baby telemetry
+  await assertTest("A2 WebSocket: User cannot access another user's baby telemetry via WebSocket", async () => {
+    const pAEmail = `ws_pa_${Date.now()}@maatriva-test.local`;
+    const pBEmail = `ws_pb_${Date.now()}@maatriva-test.local`;
+    const parentA = await authService.register({ fullName: 'WS Parent A', email: pAEmail, passwordPlain: 'Pass12345!' });
+    const parentB = await authService.register({ fullName: 'WS Parent B', email: pBEmail, passwordPlain: 'Pass12345!' });
+
+    const babyA = await prisma.baby.create({
+      data: { parentId: parentA.user.id, name: 'Baby A', birthDate: new Date(), gender: 'FEMALE' },
+    });
+
+    const tokenA = jwt.sign({ userId: parentA.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const tokenB = jwt.sign({ userId: parentB.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const socketB = await connectSocket(tokenB, domainPort);
+    const socketA = await connectSocket(tokenA, domainPort);
+
+    try {
+      // 1. Parent B attempts to join Baby A's telemetry room -> must receive join:error
+      socketB.emit('join:baby', babyA.id);
+      const errEvent = await waitForEvent(socketB, 'join:error');
+      if (!errEvent || errEvent.babyId !== babyA.id) {
+        throw new Error(`Expected join:error for unauthorized baby telemetry join, got: ${JSON.stringify(errEvent)}`);
+      }
+
+      // 2. Parent A joins own baby telemetry room -> receives joined:baby
+      socketA.emit('join:baby', babyA.id);
+      const successEvent = await waitForEvent(socketA, 'joined:baby');
+      if (!successEvent || successEvent.status !== 'success') {
+        throw new Error(`Expected joined:baby success for owner, got: ${JSON.stringify(successEvent)}`);
+      }
+    } finally {
+      socketA.disconnect();
+      socketB.disconnect();
+      await prisma.baby.delete({ where: { id: babyA.id } });
+      await prisma.user.delete({ where: { id: parentA.user.id } });
+      await prisma.user.delete({ where: { id: parentB.user.id } });
+    }
+  });
+
+  // Test 66: A2 WebSocket Authorization - User cannot access another user's camera
+  await assertTest("A2 WebSocket: User cannot access another user's camera stream via WebSocket", async () => {
+    const pAEmail = `cam_pa_${Date.now()}@maatriva-test.local`;
+    const pBEmail = `cam_pb_${Date.now()}@maatriva-test.local`;
+    const parentA = await authService.register({ fullName: 'Cam Parent A', email: pAEmail, passwordPlain: 'Pass12345!' });
+    const parentB = await authService.register({ fullName: 'Cam Parent B', email: pBEmail, passwordPlain: 'Pass12345!' });
+
+    const babyA = await prisma.baby.create({
+      data: { parentId: parentA.user.id, name: 'Cam Baby A', birthDate: new Date(), gender: 'MALE' },
+    });
+
+    const tokenA = jwt.sign({ userId: parentA.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const tokenB = jwt.sign({ userId: parentB.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const socketB = await connectSocket(tokenB, domainPort);
+    const socketA = await connectSocket(tokenA, domainPort);
+
+    try {
+      // 1. Parent B attempts to join as 'viewer' to Baby A camera -> rejected
+      socketB.emit('join-room', { babyId: babyA.id, role: 'viewer' });
+      const viewerErr = await waitForEvent(socketB, 'join:error');
+      if (!viewerErr || !viewerErr.message?.includes('Camera')) {
+        throw new Error(`Expected join:error for unauthorized camera viewer, got: ${JSON.stringify(viewerErr)}`);
+      }
+
+      // 2. Parent B attempts to join as 'camera' source to Baby A camera -> rejected
+      socketB.emit('join-room', { babyId: babyA.id, role: 'camera' });
+      const camErr = await waitForEvent(socketB, 'join:error');
+      if (!camErr || !camErr.message?.includes('restricted')) {
+        throw new Error(`Expected join:error for unauthorized camera source, got: ${JSON.stringify(camErr)}`);
+      }
+
+      // 3. Parent A joins as 'camera' -> success
+      socketA.emit('join-room', { babyId: babyA.id, role: 'camera' });
+      const statusEvent = await waitForEvent(socketA, 'camera-status');
+      if (statusEvent.status !== 'online') {
+        throw new Error(`Expected online camera status for owner, got: ${JSON.stringify(statusEvent)}`);
+      }
+    } finally {
+      socketA.disconnect();
+      socketB.disconnect();
+      await prisma.baby.delete({ where: { id: babyA.id } });
+      await prisma.user.delete({ where: { id: parentA.user.id } });
+      await prisma.user.delete({ where: { id: parentB.user.id } });
+    }
+  });
+
+  // Test 67: A2 WebSocket Authorization - Caregiver without camera capability cannot view camera
+  await assertTest('A2 WebSocket: Caregiver without camera capability cannot join camera stream', async () => {
+    const pEmail = `cg_cap_p_${Date.now()}@maatriva-test.local`;
+    const cEmail = `cg_cap_c_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Cap Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const caregiver = await authService.register({ fullName: 'Cap Caregiver', email: cEmail, passwordPlain: 'Pass12345!' });
+
+    const baby = await prisma.baby.create({
+      data: { parentId: parent.user.id, name: 'Cap Baby', birthDate: new Date(), gender: 'FEMALE' },
+    });
+
+    // Grant temporary permission with telemetry=true, camera=false
+    const tempPerm = await (prisma as any).temporaryCaregiverPermission.create({
+      data: {
+        parentId: parent.user.id,
+        caregiverId: caregiver.user.id,
+        babyId: baby.id,
+        status: 'ACTIVE',
+        revoked: false,
+        durationMinutes: 60,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        canViewLiveMonitoring: true,
+        canViewCamera: false,
+        canReceiveAlerts: true,
+      },
+    });
+
+    const cgToken = jwt.sign({ userId: caregiver.user.id, role: UserRole.CAREGIVER }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const socket = await connectSocket(cgToken, domainPort);
+
+    try {
+      // Telemetry allowed
+      socket.emit('join:baby', baby.id);
+      const telemJoin = await waitForEvent(socket, 'joined:baby');
+      if (telemJoin.status !== 'success') {
+        throw new Error(`Expected joined:baby success for authorized telemetry caregiver, got: ${JSON.stringify(telemJoin)}`);
+      }
+
+      // Camera viewing rejected
+      socket.emit('join-room', { babyId: baby.id, role: 'viewer' });
+      const camErr = await waitForEvent(socket, 'join:error');
+      if (!camErr || !camErr.message?.includes('Camera')) {
+        throw new Error(`Expected join:error for caregiver without camera capability, got: ${JSON.stringify(camErr)}`);
+      }
+    } finally {
+      socket.disconnect();
+      await (prisma as any).temporaryCaregiverPermission.deleteMany({ where: { babyId: baby.id } });
+      await prisma.baby.delete({ where: { id: baby.id } });
+      await prisma.user.delete({ where: { id: caregiver.user.id } });
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 68: A2 WebRTC Relay Protection - Unauthorized WebRTC offer is dropped
+  await assertTest('A2 WebRTC: Unauthorized WebRTC offer is dropped silently', async () => {
+    const pAEmail = `webrtc_pa_${Date.now()}@maatriva-test.local`;
+    const pBEmail = `webrtc_pb_${Date.now()}@maatriva-test.local`;
+    const parentA = await authService.register({ fullName: 'RTC Parent A', email: pAEmail, passwordPlain: 'Pass12345!' });
+    const parentB = await authService.register({ fullName: 'RTC Parent B', email: pBEmail, passwordPlain: 'Pass12345!' });
+
+    const babyA = await prisma.baby.create({
+      data: { parentId: parentA.user.id, name: 'RTC Baby A', birthDate: new Date(), gender: 'FEMALE' },
+    });
+
+    const tokenA = jwt.sign({ userId: parentA.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const tokenB = jwt.sign({ userId: parentB.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const socketA = await connectSocket(tokenA, domainPort);
+    const socketB = await connectSocket(tokenB, domainPort);
+
+    try {
+      // Parent A joins WebRTC room for Baby A
+      socketA.emit('join-room', { babyId: babyA.id, role: 'camera' });
+      await waitForEvent(socketA, 'camera-status');
+
+      // Parent B is NOT in the room. Parent B tries to relay an offer to Parent A
+      socketB.emit('offer', {
+        babyId: babyA.id,
+        sdp: { type: 'offer', sdp: 'v=0\r\no=fake 123 456' },
+        targetSocketId: socketA.id,
+      });
+
+      // Assert Parent A never receives the unauthorized offer
+      await assertEventNotReceived(socketA, 'offer', 600);
+
+      // Parent B also sends answer and ice-candidate -> must also be silently dropped
+      socketB.emit('answer', {
+        babyId: babyA.id,
+        sdp: { type: 'answer', sdp: 'v=0\r\no=fake 123 456' },
+        targetSocketId: socketA.id,
+      });
+      await assertEventNotReceived(socketA, 'answer', 600);
+
+      socketB.emit('ice-candidate', {
+        babyId: babyA.id,
+        candidate: { candidate: 'candidate:1 1 UDP 12345' },
+        targetSocketId: socketA.id,
+      });
+      await assertEventNotReceived(socketA, 'ice-candidate', 600);
+    } finally {
+      socketA.disconnect();
+      socketB.disconnect();
+      await prisma.baby.delete({ where: { id: babyA.id } });
+      await prisma.user.delete({ where: { id: parentA.user.id } });
+      await prisma.user.delete({ where: { id: parentB.user.id } });
+    }
+  });
+
+  // Test 69: WebSocket Validation - Malformed baby IDs and payloads are rejected
+  await assertTest('A2 WebSocket: Malformed baby IDs and non-object payloads are rejected', async () => {
+    const pEmail = `mal_p_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Mal Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const token = jwt.sign({ userId: parent.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const socket = await connectSocket(token, domainPort);
+
+    try {
+      // 1. Malformed string on join:baby
+      socket.emit('join:baby', 'invalid-uuid-format');
+      const err1 = await waitForEvent(socket, 'join:error');
+      if (!err1 || !err1.message?.includes('Invalid')) {
+        throw new Error(`Expected join:error for malformed babyId, got: ${JSON.stringify(err1)}`);
+      }
+
+      // 2. Malformed babyId on join-room
+      socket.emit('join-room', { babyId: 'not-a-valid-uuid', role: 'viewer' });
+      const err2 = await waitForEvent(socket, 'join:error');
+      if (!err2 || !err2.message?.includes('Invalid')) {
+        throw new Error(`Expected join:error for malformed babyId in join-room, got: ${JSON.stringify(err2)}`);
+      }
+
+      // 3. Invalid role on join-room
+      socket.emit('join-room', { babyId: crypto.randomUUID(), role: 'hacker' });
+      const err3 = await waitForEvent(socket, 'join:error');
+      if (!err3 || !err3.message?.includes('must be camera or viewer')) {
+        throw new Error(`Expected join:error for invalid role in join-room, got: ${JSON.stringify(err3)}`);
+      }
+
+      // 4. Null payload on join-room
+      socket.emit('join-room', null);
+      const err4 = await waitForEvent(socket, 'join:error');
+      if (!err4 || !err4.message?.includes('Invalid payload')) {
+        throw new Error(`Expected join:error for null payload in join-room, got: ${JSON.stringify(err4)}`);
+      }
+    } finally {
+      socket.disconnect();
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 70: Clean Database Teardown & Synthetic User Cleanup
   await assertTest('Clean Test Isolation: All synthetic test users deleted without residue', async () => {
     await prisma.user.deleteMany({
       where: {
@@ -2117,4 +2585,5 @@ runAllTests()
   })
   .finally(async () => {
     await prisma.$disconnect();
+    process.exit(0);
   });
