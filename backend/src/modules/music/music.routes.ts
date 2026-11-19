@@ -49,11 +49,11 @@ router.get('/', optionalAuthenticateToken, MusicController.getCatalog);
 router.get('/stats', MusicController.getStats);
 
 // 2. Duplicate Detection
-router.post('/check-duplicates', MusicController.checkDuplicates);
+router.post('/check-duplicates', authenticateToken, MusicController.checkDuplicates);
 
 // 3. Bulk Upload & Custom Music Creation (Caregivers restricted; PARENT and ADMIN allowed)
 router.post('/upload-bulk', authenticateToken, requireRole([UserRole.PARENT, UserRole.ADMIN]), MusicController.uploadBulk);
-router.get('/jobs/:jobId', MusicController.getJobStatus);
+router.get('/jobs/:jobId', authenticateToken, MusicController.getJobStatus);
 
 // 4. Batch Operations (Delete, Category, Language, Status, Export)
 router.patch('/batch', authenticateToken, requireRole([UserRole.PARENT, UserRole.ADMIN]), MusicController.batchOperation);

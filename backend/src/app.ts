@@ -6,6 +6,7 @@ import { env } from './config/env';
 import { prisma } from './config/database';
 import { getMusicUploadsDirectory, getBgmUploadsDirectory, getRecordingsUploadsDirectory } from './config/uploads.config';
 import { MusicService } from './modules/music/music.service';
+import { MusicController } from './modules/music/music.controller';
 import { AlertEngine } from './services/alertEngine';
 import { MqttClientManager } from './mqtt/mqttClient';
 import { WebsocketServerManager } from './websocket/websocketServer';
@@ -64,45 +65,7 @@ async function startServer() {
   }));
 
   // Protected Private Recordings Endpoint
-  app.get('/uploads/recordings/:filename', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, error: 'Unauthorized.' });
-    }
-
-    const filename = req.params.filename;
-    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-      return res.status(400).json({ success: false, error: 'Invalid recording filename.' });
-    }
-
-    const filePath = path.join(recordingsDirectory, filename);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ success: false, error: 'Recording file not found.' });
-    }
-
-    const targetUrl = `/uploads/recordings/${filename}`;
-    const track = await prisma.musicTrack.findFirst({
-      where: { storageUrl: targetUrl },
-    });
-
-    if (track && track.uploadedBy && track.uploadedBy !== userId) {
-      const hasCaregiverShare = await prisma.temporaryCaregiverPermission.findFirst({
-        where: {
-          caregiverId: userId,
-          status: 'ACTIVE',
-          revoked: false,
-          expiresAt: { gt: new Date() },
-        },
-      });
-      if (!hasCaregiverShare) {
-        return res.status(403).json({ success: false, error: 'Access denied to private recording.' });
-      }
-    }
-
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    res.setHeader('Content-Type', 'audio/mpeg');
-    return res.sendFile(filePath);
-  });
+  app.get('/uploads/recordings/:filename', authenticateToken, MusicController.getRecordingFile);
 
   // Safe operational HTTP request logger middleware
   app.use((req: RequestWithId, res, next) => {

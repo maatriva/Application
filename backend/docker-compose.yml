@@ -47,7 +47,8 @@ services:
       - "3000:3000"
     environment:
       PORT: 3000
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV:-production}
+      DEBUG_MODE: ${DEBUG_MODE:-false}
       DATABASE_URL: ${DATABASE_URL}
       MQTT_HOST: mqtt-broker
       MQTT_PORT: 1883

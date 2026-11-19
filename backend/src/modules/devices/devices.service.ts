@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database';
+import { env } from '../../config/env';
 import crypto from 'crypto';
 
 export class DevicesService {
@@ -115,37 +116,35 @@ export class DevicesService {
       throw error;
     }
 
-    // 3. Find registered device by registrationKey or deviceId
-    let device = await prisma.device.findFirst({
-      where: {
-        OR: [
-          { registrationKey: data.registrationKey },
-          { deviceId: data.registrationKey },
-        ],
-      },
-      include: {
-        assignments: {
-          include: { baby: true },
+    // 3. Find registered device by registrationKey
+    const isProd = env.isProduction || process.env.NODE_ENV === 'production';
+    let device: any;
+
+    if (isProd) {
+      // Production: Match only through secret registrationKey. Never trust public deviceId alone.
+      // Do not auto-create unknown devices. Return 404 for unknown devices.
+      device = await prisma.device.findUnique({
+        where: { registrationKey: data.registrationKey },
+        include: {
+          assignments: {
+            include: { baby: true },
+          },
         },
-      },
-    });
+      });
 
-    if (!device) {
-      // Auto-register new cradle device on the fly for seamless pairing
-      const devId = data.registrationKey.startsWith('DEV-') || data.registrationKey.startsWith('CRADLE-')
-        ? data.registrationKey
-        : `CRADLE-${data.registrationKey}`;
-
-      device = await prisma.device.create({
-        data: {
-          deviceId: devId,
-          deviceName: `Smart Cradle (${data.registrationKey})`,
-          type: 'Smart Cradle',
-          registrationKey: data.registrationKey,
-          firmwareVersion: '1.0.0',
-          protocol: 'Wi-Fi',
-          paired: false,
-          status: 'UNPAIRED',
+      if (!device) {
+        const error: any = new Error('Device with provided registration key not found.');
+        error.statusCode = 404;
+        throw error;
+      }
+    } else {
+      // Non-production: Existing deviceId shortcut and auto-creation may remain
+      device = await prisma.device.findFirst({
+        where: {
+          OR: [
+            { registrationKey: data.registrationKey },
+            { deviceId: data.registrationKey },
+          ],
         },
         include: {
           assignments: {
@@ -153,6 +152,31 @@ export class DevicesService {
           },
         },
       });
+
+      if (!device) {
+        // Auto-register new cradle device on the fly for seamless pairing
+        const devId = data.registrationKey.startsWith('DEV-') || data.registrationKey.startsWith('CRADLE-')
+          ? data.registrationKey
+          : `CRADLE-${data.registrationKey}`;
+
+        device = await prisma.device.create({
+          data: {
+            deviceId: devId,
+            deviceName: `Smart Cradle (${data.registrationKey})`,
+            type: 'Smart Cradle',
+            registrationKey: data.registrationKey,
+            firmwareVersion: '1.0.0',
+            protocol: 'Wi-Fi',
+            paired: false,
+            status: 'UNPAIRED',
+          },
+          include: {
+            assignments: {
+              include: { baby: true },
+            },
+          },
+        });
+      }
     }
 
     // Prevent device takeover: check if device is already paired to another parent's baby

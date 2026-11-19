@@ -3,6 +3,8 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import fs from 'fs';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
 import { AuthService } from '../modules/auth/auth.service';
@@ -944,19 +946,10 @@ async function runAllTests() {
   const domainApp = express();
   domainApp.use(express.json());
   const { default: domainApiRouter } = await import('../routes');
+  const { MusicController } = await import('../modules/music/music.controller');
   domainApp.use('/api', domainApiRouter);
 
-  domainApp.get('/uploads/recordings/:filename', authenticateToken, async (req: any, res: any) => {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, error: 'Unauthorized.' });
-    }
-    const filename = req.params.filename;
-    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-      return res.status(400).json({ success: false, error: 'Invalid recording filename.' });
-    }
-    return res.status(404).json({ success: false, error: 'Recording file not found.' });
-  });
+  domainApp.get('/uploads/recordings/:filename', authenticateToken, MusicController.getRecordingFile);
 
   const domainServer = http.createServer(domainApp);
   await new Promise<void>((resolve) => domainServer.listen(0, resolve));
@@ -1293,6 +1286,9 @@ async function runAllTests() {
     const telemDeviceId = `DEV_TELEM_${Date.now()}`;
     const telemRegKey = `REG_TELEM_${Date.now()}`;
 
+    const origDebug = (env as any).isDebugEnabled;
+    (env as any).isDebugEnabled = true;
+
     // 1. Ingestion rejection: Unregistered device
     const unregRes = await fetch(`http://localhost:${domainPort}/api/telemetry`, {
       method: 'POST',
@@ -1365,6 +1361,7 @@ async function runAllTests() {
     await prisma.baby.delete({ where: { id: babyB.id } });
     await prisma.user.delete({ where: { id: parentA.user.id } });
     await prisma.user.delete({ where: { id: parentB.user.id } });
+    (env as any).isDebugEnabled = origDebug;
   });
 
   // Test 48: Alert Pipeline Threshold Evaluation, Baby Resolution, Deduplication & Access Control
@@ -2548,7 +2545,534 @@ async function runAllTests() {
     }
   });
 
-  // Test 70: Clean Database Teardown & Synthetic User Cleanup
+  // Test 70: A3 Debug Routes Protection - /debug/reset requires authenticateToken and ADMIN role
+  await assertTest('A3 Debug Protection: DELETE and POST /debug/reset strictly require authenticateToken and ADMIN role', async () => {
+    const origDebug = (env as any).isDebugEnabled;
+    (env as any).isDebugEnabled = true;
+
+    const debugTestApp = express();
+    debugTestApp.use(express.json());
+    const debugRoutes = (await import('../modules/debug/debug.routes')).default;
+    debugTestApp.use('/debug', debugRoutes);
+
+    const debugServer = http.createServer(debugTestApp);
+    await new Promise<void>((resolve) => debugServer.listen(0, resolve));
+    const debugPort = (debugServer.address() as any).port;
+
+    const parentToken = jwt.sign({ userId: 'parent-debug-user', role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const adminToken = jwt.sign({ userId: 'admin-debug-user', role: UserRole.ADMIN }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    try {
+      // 1. DELETE without token -> 401
+      const unauthDel = await fetch(`http://localhost:${debugPort}/debug/reset`, { method: 'DELETE' });
+      if (unauthDel.status !== 401) {
+        throw new Error(`Expected status 401 for unauthenticated DELETE /debug/reset, got ${unauthDel.status}`);
+      }
+
+      // 2. POST without token -> 401
+      const unauthPost = await fetch(`http://localhost:${debugPort}/debug/reset`, { method: 'POST' });
+      if (unauthPost.status !== 401) {
+        throw new Error(`Expected status 401 for unauthenticated POST /debug/reset, got ${unauthPost.status}`);
+      }
+
+      // 3. DELETE with PARENT role -> 403
+      const parentDel = await fetch(`http://localhost:${debugPort}/debug/reset`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${parentToken}` },
+      });
+      if (parentDel.status !== 403) {
+        throw new Error(`Expected status 403 for PARENT role on DELETE /debug/reset, got ${parentDel.status}`);
+      }
+
+      // 4. POST with PARENT role -> 403
+      const parentPost = await fetch(`http://localhost:${debugPort}/debug/reset`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${parentToken}` },
+      });
+      if (parentPost.status !== 403) {
+        throw new Error(`Expected status 403 for PARENT role on POST /debug/reset, got ${parentPost.status}`);
+      }
+
+      // 5. DELETE with ADMIN role -> 200
+      const adminDel = await fetch(`http://localhost:${debugPort}/debug/reset`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (adminDel.status !== 200) {
+        throw new Error(`Expected status 200 for ADMIN role on DELETE /debug/reset, got ${adminDel.status}`);
+      }
+
+      // 6. POST with ADMIN role -> 200
+      const adminPost = await fetch(`http://localhost:${debugPort}/debug/reset`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (adminPost.status !== 200) {
+        throw new Error(`Expected status 200 for ADMIN role on POST /debug/reset, got ${adminPost.status}`);
+      }
+    } finally {
+      (env as any).isDebugEnabled = origDebug;
+      await new Promise<void>((resolve) => debugServer.close(() => resolve()));
+    }
+  });
+
+  // Test 71: A3 Production Debug Disabled & Unauthenticated Telemetry Ingestion Protection
+  await assertTest('A3 Telemetry: Unauthenticated HTTP telemetry ingestion is rejected when debug is disabled', async () => {
+    const origDebug = (env as any).isDebugEnabled;
+    try {
+      (env as any).isDebugEnabled = false;
+
+      const res = await fetch(`http://localhost:${domainPort}/api/telemetry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deviceId: 'TEST-DEV-1',
+          timestamp: new Date().toISOString(),
+          heartRate: 110,
+        }),
+      });
+
+      if (res.status !== 403) {
+        throw new Error(`Expected status 403 for unauthenticated telemetry when isDebugEnabled=false, got ${res.status}`);
+      }
+
+      const body: any = await res.json();
+      if (!body.message?.includes('disabled')) {
+        throw new Error(`Expected disabled message, got: ${JSON.stringify(body)}`);
+      }
+    } finally {
+      (env as any).isDebugEnabled = origDebug;
+    }
+  });
+
+  // Test 72: A4 Private Recordings - Path Traversal, Ownerless Rejection & Access Headers
+  await assertTest('A4 Private Recordings: Path traversal blocked, ownerless files rejected, and headers verified', async () => {
+    const pEmail = `rec_p1_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Rec Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const pToken = jwt.sign({ userId: parent.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const adminToken = jwt.sign({ userId: 'admin-rec-user', role: UserRole.ADMIN }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const { getRecordingsUploadsDirectory } = await import('../config/uploads.config');
+    const recDir = path.resolve(getRecordingsUploadsDirectory());
+    if (!fs.existsSync(recDir)) {
+      fs.mkdirSync(recDir, { recursive: true });
+    }
+
+    const testFileName = `test_rec_${Date.now()}.mp3`;
+    const testFilePath = path.join(recDir, testFileName);
+    fs.writeFileSync(testFilePath, 'DUMMY_MP3_AUDIO_DATA_FOR_SECURITY_TEST');
+
+    let ownerlessTrack: any;
+    let ownedTrack: any;
+
+    try {
+      // 1. Path traversal attempt -> 400
+      const traversalRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/..%2f..%2f.env`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (traversalRes.status !== 400) {
+        throw new Error(`Expected status 400 for path traversal in recordings, got ${traversalRes.status}`);
+      }
+
+      // 2. Ownerless track rejection -> 404
+      ownerlessTrack = await prisma.musicTrack.create({
+        data: {
+          title: 'Ownerless Lullaby',
+          storageUrl: `/uploads/recordings/ownerless_${testFileName}`,
+          ownerId: null,
+          uploadedBy: null,
+        },
+      });
+
+      const ownerlessRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/ownerless_${testFileName}`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (ownerlessRes.status !== 404) {
+        throw new Error(`Expected status 404 for ownerless recording, got ${ownerlessRes.status}`);
+      }
+
+      // 3. Valid owned track
+      ownedTrack = await prisma.musicTrack.create({
+        data: {
+          title: 'Parent Private Lullaby',
+          storageUrl: `/uploads/recordings/${testFileName}`,
+          ownerId: parent.user.id,
+          uploadedBy: parent.user.id,
+        },
+      });
+
+      // 4. Owner access -> 200 with required headers
+      const ownerRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${testFileName}`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (ownerRes.status !== 200) {
+        throw new Error(`Expected status 200 for owner accessing recording, got ${ownerRes.status}`);
+      }
+      const cacheControl = ownerRes.headers.get('cache-control');
+      const corp = ownerRes.headers.get('cross-origin-resource-policy');
+      if (cacheControl !== 'private, no-store') {
+        throw new Error(`Expected Cache-Control 'private, no-store', got '${cacheControl}'`);
+      }
+      if (corp !== 'same-site') {
+        throw new Error(`Expected Cross-Origin-Resource-Policy 'same-site', got '${corp}'`);
+      }
+
+      // 5. Admin access -> 200
+      const adminRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${testFileName}`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (adminRes.status !== 200) {
+        throw new Error(`Expected status 200 for admin accessing recording, got ${adminRes.status}`);
+      }
+    } finally {
+      if (fs.existsSync(testFilePath)) fs.unlinkSync(testFilePath);
+      if (ownerlessTrack) await prisma.musicTrack.delete({ where: { id: ownerlessTrack.id } }).catch(() => {});
+      if (ownedTrack) await prisma.musicTrack.delete({ where: { id: ownedTrack.id } }).catch(() => {});
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 73: A4 Private Recordings - Caregiver Access Grants (Temporary and Permanent)
+  await assertTest('A4 Private Recordings: Unauthorized caregiver blocked; temporary and permanent grants succeed', async () => {
+    const pEmail = `rec_owner_${Date.now()}@maatriva-test.local`;
+    const cgEmail = `rec_cg_${Date.now()}@maatriva-test.local`;
+    const otherParentEmail = `rec_other_${Date.now()}@maatriva-test.local`;
+
+    const parent = await authService.register({ fullName: 'Owner Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const caregiver = await authService.register({ fullName: 'Caregiver User', email: cgEmail, passwordPlain: 'Pass12345!', role: UserRole.CAREGIVER });
+    const otherParent = await authService.register({ fullName: 'Other Parent', email: otherParentEmail, passwordPlain: 'Pass12345!' });
+
+    const cgToken = jwt.sign({ userId: caregiver.user.id, role: UserRole.CAREGIVER }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const otherToken = jwt.sign({ userId: otherParent.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parent.user.id,
+        name: 'Music Baby',
+        birthDate: new Date(),
+        gender: 'FEMALE',
+      },
+    });
+
+    const { getRecordingsUploadsDirectory } = await import('../config/uploads.config');
+    const recDir = path.resolve(getRecordingsUploadsDirectory());
+    const fileName = `cg_test_${Date.now()}.mp3`;
+    const filePath = path.join(recDir, fileName);
+    fs.writeFileSync(filePath, 'CAREGIVER_AUDIO_TEST_PAYLOAD');
+
+    const track = await prisma.musicTrack.create({
+      data: {
+        title: 'Shared Lullaby',
+        storageUrl: `/uploads/recordings/${fileName}`,
+        ownerId: parent.user.id,
+      },
+    });
+
+    try {
+      // 1. Unrelated parent -> 403
+      const otherRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${fileName}`, {
+        headers: { Authorization: `Bearer ${otherToken}` },
+      });
+      if (otherRes.status !== 403) {
+        throw new Error(`Expected status 403 for unrelated parent, got ${otherRes.status}`);
+      }
+
+      // 2. Caregiver with no grants -> 403
+      const unauthCgRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${fileName}`, {
+        headers: { Authorization: `Bearer ${cgToken}` },
+      });
+      if (unauthCgRes.status !== 403) {
+        throw new Error(`Expected status 403 for caregiver without grant, got ${unauthCgRes.status}`);
+      }
+
+      // 3. Caregiver with ACTIVE temporary permission (canViewCustomLullabies: true) -> 200
+      const tempPerm = await (prisma as any).temporaryCaregiverPermission.create({
+        data: {
+          parentId: parent.user.id,
+          caregiverId: caregiver.user.id,
+          babyId: baby.id,
+          status: 'ACTIVE',
+          revoked: false,
+          durationMinutes: 60,
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+          canViewCustomLullabies: true,
+          canPlayMusic: true,
+        },
+      });
+
+      const authCgRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${fileName}`, {
+        headers: { Authorization: `Bearer ${cgToken}` },
+      });
+      if (authCgRes.status !== 200) {
+        throw new Error(`Expected status 200 for temporary caregiver with custom lullaby permission, got ${authCgRes.status}`);
+      }
+
+      // Revoke temporary permission
+      await (prisma as any).temporaryCaregiverPermission.delete({ where: { id: tempPerm.id } });
+
+      // 4. Caregiver with accepted permanent relationship connected to owner's baby -> 200
+      const permCg = await prisma.caregiver.create({
+        data: {
+          babyId: baby.id,
+          userId: caregiver.user.id,
+          status: 'accepted',
+          accessLevel: 'PERMANENT_CAREGIVER',
+          invitedBy: parent.user.id,
+        },
+      });
+
+      const permRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/${fileName}`, {
+        headers: { Authorization: `Bearer ${cgToken}` },
+      });
+      if (permRes.status !== 200) {
+        throw new Error(`Expected status 200 for accepted permanent caregiver, got ${permRes.status}`);
+      }
+
+      await prisma.caregiver.delete({ where: { id: permCg.id } });
+    } finally {
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      await prisma.musicTrack.delete({ where: { id: track.id } }).catch(() => {});
+      await prisma.baby.delete({ where: { id: baby.id } }).catch(() => {});
+      await prisma.user.delete({ where: { id: caregiver.user.id } });
+      await prisma.user.delete({ where: { id: otherParent.user.id } });
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 74: A4 AuthenticateToken on Music duplicate detection & job status routes
+  await assertTest('A4 Music: POST /check-duplicates and GET /jobs/:jobId require authenticateToken', async () => {
+    // 1. POST /api/music/check-duplicates unauthenticated -> 401
+    const unauthDup = await fetch(`http://localhost:${domainPort}/api/music/check-duplicates`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileHash: 'samplehash' }),
+    });
+    if (unauthDup.status !== 401) {
+      throw new Error(`Expected status 401 for unauthenticated /check-duplicates, got ${unauthDup.status}`);
+    }
+
+    // 2. GET /api/music/jobs/:jobId unauthenticated -> 401
+    const unauthJob = await fetch(`http://localhost:${domainPort}/api/music/jobs/test-job-id-123`);
+    if (unauthJob.status !== 401) {
+      throw new Error(`Expected status 401 for unauthenticated /jobs/:jobId, got ${unauthJob.status}`);
+    }
+  });
+
+  // Test 75: A5 URL Query Token Authentication Restrictions
+  await assertTest('A5 URL Tokens: ?token= permitted ONLY for GET /uploads/, rejected for all other routes', async () => {
+    const pEmail = `urltok_p_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'URL Token Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const pToken = jwt.sign({ userId: parent.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    // Mount an endpoint under /uploads/ to verify non-GET rejection in authenticateToken
+    domainApp.post('/uploads/test-upload-method', authenticateToken, (req, res) => res.json({ ok: true }));
+
+    try {
+      // 1. GET /api/babies with ?token= (No Authorization header) -> 401 rejected
+      const apiRes = await fetch(`http://localhost:${domainPort}/api/babies?token=${pToken}`);
+      if (apiRes.status !== 401) {
+        throw new Error(`Expected status 401 for URL query token on /api/babies, got ${apiRes.status}`);
+      }
+      const apiBody: any = await apiRes.json();
+      if (!apiBody.error?.includes('URL token authentication is only permitted')) {
+        throw new Error(`Expected URL token restriction error message, got: ${JSON.stringify(apiBody)}`);
+      }
+
+      // 2. POST /uploads/test-upload-method with ?token= -> 401 rejected (not GET method)
+      const postUploadRes = await fetch(`http://localhost:${domainPort}/uploads/test-upload-method?token=${pToken}`, {
+        method: 'POST',
+      });
+      if (postUploadRes.status !== 401) {
+        throw new Error(`Expected status 401 for POST /uploads/ with query token, got ${postUploadRes.status}`);
+      }
+
+      // 3. GET /uploads/recordings/test.mp3 with ?token= -> Accepts query token (passes auth check to 404 file not found)
+      const getUploadRes = await fetch(`http://localhost:${domainPort}/uploads/recordings/nonexistent_test.mp3?token=${pToken}`);
+      if (getUploadRes.status === 401) {
+        throw new Error(`GET /uploads/ unexpectedly rejected valid URL token with 401`);
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 76: A6 Device Provisioning Key Enforcements
+  await assertTest('A6 Provisioning: x-provisioning-key timing-safe validation and 503 in production when unset', async () => {
+    const origKey = (env as any).DEVICE_PROVISIONING_KEY;
+    const origNodeEnv = process.env.NODE_ENV;
+    const origIsProd = (env as any).isProduction;
+
+    try {
+      const secretKey = 'MY-SECRET-PROVISIONING-KEY-999';
+      (env as any).DEVICE_PROVISIONING_KEY = secretKey;
+      process.env.DEVICE_PROVISIONING_KEY = secretKey;
+
+      const devicePayload = {
+        deviceId: `DEV-PROV-${Date.now()}`,
+        deviceName: 'Provisioned Cradle',
+        type: 'Smart Cradle',
+      };
+
+      // 1. Missing header -> 401
+      const noHeaderRes = await fetch(`http://localhost:${domainPort}/api/devices/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(devicePayload),
+      });
+      if (noHeaderRes.status !== 401) {
+        throw new Error(`Expected status 401 for device registration without key, got ${noHeaderRes.status}`);
+      }
+
+      // 2. Wrong header -> 401
+      const wrongHeaderRes = await fetch(`http://localhost:${domainPort}/api/devices/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-provisioning-key': 'WRONG-KEY',
+        },
+        body: JSON.stringify(devicePayload),
+      });
+      if (wrongHeaderRes.status !== 401) {
+        throw new Error(`Expected status 401 for device registration with wrong key, got ${wrongHeaderRes.status}`);
+      }
+
+      // 3. Correct header -> 201
+      const validRes = await fetch(`http://localhost:${domainPort}/api/devices/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-provisioning-key': secretKey,
+        },
+        body: JSON.stringify(devicePayload),
+      });
+      if (validRes.status !== 201) {
+        throw new Error(`Expected status 201 for valid device registration, got ${validRes.status}`);
+      }
+
+      // Cleanup registered device
+      await prisma.device.delete({ where: { deviceId: devicePayload.deviceId } }).catch(() => {});
+
+      // 4. Production mode with unset key -> 503
+      delete (env as any).DEVICE_PROVISIONING_KEY;
+      delete process.env.DEVICE_PROVISIONING_KEY;
+      (env as any).isProduction = true;
+      process.env.NODE_ENV = 'production';
+
+      const prodUnsetRes = await fetch(`http://localhost:${domainPort}/api/devices/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(devicePayload),
+      });
+      if (prodUnsetRes.status !== 503) {
+        throw new Error(`Expected status 503 in production when provisioning key is unset, got ${prodUnsetRes.status}`);
+      }
+    } finally {
+      (env as any).DEVICE_PROVISIONING_KEY = origKey;
+      if (origKey) process.env.DEVICE_PROVISIONING_KEY = origKey;
+      else delete process.env.DEVICE_PROVISIONING_KEY;
+      (env as any).isProduction = origIsProd;
+      process.env.NODE_ENV = origNodeEnv;
+    }
+  });
+
+  // Test 77: A6 Device Pairing - Production registrationKey Matching Only
+  await assertTest('A6 Device Pairing: Production pairs strictly by secret registrationKey and rejects deviceId shortcut', async () => {
+    const origNodeEnv = process.env.NODE_ENV;
+    const origIsProd = (env as any).isProduction;
+
+    const pEmail = `pair_p_${Date.now()}@maatriva-test.local`;
+    const parent = await authService.register({ fullName: 'Pair Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const pToken = jwt.sign({ userId: parent.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: parent.user.id,
+        name: 'Pairing Baby',
+        birthDate: new Date(),
+        gender: 'MALE',
+      },
+    });
+
+    const secretRegKey = `REG-SECRET-${Date.now()}`;
+    const pubDeviceId = `DEV-PUB-${Date.now()}`;
+
+    const device = await prisma.device.create({
+      data: {
+        deviceId: pubDeviceId,
+        deviceName: 'Target Cradle',
+        type: 'Smart Cradle',
+        registrationKey: secretRegKey,
+      },
+    });
+
+    try {
+      (env as any).isProduction = true;
+      process.env.NODE_ENV = 'production';
+
+      // 1. Unknown registrationKey -> 404 (does NOT auto-create in production)
+      const unknownRes = await fetch(`http://localhost:${domainPort}/api/devices/pair`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${pToken}`,
+        },
+        body: JSON.stringify({
+          registrationKey: 'NON-EXISTENT-REG-KEY-999',
+          babyId: baby.id,
+        }),
+      });
+      if (unknownRes.status !== 404) {
+        throw new Error(`Expected status 404 for unknown device in production, got ${unknownRes.status}`);
+      }
+
+      // Check device was NOT auto-created
+      const ghost = await prisma.device.findFirst({ where: { registrationKey: 'NON-EXISTENT-REG-KEY-999' } });
+      if (ghost) {
+        throw new Error('Device was unexpectedly auto-created in production pairing');
+      }
+
+      // 2. Using public deviceId instead of secret registrationKey -> 404
+      const deviceIdAttempt = await fetch(`http://localhost:${domainPort}/api/devices/pair`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${pToken}`,
+        },
+        body: JSON.stringify({
+          registrationKey: pubDeviceId,
+          babyId: baby.id,
+        }),
+      });
+      if (deviceIdAttempt.status !== 404) {
+        throw new Error(`Expected status 404 when attempting to pair by public deviceId in production, got ${deviceIdAttempt.status}`);
+      }
+
+      // 3. Pairing with valid secret registrationKey in production -> 200
+      const validPairRes = await fetch(`http://localhost:${domainPort}/api/devices/pair`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${pToken}`,
+        },
+        body: JSON.stringify({
+          registrationKey: secretRegKey,
+          babyId: baby.id,
+        }),
+      });
+      if (validPairRes.status !== 200) {
+        throw new Error(`Expected status 200 for valid registrationKey pairing in production, got ${validPairRes.status}`);
+      }
+    } finally {
+      (env as any).isProduction = origIsProd;
+      process.env.NODE_ENV = origNodeEnv;
+      await prisma.deviceAssignment.deleteMany({ where: { deviceId: pubDeviceId } });
+      await prisma.device.delete({ where: { deviceId: pubDeviceId } }).catch(() => {});
+      await prisma.baby.delete({ where: { id: baby.id } }).catch(() => {});
+      await prisma.user.delete({ where: { id: parent.user.id } });
+    }
+  });
+
+  // Test 78: Clean Database Teardown & Synthetic User Cleanup
   await assertTest('Clean Test Isolation: All synthetic test users deleted without residue', async () => {
     await prisma.user.deleteMany({
       where: {
