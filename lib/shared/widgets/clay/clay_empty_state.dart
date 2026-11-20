@@ -3,12 +3,7 @@ import '../../../core/theme/clay_theme.dart';
 import '../../../core/theme/clay_typography.dart';
 import 'clay_button.dart';
 
-enum ClayEmptyStateType {
-  noData,
-  noAlerts,
-  offline,
-  searchEmpty,
-}
+enum ClayEmptyStateType { noData, noAlerts, offline, searchEmpty }
 
 /// An illustrated celestial clay empty state component with gentle graphics,
 /// clear reassuring messaging, and an optional call to action button.
@@ -16,29 +11,58 @@ class ClayEmptyState extends StatelessWidget {
   final String title;
   final String message;
   final Widget? illustration;
+  final dynamic icon;
   final ClayEmptyStateType type;
   final String? actionLabel;
+  final String? buttonText;
   final VoidCallback? onAction;
+  final VoidCallback? onButtonPressed;
 
   const ClayEmptyState({
     super.key,
     required this.title,
     required this.message,
     this.illustration,
+    this.icon,
     this.type = ClayEmptyStateType.noData,
     this.actionLabel,
+    this.buttonText,
     this.onAction,
+    this.onButtonPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     final clay = ClayTheme.of(context);
 
-    Widget visual = illustration ?? _buildDefaultIllustration(context, type, clay);
+    Widget visual;
+    if (illustration != null) {
+      visual = illustration!;
+    } else if (icon is IconData) {
+      visual = Container(
+        width: 80,
+        height: 80,
+        decoration: BoxDecoration(
+          color: clay.secondary.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon as IconData, size: 40, color: clay.secondary),
+      );
+    } else if (icon is Widget) {
+      visual = icon as Widget;
+    } else {
+      visual = _buildDefaultIllustration(context, type, clay);
+    }
+
+    final effectiveActionLabel = actionLabel ?? buttonText;
+    final effectiveOnAction = onAction ?? onButtonPressed;
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ClayGeometry.space24, vertical: ClayGeometry.space32),
+        padding: const EdgeInsets.symmetric(
+          horizontal: ClayGeometry.space24,
+          vertical: ClayGeometry.space32,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -59,11 +83,11 @@ class ClayEmptyState extends StatelessWidget {
                 style: ClayTypography.bodyMedium(color: clay.textSecondary),
               ),
             ),
-            if (actionLabel != null && onAction != null) ...[
+            if (effectiveActionLabel != null && effectiveOnAction != null) ...[
               const SizedBox(height: ClayGeometry.space24),
               ClayButton(
-                label: actionLabel!,
-                onPressed: onAction,
+                label: effectiveActionLabel,
+                onPressed: effectiveOnAction,
               ),
             ],
           ],
@@ -72,7 +96,11 @@ class ClayEmptyState extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultIllustration(BuildContext context, ClayEmptyStateType type, ClayTheme clay) {
+  Widget _buildDefaultIllustration(
+    BuildContext context,
+    ClayEmptyStateType type,
+    ClayTheme clay,
+  ) {
     IconData icon;
     Color iconColor;
 
@@ -110,9 +138,7 @@ class ClayEmptyState extends StatelessWidget {
           ),
         ],
       ),
-      child: Center(
-        child: Icon(icon, size: 48, color: iconColor),
-      ),
+      child: Center(child: Icon(icon, size: 48, color: iconColor)),
     );
   }
 }

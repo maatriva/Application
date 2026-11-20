@@ -29,18 +29,18 @@ class ShareAccessCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             blurRadius: 32,
             offset: const Offset(0, 16),
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.01),
+            color: Colors.black.withValues(alpha: 0.01),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.02),
+          color: AppColors.primary.withValues(alpha: 0.02),
           width: 1.5,
         ),
       ),
@@ -53,7 +53,7 @@ class ShareAccessCard extends StatelessWidget {
               // Dashed Border Outline
               CustomPaint(
                 painter: DashedBorderPainter(
-                  color: AppColors.primary.withOpacity(0.25),
+                  color: AppColors.primary.withValues(alpha: 0.25),
                   strokeWidth: 2,
                   dashWidth: 6,
                   dashSpace: 4,

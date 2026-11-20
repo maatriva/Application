@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'audio_picker_stub.dart';
 export 'audio_picker_stub.dart';
 
-Future<AudioPickerResult?> pickAudioFile({AudioPickerResult? preselected}) async {
+Future<AudioPickerResult?> pickAudioFile({
+  AudioPickerResult? preselected,
+}) async {
   if (preselected != null) {
     return preselected;
   }
-  
+
   final completer = Completer<AudioPickerResult?>();
   try {
     final uploadInput = html.FileUploadInputElement();

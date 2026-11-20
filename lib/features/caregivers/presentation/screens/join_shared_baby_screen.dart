@@ -406,7 +406,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           ),
         );
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       AppLog.w('Error processing QR invitation: $e', tag: 'QR_JOIN');
 
       bool isAuthError =
@@ -704,7 +704,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     borderRadius: BorderRadius.circular(28.r),
                     boxShadow: AppColors.softShadow,
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.2),
+                      color: AppColors.primary.withValues(alpha: 0.2),
                     ),
                   ),
                   child: Column(
@@ -712,7 +712,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                       Container(
                         padding: EdgeInsets.all(16.r),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
+                          color: AppColors.primary.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

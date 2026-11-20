@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
-import 'package:maatriva/core/theme/app_typography.dart';
 
 class LiveHeader extends StatelessWidget {
   const LiveHeader({super.key});
@@ -19,12 +18,12 @@ class LiveHeader extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: Colors.white,
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
+                    color: Colors.black.withValues(alpha: 0.02),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

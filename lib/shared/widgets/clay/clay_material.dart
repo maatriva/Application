@@ -14,7 +14,10 @@ class ClayMaterial {
   ClayMaterial._();
 
   /// Standard outer clay shadow tinted with surface hue.
-  static List<BoxShadow> outerShadow(BuildContext context, {bool isPressed = false}) {
+  static List<BoxShadow> outerShadow(
+    BuildContext context, {
+    bool isPressed = false,
+  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final clay = ClayTheme.of(context);
 
@@ -54,15 +57,13 @@ class ClayMaterial {
   /// Translucent 1.5px rim light border.
   static Border rimLight(BuildContext context, {Color? customColor}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final rimColor = customColor ??
+    final rimColor =
+        customColor ??
         (isDark
             ? const Color(0xFF5D4E9E).withValues(alpha: 0.45)
             : Colors.white.withValues(alpha: 0.65));
 
-    return Border.all(
-      color: rimColor,
-      width: 1.5,
-    );
+    return Border.all(color: rimColor, width: 1.5);
   }
 
   /// Subtle diagonal gradient fill based on clay surface.
@@ -150,7 +151,8 @@ class _ClayMaterialSurfaceState extends State<ClayMaterialSurface> {
     final clay = ClayTheme.of(context);
     final isInteractive = widget.enabled && widget.onTap != null;
 
-    final bgGradient = widget.gradient ??
+    final bgGradient =
+        widget.gradient ??
         (widget.color != null ? null : ClayMaterial.surfaceGradient(context));
 
     final decoration = BoxDecoration(

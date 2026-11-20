@@ -11,10 +11,7 @@ import '../../provider/predictive_health_provider.dart';
 class InsightDetailSheet extends StatefulWidget {
   final PredictiveRiskInsight insight;
 
-  const InsightDetailSheet({
-    super.key,
-    required this.insight,
-  });
+  const InsightDetailSheet({super.key, required this.insight});
 
   static void show(BuildContext context, PredictiveRiskInsight insight) {
     showModalBottomSheet(
@@ -111,7 +108,10 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                     ],
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
                     decoration: BoxDecoration(
                       color: insight.riskLevel.bgColor,
                       borderRadius: BorderRadius.circular(20.r),
@@ -154,10 +154,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(
-                    color: const Color(0xFFE2E8F0),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
                 ),
                 child: Text(
                   insight.summary,
@@ -184,36 +181,49 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
 
               // Period Toggle Filter Tabs
               Row(
-                children: ['Last 24 Hours', 'Last 7 Days', 'Last 30 Days'].asMap().entries.map((entry) {
-                  final idx = entry.key;
-                  final label = entry.value;
-                  final isSelected = _selectedPeriodIndex == idx;
-                  return Padding(
-                    padding: EdgeInsets.only(right: 8.w),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedPeriodIndex = idx;
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF6E3DE0) : Colors.white,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Text(
-                          label,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.sp,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? Colors.white : const Color(0xFF64748B),
+                children: ['Last 24 Hours', 'Last 7 Days', 'Last 30 Days']
+                    .asMap()
+                    .entries
+                    .map((entry) {
+                      final idx = entry.key;
+                      final label = entry.value;
+                      final isSelected = _selectedPeriodIndex == idx;
+                      return Padding(
+                        padding: EdgeInsets.only(right: 8.w),
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedPeriodIndex = idx;
+                            });
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 6.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF6E3DE0)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: Text(
+                              label,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.sp,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+                      );
+                    })
+                    .toList(),
               ),
               SizedBox(height: 14.h),
 
@@ -243,15 +253,19 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                         strokeWidth: 1,
                       ),
                     ),
-                    titlesData: const FlTitlesData(
-                      show: false,
-                    ),
+                    titlesData: const FlTitlesData(show: false),
                     borderData: FlBorderData(show: false),
                     minY: insight.sparklineData.isNotEmpty
-                        ? insight.sparklineData.reduce((a, b) => a < b ? a : b) - 2
+                        ? insight.sparklineData.reduce(
+                                (a, b) => a < b ? a : b,
+                              ) -
+                              2
                         : 0,
                     maxY: insight.sparklineData.isNotEmpty
-                        ? insight.sparklineData.reduce((a, b) => a > b ? a : b) + 2
+                        ? insight.sparklineData.reduce(
+                                (a, b) => a > b ? a : b,
+                              ) +
+                              2
                         : 50,
                     lineBarsData: [
                       LineChartBarData(
@@ -268,7 +282,9 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                         dotData: const FlDotData(show: false),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: insight.riskLevel.color.withValues(alpha: 0.15),
+                          color: insight.riskLevel.color.withValues(
+                            alpha: 0.15,
+                          ),
                         ),
                       ),
                     ],
@@ -330,7 +346,10 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 runSpacing: 8.h,
                 children: insight.relevantSignals.map((signal) {
                   return Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16.r),
@@ -339,7 +358,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.sensors_rounded, size: 14.r, color: const Color(0xFF6E3DE0)),
+                        Icon(
+                          Icons.sensors_rounded,
+                          size: 14.r,
+                          color: const Color(0xFF6E3DE0),
+                        ),
                         SizedBox(width: 6.w),
                         Text(
                           signal,

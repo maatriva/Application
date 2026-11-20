@@ -57,7 +57,7 @@ class MedicalHistoryScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(24.r),
                   boxShadow: AppColors.softShadow,
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.04),
+                    color: AppColors.primary.withValues(alpha: 0.04),
                     width: 1.5,
                   ),
                 ),
@@ -65,7 +65,7 @@ class MedicalHistoryScreen extends ConsumerWidget {
                   children: [
                     Container(
                       padding: EdgeInsets.all(12.r),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: AppColors.primaryLight,
                         shape: BoxShape.circle,
                       ),
@@ -114,7 +114,7 @@ class MedicalHistoryScreen extends ConsumerWidget {
                       },
                       child: Container(
                         padding: EdgeInsets.all(12.r),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.sleepBg,
                           shape: BoxShape.circle,
                         ),
@@ -229,7 +229,7 @@ class MedicalHistoryScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(18.r),
                         border: Border.all(
                           color: isDone
-                              ? AppColors.primary.withOpacity(0.08)
+                              ? AppColors.primary.withValues(alpha: 0.08)
                               : Colors.transparent,
                           width: 1.5,
                         ),
@@ -243,7 +243,9 @@ class MedicalHistoryScreen extends ConsumerWidget {
                                 : Icons.radio_button_off_rounded,
                             color: isDone
                                 ? AppColors.primary
-                                : AppColors.textSecondary.withOpacity(0.5),
+                                : AppColors.textSecondary.withValues(
+                                    alpha: 0.5,
+                                  ),
                             size: 22.r,
                           ),
                           SizedBox(width: 14.w),
@@ -258,8 +260,8 @@ class MedicalHistoryScreen extends ConsumerWidget {
                                     fontWeight: FontWeight.bold,
                                     color: isDone
                                         ? AppColors.textPrimary
-                                        : AppColors.textPrimary.withOpacity(
-                                            0.8,
+                                        : AppColors.textPrimary.withValues(
+                                            alpha: 0.8,
                                           ),
                                     decoration: isDone
                                         ? TextDecoration.lineThrough

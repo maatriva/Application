@@ -25,12 +25,12 @@ class ProductCard extends ConsumerWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(24.r),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.02),
+              color: AppColors.primary.withValues(alpha: 0.02),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -124,7 +124,9 @@ class ProductCard extends ConsumerWidget {
                                 : Icons.favorite_border_rounded,
                             color: isFavorite
                                 ? Colors.red
-                                : AppColors.textSecondary.withOpacity(0.6),
+                                : AppColors.textSecondary.withValues(
+                                    alpha: 0.6,
+                                  ),
                             size: 16.r,
                           ),
                         ),
@@ -145,7 +147,7 @@ class ProductCard extends ConsumerWidget {
                     product.category.toUpperCase(),
                     style: TextStyle(
                       fontSize: 8.sp,
-                      color: AppColors.textSecondary.withOpacity(0.6),
+                      color: AppColors.textSecondary.withValues(alpha: 0.6),
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                     ),
@@ -181,7 +183,7 @@ class ProductCard extends ConsumerWidget {
                         '(${product.reviewsCount})',
                         style: TextStyle(
                           fontSize: 9.sp,
-                          color: AppColors.textSecondary.withOpacity(0.6),
+                          color: AppColors.textSecondary.withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -222,7 +224,7 @@ class ProductCard extends ConsumerWidget {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.primary.withOpacity(0.3),
+                                color: AppColors.primary.withValues(alpha: 0.3),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),

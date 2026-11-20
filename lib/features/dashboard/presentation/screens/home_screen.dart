@@ -1,27 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/services/providers.dart';
-import '../../../../shared/models/vitals_telemetry.dart';
+import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/theme/clay_theme.dart';
 import '../../../../shared/models/user_session.dart';
+import '../../../../shared/models/vitals_telemetry.dart';
+import '../../../../shared/widgets/clay/clay.dart';
+import '../../../alerts/domain/alert_severity.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 import '../../../onboarding/providers/onboarding_provider.dart';
-import '../../../monitoring/presentation/widgets/camera_card.dart';
-import '../../../../shared/widgets/bottom_navigation.dart';
-import '../../../../shared/widgets/app_drawer.dart';
+import '../../../profile/provider/profile_provider.dart';
 import '../providers/dashboard_provider.dart';
-import '../widgets/dashboard_header.dart';
-import '../widgets/greeting_section.dart';
-import '../widgets/wellness_section.dart';
-import '../widgets/smart_cradle_card.dart';
-import '../widgets/caregiver_status_card.dart';
-import '../widgets/quick_action_button.dart';
-import '../../../caregivers/provider/caregiver_access_provider.dart';
-import '../../../../shared/models/caregiver.dart';
+import '../widgets/baby_status_hero_card.dart';
+import '../widgets/soothe_baby_sheet.dart';
+import 'night_watch_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final int initialTab;
@@ -32,9 +26,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late int _selectedTab;
+  bool _dismissedSunsetBanner = false;
+
   @override
   void initState() {
     super.initState();
+    _selectedTab = widget.initialTab;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final onboardingState = ref.read(onboardingProvider);
       if (!onboardingState.isCompleted) {
@@ -43,48 +42,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  String calculateAge(DateTime birthDate) {
-    final now = DateTime.now();
-    final difference = now.difference(birthDate);
-    final months = (difference.inDays / 30.4).floor();
-    if (months < 1) {
-      final weeks = (difference.inDays / 7).floor();
-      return '$weeks weeks old';
-    }
-    if (months >= 12) {
-      final years = (months / 12).floor();
-      final remainingMonths = months % 12;
-      if (remainingMonths == 0) {
-        return '$years year${years > 1 ? 's' : ''} old';
-      }
-      return '$years yr $remainingMonths mo old';
-    }
-    return '$months months old';
-  }
-
-  String formatLastSeen(DateTime lastSeen) {
-    final now = DateTime.now();
-    final diff = now.difference(lastSeen);
-    if (diff.inSeconds < 60) {
-      return 'just now';
-    }
-    if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}m ago';
-    }
-    if (diff.inHours < 24) {
-      return '${diff.inHours}h ago';
-    }
-    return '${diff.inDays}d ago';
-  }
-
-  String formatTime(DateTime time) {
-    final hour = time.hour > 12 ? time.hour - 12 : (time.hour == 0 ? 12 : time.hour);
-    final minute = time.minute.toString().padLeft(2, '0');
-    final ampm = time.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$minute $ampm';
-  }
-
-  String getBabyStatus(Map<String, VitalsTelemetry>? telemetry) {
+  String _getBabyStatus(Map<String, VitalsTelemetry>? telemetry) {
     if (telemetry == null) return 'Awake';
     final cryVal = telemetry['cry_detection']?.value ?? 0.0;
     if (cryVal > 0) return 'Crying';
@@ -93,442 +51,311 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return 'Awake';
   }
 
-  void _showRestrictedAccessDialog(BuildContext context, String featureName) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.r),
-          ),
-          title: Row(
-            children: [
-              Icon(Icons.lock_outline_rounded, color: Colors.orange, size: 24.r),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Text(
-                  'Access Restricted',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                    fontSize: 18.sp,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            'You don\'t have permission to access $featureName.\n\nAs a Caregiver, your authorized access includes:\n• Live Video Monitoring\n• Live Sensor Telemetry\n• Alerts & Notifications\n• In-App Online Music',
-            style: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary, height: 1.5),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              child: const Text('OK'),
-            ),
-          ],
+  String _getCalmStatusSummary(
+    BuildContext context,
+    String babyName,
+    String status,
+    bool isCradleOffline,
+  ) {
+    final l10n = context.l10n;
+    final name = babyName.isNotEmpty ? babyName : 'Baby';
+
+    if (isCradleOffline) {
+      return l10n.homeStatusOffline;
+    }
+
+    switch (status.toLowerCase()) {
+      case 'sleeping':
+        return l10n.homeStatusSleeping(name);
+      case 'crying':
+      case 'fussing':
+        return l10n.homeStatusFussing(name);
+      default:
+        return l10n.homeStatusAwake(name);
+    }
+  }
+
+  Future<void> _callPediatrician(String? phone) async {
+    final targetPhone = phone?.trim().isNotEmpty == true
+        ? phone!.trim()
+        : '+919876543210';
+    final clean = targetPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+    final uri = Uri.parse('tel:$clean');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Cannot launch phone dialer for $clean')),
         );
-      },
-    );
+      }
+    }
+  }
+
+  void _onBottomNavTap(int index) {
+    setState(() => _selectedTab = index);
+    switch (index) {
+      case 0:
+        // Already on Home
+        break;
+      case 1:
+        context.go('/predictive-health');
+        break;
+      case 2:
+        context.go('/music');
+        break;
+      case 3:
+        context.push('/notifications');
+        break;
+      case 4:
+        context.go('/profile');
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final clay = ClayTheme.of(context);
+    final l10n = context.l10n;
     final authState = ref.watch(authNotifierProvider);
     final baby = ref.watch(dashboardProvider.select((s) => s.baby));
+    final device = ref.watch(dashboardProvider.select((s) => s.device));
+    final profile = ref.watch(profileProvider);
+    final telemetry = ref.watch(
+      dashboardProvider.select((s) => s.latestTelemetry),
+    );
+    final isLoading = ref.watch(dashboardProvider.select((s) => s.isLoading));
     final isCaregiver = authState.session?.role == UserRole.caregiver;
 
-    final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsHealth = !isCaregiver || (perms['health_data'] == true);
-    final bool permsAi = !isCaregiver || (perms['ai_assistant'] == true);
+    final isCradleOffline =
+        device == null ||
+        (device.status != 'online' &&
+            device.status != 'ONLINE' &&
+            device.status != 'Connected' &&
+            device.status != 'PAIRED');
 
-    final isLiveMonitorOnly = (isCaregiver && !permsHealth) || baby?.accessLevel == 'LIVE_MONITOR_ONLY';
+    final babyName = baby?.name ?? profile.babyName;
+    final status = _getBabyStatus(telemetry);
+    final calmSummary = _getCalmStatusSummary(
+      context,
+      babyName,
+      status,
+      isCradleOffline,
+    );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: const DashboardHeader(),
-      drawer: const AppDrawer(),
-      body: _buildHomeBody(isLiveMonitorOnly, isCaregiver),
-      floatingActionButton: (!isCaregiver || permsAi)
-          ? Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withOpacity(0.4),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: FloatingActionButton(
-                onPressed: () => context.push('/ai-assistant'),
-                backgroundColor: AppColors.primary,
-                shape: const CircleBorder(),
-                elevation: 0,
-                child: const Icon(
-                  Icons.smart_toy_outlined,
-                  color: Colors.white,
-                  size: 28,
+      appBar: ClayAppBar(
+        title: l10n.appName,
+        leading: ClayIconBubble(
+          icon: Icons.nightlight_round,
+          color: clay.moonGold,
+          size: 40,
+          iconSize: 20,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => NightWatchScreen(
+                  babyName: babyName,
+                  babyStatus: status,
+                  telemetry: telemetry,
                 ),
               ),
-            )
-          : null,
-      bottomNavigationBar: const BottomNavigation(currentIndex: 0),
-    );
-  }
-
-  Widget _buildHomeBody(bool isLiveMonitorOnly, bool isCaregiver) {
-    final isLoading = ref.watch(dashboardProvider.select((s) => s.isLoading));
-    if (isLoading) {
-      return _buildSkeletonLoader();
-    }
-
-    final baby = ref.watch(dashboardProvider.select((s) => s.baby));
-    if (isCaregiver && baby == null) {
-      final errorMessage = ref.watch(dashboardProvider.select((s) => s.errorMessage));
-      return _buildEmptyState(
-        title: 'Join Shared Baby',
-        icon: Icons.qr_code_scanner_rounded,
-        message: (errorMessage != null && errorMessage.isNotEmpty)
-            ? errorMessage
-            : 'Caregiver access is currently inactive or revoked. Scan the QR code generated on the parent\'s device to monitor.',
-        actionLabel: 'Scan QR Code',
-        onActionPressed: () {
-          final authState = ref.read(authNotifierProvider);
-          if (authState.status != AuthStatus.authenticated) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Please log in / authorize first to scan QR code.')),
             );
-            context.push('/login');
-          } else {
-            context.push('/join-shared-baby');
-          }
-        },
-      );
-    }
-
-    final errorMessage = ref.watch(dashboardProvider.select((s) => s.errorMessage));
-    if (errorMessage != null) {
-      if (isCaregiver) {
-        return _buildEmptyState(
-          title: 'Join Shared Baby',
-          icon: Icons.qr_code_scanner_rounded,
-          message: errorMessage,
-          actionLabel: 'Scan QR Code',
-          onActionPressed: () {
-            final authState = ref.read(authNotifierProvider);
-            if (authState.status != AuthStatus.authenticated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Please log in / authorize first to scan QR code.')),
-              );
-              context.push('/login');
-            } else {
-              context.push('/join-shared-baby');
-            }
           },
-        );
-      }
-      return _buildErrorState(errorMessage);
-    }
-
-    if (baby == null) {
-      if (isCaregiver) {
-        return _buildEmptyState(
-          title: 'Join Shared Baby',
-          icon: Icons.qr_code_scanner_rounded,
-          message: 'No active baby monitoring session assigned. Scan the QR code generated on the parent\'s device to monitor.',
-          actionLabel: 'Scan Parent\'s QR Code',
-          onActionPressed: () {
-            context.push('/join-shared-baby');
-          },
-        );
-      }
-      return _buildEmptyState(
-        title: 'Register Your Baby',
-        icon: Icons.baby_changing_station_rounded,
-        message: 'Please add a baby profile to start smart monitoring.',
-        actionLabel: 'Register Your Baby',
-        onActionPressed: () {
-          ref.read(onboardingProvider.notifier).nextStep(OnboardingStep.babyRegister);
-          context.go('/onboarding');
-        },
-      );
-    }
-
-    final parentName = ref.watch(dashboardProvider.select((s) => s.profile?.parentName)) ?? 'Parent';
-
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isTablet = screenWidth > 600;
-    final actionsCrossAxisCount = isTablet ? 6 : 3;
-    final actionsChildAspectRatio = isTablet ? 1.25 : 1.05;
-
-    final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsMusic = !isCaregiver || (perms['custom_parent_folder'] == true || perms['custom_music'] == true);
-    final bool permsHealth = !isCaregiver || (perms['health'] == true || perms['health_data'] == true);
-    final bool permsCradle = true;
-
-    return RefreshIndicator(
-      onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
-      color: AppColors.royalBlue,
-      backgroundColor: Colors.white,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 12.h, bottom: 110.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Welcome Greeting Header Subtitle
-            Consumer(
-              builder: (context, ref, child) {
-                final telemetry = ref.watch(dashboardProvider.select((s) => s.latestTelemetry));
-                final babyStatus = getBabyStatus(telemetry);
-                final authState = ref.watch(authNotifierProvider);
-                final isCaregiverUser = isCaregiver || authState.session?.role == UserRole.caregiver;
-                
-                final reactiveExpiry = ref.watch(caregiverSessionExpiryProvider);
-                final cacheService = ref.watch(cacheServiceProvider);
-                final caregiverSession = cacheService.getCaregiverGrantedSession();
-                DateTime? expiresAt = reactiveExpiry;
-                if (expiresAt == null && caregiverSession != null && caregiverSession['expiresAt'] != null) {
-                  expiresAt = DateTime.tryParse(caregiverSession['expiresAt'] as String);
-                }
-
-                return GreetingSection(
-                  motherName: parentName,
-                  babyStatus: babyStatus,
-                  isCaregiver: isCaregiverUser,
-                  expiresAt: expiresAt,
-                );
-              },
-            ),
-            SizedBox(height: 16.h),
-
-            // 2. Primary Live Camera Video Section (Replaces the Nobita Baby Status Hero card)
-            const CameraCard(),
-            SizedBox(height: 24.h),
-
-            // 3. Caregiver Access Banner / Timer (only shown if caregiver active or caregiver user)
-            Consumer(
-              builder: (context, ref, child) {
-                final reactiveExpiry = ref.watch(caregiverSessionExpiryProvider);
-                final cacheService = ref.watch(cacheServiceProvider);
-                final caregiverSession = cacheService.getCaregiverGrantedSession();
-                DateTime? expiresAt = reactiveExpiry;
-                if (expiresAt == null && caregiverSession != null && caregiverSession['expiresAt'] != null) {
-                  expiresAt = DateTime.tryParse(caregiverSession['expiresAt'] as String);
-                }
-
-                final caregiverState = ref.watch(caregiverAccessProvider);
-                final now = DateTime.now().add(caregiverState.serverClockOffset);
-                final activeSessions = caregiverState.activeSessions
-                    .where((s) =>
-                        s.status != SessionStatus.expired &&
-                        s.expiresAt.isAfter(now))
-                    .toList();
-                final activeCaregiverName = activeSessions.isNotEmpty ? activeSessions.first.name : null;
-                final activeSessionId = activeSessions.isNotEmpty ? activeSessions.first.id : null;
-
-                final authState = ref.watch(authNotifierProvider);
-                final isCaregiverUser = isCaregiver || authState.session?.role == UserRole.caregiver;
-
-                if (isCaregiverUser || activeCaregiverName == null || activeCaregiverName.trim().isEmpty) {
-                  return const SizedBox.shrink();
-                }
-
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 24.h),
-                  child: CaregiverStatusCard(
-                    isCaregiver: isCaregiver,
-                    expiresAt: expiresAt,
-                    activeCaregiverName: activeCaregiverName,
-                    activeSessionId: activeSessionId,
-                    onLogoutExpired: () {
-                      ref.read(authNotifierProvider.notifier).logout();
-                    },
-                  ),
-                );
-              },
-            ),
-
-            // 4. Baby's Wellness Section (4 Claymorphic Metric Cards)
-            if (!isCaregiver || permsHealth) ...[
-              Consumer(
-                builder: (context, ref, child) {
-                  final telemetry = ref.watch(dashboardProvider.select((s) => s.latestTelemetry));
-                  return WellnessSection(
-                    telemetry: telemetry,
-                    isRestricted: isLiveMonitorOnly,
-                    showViewAll: true,
-                    onViewAllTap: () => context.go('/predictive-health'),
-                  );
-                },
-              ),
-              SizedBox(height: 24.h),
-            ],
-
-            // 5. Smart Cradle Card (Status, Rocking switch, Music shortcut, Vector cradle visual)
-            if (!isCaregiver || permsCradle) ...[
-              Consumer(
-                builder: (context, ref, child) {
-                  final device = ref.watch(dashboardProvider.select((s) => s.device));
-                  return SmartCradleCard(
-                    device: device,
-                    isRestricted: isLiveMonitorOnly,
-                  );
-                },
-              ),
-              SizedBox(height: 24.h),
-            ],
-
-            // 6. Quick Action Shortcuts Section Header
-            Text(
-              'Quick Actions',
-              style: AppTypography.sectionTitle.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 12.h),
-
-            // Quick Actions Grid Layout
-            GridView.count(
-              crossAxisCount: actionsCrossAxisCount,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12.h,
-              crossAxisSpacing: 12.w,
-              childAspectRatio: actionsChildAspectRatio,
-              children: [
-                QuickActionButton(
-                  icon: Icons.monitor_heart_outlined,
-                  label: 'Health',
-                  onTap: () {
-                    if (isCaregiver && !permsHealth) {
-                      _showRestrictedAccessDialog(context, 'Health');
-                    } else {
-                      context.go('/predictive-health');
-                    }
-                  },
-                ),
-                QuickActionButton(
-                  icon: Icons.music_note_outlined,
-                  label: 'Music Library',
-                  onTap: () {
-                    if (isCaregiver && !permsMusic) {
-                      _showRestrictedAccessDialog(context, 'Music Library');
-                    } else {
-                      context.go('/music');
-                    }
-                  },
-                ),
-                QuickActionButton(
-                  icon: Icons.shopping_bag_outlined,
-                  label: 'Shop Essentials',
-                  onTap: () {
-                    if (isCaregiver) {
-                      _showRestrictedAccessDialog(context, 'Shop Essentials');
-                    } else {
-                      context.go('/shop');
-                    }
-                  },
-                ),
-                QuickActionButton(
-                  icon: Icons.notifications_none_rounded,
-                  label: 'Alerts',
-                  onTap: () => context.push('/notifications'),
-                ),
-              ],
-            ),
-          ],
         ),
+        actions: [
+          ClayIconBubble(
+            icon: Icons.notifications_none_rounded,
+            color: clay.secondary,
+            size: 40,
+            iconSize: 20,
+            tooltip: 'Alerts',
+            onTap: () => context.push('/notifications'),
+          ),
+          const SizedBox(width: 8),
+          ClayIconBubble(
+            icon: Icons.person_outline_rounded,
+            color: clay.primary,
+            size: 40,
+            iconSize: 20,
+            tooltip: 'Profile',
+            onTap: () => context.go('/profile'),
+          ),
+          const SizedBox(width: 12),
+        ],
       ),
-    );
-  }
-
-  Widget _buildSkeletonLoader() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      child: Column(
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Container(
-            height: 60.h,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20.r),
+          const CelestialBackground(),
+          if (isLoading)
+            _buildLoadingSkeleton(clay)
+          else if (baby == null && isCaregiver)
+            _buildCaregiverEmptyState(context, clay)
+          else
+            ShootingStarRefreshIndicator(
+              onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Sunset suggestion banner if evening & not dismissed
+                    if (NightWatchScreen.isSunsetTime() &&
+                        !_dismissedSunsetBanner)
+                      _buildSunsetBanner(
+                        context,
+                        clay,
+                        babyName,
+                        status,
+                        telemetry,
+                      ),
+
+                    // Top Calm Summary Headline
+                    Text(
+                      calmSummary,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Fredoka',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: clay.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.homeCalmGreeting,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 14,
+                        color: clay.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Offline cradle warning banner if disconnected
+                    if (isCradleOffline)
+                      _buildOfflineBanner(context, clay, l10n),
+
+                    // Baby Moon Hero Card with 3D Tilt and Status Glow
+                    BabyStatusHeroCard(
+                      babyName: babyName,
+                      statusText: status,
+                      isCradleOffline: isCradleOffline,
+                      comfortScore: (telemetry?['comfort_score']?.value ?? 92.0)
+                          .toInt(),
+                      onTap: () => context.go('/predictive-health'),
+                    ),
+                    const SizedBox(height: 22),
+
+                    // Primary Thumb Reach Quick Actions
+                    _buildPrimaryActions(
+                      context,
+                      clay,
+                      l10n,
+                      babyName,
+                      profile.pediatricianPhone,
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Metric Tiles Section with ClayProgressRing
+                    _buildMetricTiles(context, clay, l10n, telemetry),
+                    const SizedBox(height: 80),
+                  ],
+                ),
+              ),
             ),
-          ),
-          SizedBox(height: 16.h),
-          Container(
-            height: 230.h,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28.r),
-            ),
-          ),
-          SizedBox(height: 24.h),
-          Container(
-            height: 150.h,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-          ),
+        ],
+      ),
+      bottomNavigationBar: ClayBottomNav(
+        currentIndex: _selectedTab,
+        onTap: _onBottomNavTap,
+        items: const [
+          ClayNavItem(icon: Icons.cottage_rounded, label: 'Home'),
+          ClayNavItem(icon: Icons.monitor_heart_rounded, label: 'Health'),
+          ClayNavItem(icon: Icons.music_note_rounded, label: 'Lullabies'),
+          ClayNavItem(icon: Icons.notifications_rounded, label: 'Alerts'),
+          ClayNavItem(icon: Icons.person_rounded, label: 'Profile'),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState({
-    required String title,
-    required IconData icon,
-    required String message,
-    required String actionLabel,
-    required VoidCallback onActionPressed,
-  }) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildSunsetBanner(
+    BuildContext context,
+    ClayTheme clay,
+    String babyName,
+    String status,
+    Map<String, VitalsTelemetry>? telemetry,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ClayCard(
+        elevation: 3,
+        surfaceColor: clay.secondary.withValues(alpha: 0.15),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
           children: [
-            Icon(icon, size: 72.r, color: AppColors.primary),
-            SizedBox(height: 16.h),
-            Text(
-              title,
-              style: AppTypography.sectionTitle.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
+            ClayIconBubble(
+              icon: Icons.nights_stay_rounded,
+              color: clay.secondary,
+              size: 40,
+              iconSize: 20,
             ),
-            SizedBox(height: 8.h),
-            Text(
-              message,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sunset in Nursery',
+                    style: TextStyle(
+                      fontFamily: 'Fredoka',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: clay.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    'Switch to OLED Night Watch mode?',
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 12,
+                      color: clay.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              textAlign: TextAlign.center,
             ),
-            SizedBox(height: 24.h),
-            ElevatedButton(
-              onPressed: onActionPressed,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
+            ClayButton(
+              text: 'Turn On',
+              variant: ClayButtonVariant.secondary,
+              height: 38,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => NightWatchScreen(
+                      babyName: babyName,
+                      babyStatus: status,
+                      telemetry: telemetry,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: clay.textSecondary,
               ),
-              child: Text(actionLabel),
+              onPressed: () => setState(() => _dismissedSunsetBanner = true),
             ),
           ],
         ),
@@ -536,45 +363,363 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildErrorState(String message) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildOfflineBanner(
+    BuildContext context,
+    ClayTheme clay,
+    AppLocalizations l10n,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ClayCard(
+        elevation: 3,
+        surfaceColor: clay.danger.withValues(alpha: 0.12),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.error_outline_rounded, size: 64.r, color: Colors.redAccent),
-            SizedBox(height: 16.h),
-            Text(
-              'Something went wrong',
-              style: AppTypography.sectionTitle.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+            ClayIconBubble(
+              icon: Icons.cloud_off_rounded,
+              color: clay.danger,
+              size: 42,
+              iconSize: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: clay.danger,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          AlertSeverityLevel.urgent.label,
+                          style: const TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.cradleOfflineTitle,
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: clay.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.cradleOfflineInstructions,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 12.5,
+                      color: clay.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: 8.h),
-            Text(
-              message,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrimaryActions(
+    BuildContext context,
+    ClayTheme clay,
+    AppLocalizations l10n,
+    String babyName,
+    String? pediatricianPhone,
+  ) {
+    return Row(
+      children: [
+        // 1. View Camera
+        Expanded(
+          child: ClayButton(
+            text: l10n.actionViewCamera,
+            icon: Icons.videocam_rounded,
+            variant: ClayButtonVariant.primary,
+            height: 52,
+            onPressed: () => context.go('/wellness-monitoring'),
+          ),
+        ),
+        const SizedBox(width: 10),
+
+        // 2. Soothe Baby
+        Expanded(
+          child: ClayButton(
+            text: l10n.actionSoothe,
+            icon: Icons.waves_rounded,
+            variant: ClayButtonVariant.secondary,
+            height: 52,
+            onPressed: () => SootheBabySheet.show(context, babyName: babyName),
+          ),
+        ),
+        const SizedBox(width: 10),
+
+        // 3. Call Paediatrician
+        ClayIconBubble(
+          icon: Icons.phone_in_talk_rounded,
+          color: clay.danger,
+          size: 52,
+          iconSize: 24,
+          tooltip: l10n.actionCallDoctor,
+          onTap: () => _callPediatrician(pediatricianPhone),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMetricTiles(
+    BuildContext context,
+    ClayTheme clay,
+    AppLocalizations l10n,
+    Map<String, VitalsTelemetry>? telemetry,
+  ) {
+    final hr = telemetry?['heart_rate']?.value.toInt() ?? 118;
+    final temp = telemetry?['room_temp']?.value ?? 24.2;
+    final humidity = telemetry?['humidity']?.value.toInt() ?? 55;
+    final comfort = telemetry?['comfort_score']?.value ?? 94.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Nursery Wellness',
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: clay.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            // Comfort Score Ring Tile
+            Expanded(
+              child: ClayCard(
+                elevation: 3,
+                onTap: () => context.go('/predictive-health'),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    ClayProgressRing(
+                      progress: (comfort / 100.0).clamp(0.0, 1.0),
+                      size: 68,
+                      strokeWidth: 7,
+                      color: clay.success,
+                      child: Text(
+                        '${comfort.toInt()}%',
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: clay.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.metricComfortScore,
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: clay.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              textAlign: TextAlign.center,
             ),
-            SizedBox(height: 24.h),
-            ElevatedButton.icon(
-              onPressed: () => ref.read(dashboardProvider.notifier).refresh(),
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.r),
+            const SizedBox(width: 12),
+
+            // Heart Rate Tile (Tap for raw measurements)
+            Expanded(
+              child: ClayCard(
+                elevation: 3,
+                onTap: () => context.go('/telemetry-history?type=heart_rate'),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    ClayIconBubble(
+                      icon: Icons.favorite_rounded,
+                      color: clay.danger,
+                      size: 50,
+                      iconSize: 26,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '$hr bpm',
+                      style: TextStyle(
+                        fontFamily: 'Fredoka',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: clay.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      l10n.metricHeartRate,
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 12,
+                        color: clay.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            // Room Temperature
+            Expanded(
+              child: ClayCard(
+                elevation: 3,
+                onTap: () => context.go('/telemetry-history?type=room_temp'),
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    ClayIconBubble(
+                      icon: Icons.thermostat_rounded,
+                      color: clay.warning,
+                      size: 42,
+                      iconSize: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${temp.toStringAsFixed(1)}°C',
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: clay.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.metricRoomTemp,
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 12,
+                              color: clay.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+
+            // Nursery Humidity
+            Expanded(
+              child: ClayCard(
+                elevation: 3,
+                onTap: () => context.go('/wellness-monitoring'),
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    ClayIconBubble(
+                      icon: Icons.water_drop_rounded,
+                      color: clay.secondary,
+                      size: 42,
+                      iconSize: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$humidity%',
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: clay.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            l10n.metricHumidity,
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 12,
+                              color: clay.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCaregiverEmptyState(BuildContext context, ClayTheme clay) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ClayEmptyState(
+          title: 'Join Shared Baby',
+          message:
+              'No active baby monitoring session assigned. Scan the QR code generated on the parent\'s device to monitor.',
+          icon: Icons.qr_code_scanner_rounded,
+          buttonText: 'Scan QR Code',
+          onButtonPressed: () => context.push('/join-shared-baby'),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton(ClayTheme clay) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClaySkeleton.card(height: 180),
+          SizedBox(height: 20),
+          ClaySkeleton.line(height: 48),
+          SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: ClaySkeleton.card(height: 120)),
+              SizedBox(width: 12),
+              Expanded(child: ClaySkeleton.card(height: 120)),
+            ],
+          ),
+        ],
       ),
     );
   }

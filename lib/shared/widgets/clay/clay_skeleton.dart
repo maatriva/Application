@@ -27,13 +27,11 @@ class ClaySkeleton extends StatefulWidget {
   }) : shape = BoxShape.rectangle;
 
   /// Skeleton for circular avatar.
-  const ClaySkeleton.circle({
-    super.key,
-    required double size,
-  })  : width = size,
-        height = size,
-        borderRadius = 0,
-        shape = BoxShape.circle;
+  const ClaySkeleton.circle({super.key, required double size})
+    : width = size,
+      height = size,
+      borderRadius = 0,
+      shape = BoxShape.circle;
 
   /// Skeleton for clay card container.
   const ClaySkeleton.card({
@@ -71,7 +69,8 @@ class _ClaySkeletonState extends State<ClaySkeleton>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
       if (_controller.isAnimating) _controller.stop();
     } else if (state == AppLifecycleState.resumed) {
       if (!_controller.isAnimating) _controller.repeat();
@@ -131,11 +130,7 @@ class _ClaySkeletonState extends State<ClaySkeleton>
                 _shimmerAnimation.value.clamp(0.0, 1.0),
                 (_shimmerAnimation.value + 0.3).clamp(0.0, 1.0),
               ],
-              colors: [
-                baseColor,
-                highlightColor,
-                baseColor,
-              ],
+              colors: [baseColor, highlightColor, baseColor],
             ),
           ),
         );

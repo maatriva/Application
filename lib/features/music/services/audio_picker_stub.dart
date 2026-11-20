@@ -50,9 +50,11 @@ final List<AudioPickerResult> galleryPresets = [
   ),
 ];
 
-Future<AudioPickerResult?> pickAudioFile({AudioPickerResult? preselected}) async {
+Future<AudioPickerResult?> pickAudioFile({
+  AudioPickerResult? preselected,
+}) async {
   if (preselected != null) return preselected;
-  
+
   final timestamp = DateTime.now().millisecondsSinceEpoch;
   return AudioPickerResult(
     name: 'Gallery_Track_$timestamp.mp3',

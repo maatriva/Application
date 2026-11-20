@@ -60,10 +60,7 @@ class WebSocketService with WidgetsBindingObserver {
   // Custom signaling event handlers registry
   final Map<String, List<Function(dynamic)>> _customHandlers = {};
 
-  WebSocketService({
-    required this.wsBaseUrl,
-    required SecureStorageService secureStorage,
-  }) : _secureStorage = secureStorage {
+  WebSocketService({required this.wsBaseUrl, required this._secureStorage}) {
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -373,10 +370,11 @@ class WebSocketService with WidgetsBindingObserver {
 
       void handleAccessAccepted(dynamic data) {
         _log('Caregiver access accepted event received: $data');
-        if (data is Map)
+        if (data is Map) {
           _caregiverAccessAcceptedController.add(
             Map<String, dynamic>.from(data),
           );
+        }
       }
 
       _socket!.on('caregiver.access.accepted', handleAccessAccepted);
@@ -447,8 +445,9 @@ class WebSocketService with WidgetsBindingObserver {
 
   /// Sets the selected baby and handles room joining/leaving
   void setSelectedBaby(String? babyId) {
-    if (_selectedBabyId == babyId && _socket != null && _socket!.connected)
+    if (_selectedBabyId == babyId && _socket != null && _socket!.connected) {
       return;
+    }
 
     final oldBabyId = _selectedBabyId;
     _selectedBabyId = babyId;

@@ -47,12 +47,14 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
     String badge,
     String genre,
     List<Color> colors,
-  }) get _content {
+  })
+  get _content {
     final hour = DateTime.now().hour;
     if (hour >= 20 || hour < 6) {
       return (
         title: 'Bedtime\nSerenade 🌙',
-        subtitle: 'Calming lullabies to help your baby\ndrift into deep, restful sleep.',
+        subtitle:
+            'Calming lullabies to help your baby\ndrift into deep, restful sleep.',
         badge: 'NIGHT ROUTINE RECOMMENDED',
         genre: 'Classic Lullabies',
         colors: [const Color(0xFF1A1B4B), const Color(0xFF2E1065)],
@@ -60,7 +62,8 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
     } else if (hour >= 12 && hour < 17) {
       return (
         title: 'Nap Time\nGoodness ☀️',
-        subtitle: 'Soft sounds to guide your baby\ninto a peaceful afternoon slumber.',
+        subtitle:
+            'Soft sounds to guide your baby\ninto a peaceful afternoon slumber.',
         badge: 'NAP TIME SPECIAL',
         genre: 'Nature Sounds',
         colors: [const Color(0xFF00533A), const Color(0xFF00b09b)],
@@ -68,7 +71,8 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
     } else {
       return (
         title: 'Morning\nCalm 🌸',
-        subtitle: 'Start your day gently with soothing\nsounds for a happy, settled baby.',
+        subtitle:
+            'Start your day gently with soothing\nsounds for a happy, settled baby.',
         badge: 'MORNING COLLECTION',
         genre: 'Instrumental',
         colors: [const Color(0xFF4A0080), const Color(0xFFAA4CE0)],
@@ -82,7 +86,8 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
     final musicState = ref.watch(musicProvider);
     final authState = ref.watch(authNotifierProvider);
     final isParent = authState.session?.role == UserRole.parent;
-    final isAdmin = authState.session?.role == UserRole.admin ||
+    final isAdmin =
+        authState.session?.role == UserRole.admin ||
         authState.session?.email.toLowerCase() == 'admin@maatriva.com';
     final c = _content;
 
@@ -102,7 +107,7 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
-                  color: c.colors.last.withOpacity(0.4),
+                  color: c.colors.last.withValues(alpha: 0.4),
                   blurRadius: 24,
                   offset: const Offset(0, 10),
                 ),
@@ -114,19 +119,22 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
                 Positioned(
                   top: -20,
                   right: -10,
-                  child: _glow(80, c.colors.last.withOpacity(0.25)),
+                  child: _glow(80, c.colors.last.withValues(alpha: 0.25)),
                 ),
                 Positioned(
                   bottom: -30,
                   left: 60,
-                  child: _glow(100, Colors.white.withOpacity(0.06)),
+                  child: _glow(100, Colors.white.withValues(alpha: 0.06)),
                 ),
                 Positioned(
                   top: 30,
                   right: 60,
-                  child: _glow(50, Colors.white.withOpacity(
-                    0.04 + _shimmerAnim.value * 0.06,
-                  )),
+                  child: _glow(
+                    50,
+                    Colors.white.withValues(
+                      alpha: 0.04 + _shimmerAnim.value * 0.06,
+                    ),
+                  ),
                 ),
                 // Content
                 Padding(
@@ -137,10 +145,11 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
                       // Badge
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4,
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.18),
+                          color: Colors.white.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(100),
                         ),
                         child: Text(
@@ -169,7 +178,7 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
                         c.subtitle,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withOpacity(0.82),
+                          color: Colors.white.withValues(alpha: 0.82),
                           height: 1.5,
                         ),
                       ),
@@ -194,14 +203,15 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 11,
+                                horizontal: 20,
+                                vertical: 11,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(16),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.15),
+                                    color: Colors.black.withValues(alpha: 0.15),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -231,15 +241,19 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
 
                           if (isParent)
                             GestureDetector(
-                              onTap: () => showParentCustomLullabyDialog(context),
+                              onTap: () =>
+                                  showParentCustomLullabyDialog(context),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 11,
+                                  horizontal: 16,
+                                  vertical: 11,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.25),
+                                  color: Colors.white.withValues(alpha: 0.25),
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.white.withOpacity(0.4)),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.4),
+                                  ),
                                 ),
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -268,12 +282,15 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
                               onTap: () => showAdminUploadDialog(context, ref),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 11,
+                                  horizontal: 16,
+                                  vertical: 11,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.25),
+                                  color: Colors.white.withValues(alpha: 0.25),
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.white.withOpacity(0.4)),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.4),
+                                  ),
                                 ),
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -310,11 +327,8 @@ class _FeaturedBannerState extends ConsumerState<FeaturedBanner>
   }
 
   Widget _glow(double size, Color color) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+  );
 }

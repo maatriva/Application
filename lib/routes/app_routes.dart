@@ -96,7 +96,8 @@ class AppRoutes {
   static const String parentDetails = '/profile/parent-details';
   static const String babyDetails = '/profile/baby-details';
   static const String connectedDevices = '/profile/connected-devices';
-  static const String connectedDeviceDetail = '/profile/connected-devices/detail';
+  static const String connectedDeviceDetail =
+      '/profile/connected-devices/detail';
   static const String devicePairing = '/profile/connected-devices/pair';
   static const String medicalHistory = '/profile/medical-history';
   static const String settingsNotifications = '/profile/notifications';
@@ -113,7 +114,7 @@ class RouterRefreshNotifier extends ChangeNotifier {
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = RouterRefreshNotifier();
-  
+
   ref.listen(authNotifierProvider, (_, __) {
     refreshNotifier.notify();
   });
@@ -136,9 +137,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       final isLoggingInOrRegistering =
           state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.register;
+          state.matchedLocation == AppRoutes.register;
 
-      final isGuestAllowedRoute = isLoggingInOrRegistering ||
+      final isGuestAllowedRoute =
+          isLoggingInOrRegistering ||
           state.matchedLocation == AppRoutes.joinSharedBaby ||
           state.matchedLocation == AppRoutes.caregiverAcceptInvite ||
           state.matchedLocation == AppRoutes.caregiverAccess ||
@@ -146,7 +148,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       // While verifying tokens on startup, hold user on splash
       if (auth.status == AuthStatus.initial ||
-          (auth.status == AuthStatus.loading && state.matchedLocation == AppRoutes.splash)) {
+          (auth.status == AuthStatus.loading &&
+              state.matchedLocation == AppRoutes.splash)) {
         return null;
       }
 
@@ -162,8 +165,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           return null;
         }
 
-        final isGoingToOnboarding = state.matchedLocation == AppRoutes.onboarding;
-        final isGoingToJoinSharedBaby = state.matchedLocation == AppRoutes.joinSharedBaby;
+        final isGoingToOnboarding =
+            state.matchedLocation == AppRoutes.onboarding;
+        final isGoingToJoinSharedBaby =
+            state.matchedLocation == AppRoutes.joinSharedBaby;
 
         final isCaregiver = auth.session?.role == UserRole.caregiver;
 
@@ -172,7 +177,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           final loc = state.matchedLocation;
 
           // Caretakers cannot manage caregivers or edit parent details
-          final isParentOnlyRoute = loc == AppRoutes.caregiverAccess ||
+          final isParentOnlyRoute =
+              loc == AppRoutes.caregiverAccess ||
               loc == AppRoutes.createCaregiverAccess ||
               loc == AppRoutes.caregiverManage ||
               loc == AppRoutes.parentDetails;
@@ -197,7 +203,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         // MANDATORY SMART CRADLE CONNECTION GUARD (Parent accounts only)
         if (!isCaregiver) {
           final deviceState = ref.read(deviceProvider);
-          
+
           // Wait if devices are actively scanning and no cached devices are present yet
           if (deviceState.isScanning && deviceState.devices.isEmpty) {
             return null;
@@ -205,7 +211,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
           final hasPairedCradle = deviceState.devices.isNotEmpty;
 
-          final isAllowedWithoutDevice = state.matchedLocation == AppRoutes.devicePairing ||
+          final isAllowedWithoutDevice =
+              state.matchedLocation == AppRoutes.devicePairing ||
               state.matchedLocation == AppRoutes.onboarding ||
               state.matchedLocation == AppRoutes.profileEdit ||
               state.matchedLocation == AppRoutes.helpCenter ||
@@ -213,7 +220,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               state.matchedLocation == AppRoutes.splash;
 
           if (!hasPairedCradle && !isAllowedWithoutDevice) {
-            debugPrint('[RouterRedirect] Parent has 0 paired cradles. Redirecting from ${state.matchedLocation} to ${AppRoutes.devicePairing}.');
+            debugPrint(
+              '[RouterRedirect] Parent has 0 paired cradles. Redirecting from ${state.matchedLocation} to ${AppRoutes.devicePairing}.',
+            );
             return AppRoutes.devicePairing;
           }
         }
@@ -223,13 +232,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             state.matchedLocation == AppRoutes.splash ||
             isGoingToOnboarding) {
           if (isCaregiver) {
-            final hasActivePerm = auth.session?.hasActiveCaregiverPermission ?? false;
+            final hasActivePerm =
+                auth.session?.hasActiveCaregiverPermission ?? false;
             if (hasActivePerm) {
               return AppRoutes.home;
             }
             return AppRoutes.joinSharedBaby;
           }
-          
+
           final deviceState = ref.read(deviceProvider);
           if (deviceState.isScanning && deviceState.devices.isEmpty) {
             return null;
@@ -333,7 +343,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             return AppRoutes.aiMonitoring;
           }
           final subState = ref.read(aiSubscriptionProvider);
-          return subState.isSubscribed ? AppRoutes.aiMonitoring : AppRoutes.aiSubscription;
+          return subState.isSubscribed
+              ? AppRoutes.aiMonitoring
+              : AppRoutes.aiSubscription;
         },
       ),
       GoRoute(
@@ -404,10 +416,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.shop,
-        pageBuilder: (context, state) => NoTransitionPage(
-          key: state.pageKey,
-          child: const ShopScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const ShopScreen()),
       ),
       GoRoute(
         path: AppRoutes.shopProductDetails,
@@ -488,7 +498,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.uri.path;
       if (loc.startsWith('/ai')) {
         final subState = ref.read(aiSubscriptionProvider);
-        return subState.isSubscribed ? const AiMonitoringScreen() : const AiSubscriptionScreen();
+        return subState.isSubscribed
+            ? const AiMonitoringScreen()
+            : const AiSubscriptionScreen();
       }
       return const HomeScreen();
     },

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
@@ -21,19 +20,27 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
       return StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
             title: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.cloud_upload_rounded, color: AppColors.primary),
+                  child: const Icon(
+                    Icons.cloud_upload_rounded,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                const Text('Upload Music (Admin)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Upload Music (Admin)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             content: SingleChildScrollView(
@@ -51,13 +58,16 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                           extractedSongCount = 1;
                           zipSongTitles = [result.name];
                           if (titleController.text.isEmpty) {
-                            titleController.text = result.name.replaceAll(RegExp(r'\.[^.]+$'), '').replaceAll('_', ' ');
+                            titleController.text = result.name
+                                .replaceAll(RegExp(r'\.[^.]+$'), '')
+                                .replaceAll('_', ' ');
                           }
                         });
                       } else {
                         // Fallback for non-web / manual entry
                         setDialogState(() {
-                          selectedFileName = 'Uploaded_Baby_Lullabies_Archive.zip';
+                          selectedFileName =
+                              'Uploaded_Baby_Lullabies_Archive.zip';
                           extractedSongCount = 15;
                           zipSongTitles = [
                             'Brahms Lullaby (Gentle Chimes)',
@@ -71,7 +81,8 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                             'Ocean Waves & Seagulls',
                           ];
                           if (titleController.text.isEmpty) {
-                            titleController.text = 'Uploaded Baby Lullabies Archive';
+                            titleController.text =
+                                'Uploaded Baby Lullabies Archive';
                           }
                         });
                       }
@@ -80,8 +91,8 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: selectedFileName.isNotEmpty
-                            ? AppColors.primary.withOpacity(0.08)
-                            : Colors.grey.withOpacity(0.06),
+                            ? AppColors.primary.withValues(alpha: 0.08)
+                            : Colors.grey.withValues(alpha: 0.06),
                         border: Border.all(
                           color: selectedFileName.isNotEmpty
                               ? AppColors.primary
@@ -145,35 +156,58 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                           ? 'Collection / Song Title'
                           : 'Song Title',
                       hintText: 'e.g. Celestial Bedtime Chimes',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: selectedCategory,
+                    initialValue: selectedCategory,
                     decoration: InputDecoration(
                       labelText: 'Category',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    items: ['Lullabies', 'White Noise', 'Nature Sounds', 'Womb Sounds', 'Nursery Rhymes', 'Regional']
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
+                    items:
+                        [
+                              'Lullabies',
+                              'White Noise',
+                              'Nature Sounds',
+                              'Womb Sounds',
+                              'Nursery Rhymes',
+                              'Regional',
+                            ]
+                            .map(
+                              (c) => DropdownMenuItem(value: c, child: Text(c)),
+                            )
+                            .toList(),
                     onChanged: (val) {
-                      if (val != null) setDialogState(() => selectedCategory = val);
+                      if (val != null) {
+                        setDialogState(() => selectedCategory = val);
+                      }
                     },
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: selectedLanguage,
+                    initialValue: selectedLanguage,
                     decoration: InputDecoration(
                       labelText: 'Language',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    items: ['English', 'Hindi', 'Universal', 'Spanish', 'French']
-                        .map((l) => DropdownMenuItem(value: l, child: Text(l)))
-                        .toList(),
+                    items:
+                        ['English', 'Hindi', 'Universal', 'Spanish', 'French']
+                            .map(
+                              (l) => DropdownMenuItem(value: l, child: Text(l)),
+                            )
+                            .toList(),
                     onChanged: (val) {
-                      if (val != null) setDialogState(() => selectedLanguage = val);
+                      if (val != null) {
+                        setDialogState(() => selectedLanguage = val);
+                      }
                     },
                   ),
                   const SizedBox(height: 12),
@@ -181,7 +215,9 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                     controller: artistController,
                     decoration: InputDecoration(
                       labelText: 'Artist / Studio',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ],
@@ -201,11 +237,15 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                     // Bulk ZIP Upload Execution
                     for (int i = 0; i < zipSongTitles.length; i++) {
                       final songName = zipSongTitles[i];
-                      final cat = i % 2 == 0 ? 'Lullabies' : (i % 3 == 0 ? 'White Noise' : 'Nature Sounds');
+                      final cat = i % 2 == 0
+                          ? 'Lullabies'
+                          : (i % 3 == 0 ? 'White Noise' : 'Nature Sounds');
                       final song = Song(
                         id: 'zip_track_${DateTime.now().millisecondsSinceEpoch}_$i',
                         title: songName,
-                        artist: artistController.text.trim().isEmpty ? 'Maatriva Audio Studio' : artistController.text.trim(),
+                        artist: artistController.text.trim().isEmpty
+                            ? 'Maatriva Audio Studio'
+                            : artistController.text.trim(),
                         audioPath: 'audio/lullaby_classic.wav',
                         sourceType: 'ASSET',
                         duration: Duration(seconds: 180 + (i * 25)),
@@ -220,7 +260,9 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('✓ Bulk ZIP Upload Complete: ${zipSongTitles.length} songs published globally!'),
+                        content: Text(
+                          '✓ Bulk ZIP Upload Complete: ${zipSongTitles.length} songs published globally!',
+                        ),
                         backgroundColor: Colors.green,
                       ),
                     );
@@ -229,7 +271,9 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                     final newSong = Song(
                       id: 'user_uploaded_${DateTime.now().millisecondsSinceEpoch}',
                       title: title,
-                      artist: artistController.text.trim().isEmpty ? 'Maatriva Sound Studio' : artistController.text.trim(),
+                      artist: artistController.text.trim().isEmpty
+                          ? 'Maatriva Sound Studio'
+                          : artistController.text.trim(),
                       audioPath: 'audio/lullaby_classic.wav',
                       sourceType: 'UPLOADED',
                       duration: const Duration(minutes: 3, seconds: 20),
@@ -244,7 +288,9 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('✓ Song "$title" uploaded & published globally!'),
+                        content: Text(
+                          '✓ Song "$title" uploaded & published globally!',
+                        ),
                         backgroundColor: Colors.green,
                       ),
                     );
@@ -253,9 +299,15 @@ void showAdminUploadDialog(BuildContext context, WidgetRef ref) {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                child: Text(zipSongTitles.isNotEmpty ? 'Upload & Publish ZIP ($extractedSongCount Songs)' : 'Upload & Publish'),
+                child: Text(
+                  zipSongTitles.isNotEmpty
+                      ? 'Upload & Publish ZIP ($extractedSongCount Songs)'
+                      : 'Upload & Publish',
+                ),
               ),
             ],
           );

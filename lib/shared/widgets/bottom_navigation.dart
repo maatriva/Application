@@ -21,11 +21,7 @@ class BottomNavigation extends ConsumerStatefulWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
 
-  const BottomNavigation({
-    super.key,
-    required this.currentIndex,
-    this.onTap,
-  });
+  const BottomNavigation({super.key, required this.currentIndex, this.onTap});
 
   @override
   ConsumerState<BottomNavigation> createState() => _BottomNavigationState();
@@ -157,11 +153,41 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(context, activeIndex, 0, Icons.home_rounded, 'Home'),
-              _buildNavItem(context, activeIndex, 1, Icons.favorite_rounded, 'Health'),
-              _buildNavItem(context, activeIndex, 2, Icons.auto_awesome_rounded, 'AI'),
-              _buildNavItem(context, activeIndex, 3, Icons.music_note_rounded, 'Music'),
-              _buildNavItem(context, activeIndex, 4, Icons.shopping_bag_rounded, 'Shop'),
+              _buildNavItem(
+                context,
+                activeIndex,
+                0,
+                Icons.home_rounded,
+                'Home',
+              ),
+              _buildNavItem(
+                context,
+                activeIndex,
+                1,
+                Icons.favorite_rounded,
+                'Health',
+              ),
+              _buildNavItem(
+                context,
+                activeIndex,
+                2,
+                Icons.auto_awesome_rounded,
+                'AI',
+              ),
+              _buildNavItem(
+                context,
+                activeIndex,
+                3,
+                Icons.music_note_rounded,
+                'Music',
+              ),
+              _buildNavItem(
+                context,
+                activeIndex,
+                4,
+                Icons.shopping_bag_rounded,
+                'Shop',
+              ),
             ],
           ),
         ),
@@ -235,7 +261,9 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: isSelected ? 10 : 9.5,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: isSelected ? AppColors.royalBlue : AppColors.textSecondary,
+                  color: isSelected
+                      ? AppColors.royalBlue
+                      : AppColors.textSecondary,
                 ),
                 child: Text(
                   label,

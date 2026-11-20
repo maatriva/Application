@@ -7,27 +7,30 @@ import '../../../../shared/models/baby_profile.dart';
 import '../../../../shared/models/vitals_telemetry.dart';
 import '../../../../shared/widgets/clay/clay_card.dart';
 
-enum BabyStatusVisualState {
-  sleeping,
-  awake,
-  fussing,
-  offline,
-}
+enum BabyStatusVisualState { sleeping, awake, fussing, offline }
 
 /// Redesigned Celestial Hero Card featuring an interactive 3D-tilt chunky clay moon,
 /// emotional reassurance, dynamic status visuals, and responsive quick vitals strip.
 class BabyStatusHeroCard extends StatefulWidget {
-  final BabyProfile baby;
+  final BabyProfile? baby;
+  final String? babyName;
+  final String? statusText;
   final Map<String, VitalsTelemetry>? telemetry;
   final VoidCallback? onTap;
   final bool isOffline;
+  final bool isCradleOffline;
+  final int? comfortScore;
 
   const BabyStatusHeroCard({
     super.key,
-    required this.baby,
+    this.baby,
+    this.babyName,
+    this.statusText,
     this.telemetry,
     this.onTap,
     this.isOffline = false,
+    this.isCradleOffline = false,
+    this.comfortScore,
   });
 
   @override
@@ -46,17 +49,18 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
   @override
   void initState() {
     super.initState();
-    _resetController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    )..addListener(() {
-        if (_resetAnimation != null) {
-          setState(() {
-            _tiltX = _resetAnimation!.value.dx;
-            _tiltY = _resetAnimation!.value.dy;
-          });
-        }
-      });
+    _resetController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 300),
+        )..addListener(() {
+          if (_resetAnimation != null) {
+            setState(() {
+              _tiltX = _resetAnimation!.value.dx;
+              _tiltY = _resetAnimation!.value.dy;
+            });
+          }
+        });
   }
 
   @override
@@ -73,19 +77,30 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _resetAnimation = Tween<Offset>(
-      begin: Offset(_tiltX, _tiltY),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _resetController,
-      curve: Curves.easeOutCubic,
-    ));
+    _resetAnimation =
+        Tween<Offset>(begin: Offset(_tiltX, _tiltY), end: Offset.zero).animate(
+          CurvedAnimation(parent: _resetController, curve: Curves.easeOutCubic),
+        );
     _resetController.forward(from: 0.0);
   }
 
   BabyStatusVisualState _resolveVisualState() {
-    if (widget.isOffline) {
+    if (widget.isOffline || widget.isCradleOffline) {
       return BabyStatusVisualState.offline;
+    }
+
+    if (widget.statusText != null) {
+      final s = widget.statusText!.toLowerCase();
+      if (s.contains('fuss') || s.contains('cry')) {
+        return BabyStatusVisualState.fussing;
+      }
+      if (s.contains('sleep')) {
+        return BabyStatusVisualState.sleeping;
+      }
+      if (s.contains('offline')) {
+        return BabyStatusVisualState.offline;
+      }
+      return BabyStatusVisualState.awake;
     }
 
     final t = widget.telemetry;
@@ -136,12 +151,16 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
     final state = _resolveVisualState();
     final reduceMotion = MotionUtils.shouldReduceMotion(context);
 
-    final heartRate = widget.telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
-    final breathingRate = widget.telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
-    final roomTemp = widget.telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
+    final heartRate =
+        widget.telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
+    final breathingRate =
+        widget.telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
+    final roomTemp =
+        widget.telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
         widget.telemetry?['body_temperature']?.value.toStringAsFixed(1) ??
         '--';
-    final humidity = widget.telemetry?['humidity']?.value.toInt().toString() ?? '--';
+    final humidity =
+        widget.telemetry?['humidity']?.value.toInt().toString() ?? '--';
 
     return ClayCard(
       onTap: widget.onTap,
@@ -162,23 +181,31 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
                       children: [
                         Flexible(
                           child: Text(
-                            widget.baby.name,
-                            style: ClayTypography.headlineMedium(color: clay.textPrimary),
+                            widget.baby?.name ?? widget.babyName ?? 'Baby',
+                            style: ClayTypography.headlineMedium(
+                              color: clay.textPrimary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: ClayGeometry.space8),
                         Text(
-                          widget.baby.gender.toLowerCase() == 'female' ? '🌸' : '⭐',
+                          (widget.baby?.gender.toLowerCase() == 'female')
+                              ? '🌸'
+                              : '⭐',
                           style: const TextStyle(fontSize: 16),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _calculateAge(widget.baby.birthDate),
-                      style: ClayTypography.bodySmall(color: clay.textSecondary),
+                      widget.baby != null
+                          ? _calculateAge(widget.baby!.birthDate)
+                          : 'Peaceful nursery',
+                      style: ClayTypography.bodySmall(
+                        color: clay.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: ClayGeometry.space12),
                     // Semantic Status Badge (Always uses Text + Icon + Color)
@@ -199,10 +226,7 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
                     ..setEntry(3, 2, 0.001)
                     ..rotateX(reduceMotion ? 0.0 : _tiltX)
                     ..rotateY(reduceMotion ? 0.0 : _tiltY),
-                  child: _ChunkyBabyMoon(
-                    state: state,
-                    clay: clay,
-                  ),
+                  child: _ChunkyBabyMoon(state: state, clay: clay),
                 ),
               ),
             ],
@@ -263,7 +287,11 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
     );
   }
 
-  Widget _buildStatusBadge(BuildContext context, BabyStatusVisualState state, ClayTheme clay) {
+  Widget _buildStatusBadge(
+    BuildContext context,
+    BabyStatusVisualState state,
+    ClayTheme clay,
+  ) {
     IconData icon;
     Color fg;
     Color bg;
@@ -316,23 +344,31 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
         children: [
           Icon(icon, size: 16, color: fg),
           const SizedBox(width: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: fg,
+                  ),
                 ),
-              ),
-              Text(
-                subtitle,
-                style: ClayTypography.bodySmall(color: clay.textSecondary).copyWith(fontSize: 10),
-              ),
-            ],
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ClayTypography.bodySmall(
+                    color: clay.textSecondary,
+                  ).copyWith(fontSize: 10),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -377,7 +413,9 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
             ),
             Text(
               unit,
-              style: ClayTypography.bodySmall(color: clay.textSecondary).copyWith(fontSize: 10),
+              style: ClayTypography.bodySmall(
+                color: clay.textSecondary,
+              ).copyWith(fontSize: 10),
             ),
           ],
         ),
@@ -395,10 +433,7 @@ class _ChunkyBabyMoon extends StatefulWidget {
   final BabyStatusVisualState state;
   final ClayTheme clay;
 
-  const _ChunkyBabyMoon({
-    required this.state,
-    required this.clay,
-  });
+  const _ChunkyBabyMoon({required this.state, required this.clay});
 
   @override
   State<_ChunkyBabyMoon> createState() => _ChunkyBabyMoonState();
@@ -472,10 +507,7 @@ class _ChunkyBabyMoonState extends State<_ChunkyBabyMoon>
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: glowShadows,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: glowShadows),
       child: CustomPaint(
         size: const Size(size, size),
         painter: _ChunkyMoonPainter(
@@ -548,7 +580,9 @@ class _ChunkyMoonPainter extends CustomPainter {
 
     // Base Moon Body
     final bodyPaint = Paint()
-      ..shader = bodyGradient.createShader(Rect.fromCircle(center: center, radius: radius))
+      ..shader = bodyGradient.createShader(
+        Rect.fromCircle(center: center, radius: radius),
+      )
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius, bodyPaint);
 
@@ -575,7 +609,10 @@ class _ChunkyMoonPainter extends CustomPainter {
       final leftEye = Path()
         ..addArc(
           Rect.fromCenter(
-            center: Offset(center.dx - radius * 0.35, center.dy - radius * 0.08),
+            center: Offset(
+              center.dx - radius * 0.35,
+              center.dy - radius * 0.08,
+            ),
             width: radius * 0.32,
             height: radius * 0.2,
           ),
@@ -585,7 +622,10 @@ class _ChunkyMoonPainter extends CustomPainter {
       final rightEye = Path()
         ..addArc(
           Rect.fromCenter(
-            center: Offset(center.dx + radius * 0.35, center.dy - radius * 0.08),
+            center: Offset(
+              center.dx + radius * 0.35,
+              center.dy - radius * 0.08,
+            ),
             width: radius * 0.32,
             height: radius * 0.2,
           ),
@@ -612,8 +652,16 @@ class _ChunkyMoonPainter extends CustomPainter {
       final eyeFill = Paint()
         ..color = faceColor
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(center.dx - radius * 0.35, center.dy - radius * 0.08), 3.5, eyeFill);
-      canvas.drawCircle(Offset(center.dx + radius * 0.35, center.dy - radius * 0.08), 3.5, eyeFill);
+      canvas.drawCircle(
+        Offset(center.dx - radius * 0.35, center.dy - radius * 0.08),
+        3.5,
+        eyeFill,
+      );
+      canvas.drawCircle(
+        Offset(center.dx + radius * 0.35, center.dy - radius * 0.08),
+        3.5,
+        eyeFill,
+      );
 
       // Happy open smile
       final mouth = Path()
@@ -684,8 +732,16 @@ class _ChunkyMoonPainter extends CustomPainter {
       final cheekPaint = Paint()
         ..color = const Color(0xFFFF9EA2).withValues(alpha: 0.45)
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(center.dx - radius * 0.5, center.dy + radius * 0.16), radius * 0.14, cheekPaint);
-      canvas.drawCircle(Offset(center.dx + radius * 0.5, center.dy + radius * 0.16), radius * 0.14, cheekPaint);
+      canvas.drawCircle(
+        Offset(center.dx - radius * 0.5, center.dy + radius * 0.16),
+        radius * 0.14,
+        cheekPaint,
+      );
+      canvas.drawCircle(
+        Offset(center.dx + radius * 0.5, center.dy + radius * 0.16),
+        radius * 0.14,
+        cheekPaint,
+      );
     }
   }
 

@@ -170,8 +170,11 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                           context.go('/');
                         }
                       },
-                      icon: const Icon(Icons.arrow_back_rounded,
-                          size: 20, color: Colors.white),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: Colors.white,
+                      ),
                       label: Text(
                         'Go Back',
                         style: GoogleFonts.plusJakartaSans(

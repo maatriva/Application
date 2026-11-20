@@ -35,7 +35,8 @@ class ClayCard extends StatefulWidget {
   State<ClayCard> createState() => _ClayCardState();
 }
 
-class _ClayCardState extends State<ClayCard> with SingleTickerProviderStateMixin {
+class _ClayCardState extends State<ClayCard>
+    with SingleTickerProviderStateMixin {
   bool _isPressed = false;
 
   @override
@@ -43,10 +44,8 @@ class _ClayCardState extends State<ClayCard> with SingleTickerProviderStateMixin
     final clay = ClayTheme.of(context);
     final isInteractive = widget.onTap != null;
 
-    final cardBg = widget.gradient ??
-        (widget.color != null
-            ? null
-            : clay.surfaceGradient);
+    final cardBg =
+        widget.gradient ?? (widget.color != null ? null : clay.surfaceGradient);
 
     final shadows = _isPressed ? clay.clayPressedShadow : clay.clayCardShadow;
 
@@ -57,15 +56,13 @@ class _ClayCardState extends State<ClayCard> with SingleTickerProviderStateMixin
       height: widget.height,
       margin: widget.margin,
       decoration: BoxDecoration(
-        color: widget.color ?? (widget.gradient == null ? clay.cardBackground : null),
+        color:
+            widget.color ??
+            (widget.gradient == null ? clay.cardBackground : null),
         gradient: cardBg,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         boxShadow: shadows,
-        border: widget.border ??
-            Border.all(
-              color: clay.borderSubtle,
-              width: 1,
-            ),
+        border: widget.border ?? Border.all(color: clay.borderSubtle, width: 1),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),

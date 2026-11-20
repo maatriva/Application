@@ -51,7 +51,8 @@ class _PredictiveHealthScreenState
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsHealth = !isCaregiver ||
+    final bool permsHealth =
+        !isCaregiver ||
         (perms['health'] == true ||
             perms['health_data'] == true ||
             perms['health_reports'] == true);
@@ -63,9 +64,16 @@ class _PredictiveHealthScreenState
       );
     }
 
-    final heartRate = telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
-    final breathingRate = telemetry?['breathing_rate']?.value.toInt().toString() ?? telemetry?['respiration_rate']?.value.toInt().toString() ?? '--';
-    final roomTemp = telemetry?['room_temperature']?.value.toStringAsFixed(1) ?? telemetry?['body_temperature']?.value.toStringAsFixed(1) ?? '--';
+    final heartRate =
+        telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
+    final breathingRate =
+        telemetry?['breathing_rate']?.value.toInt().toString() ??
+        telemetry?['respiration_rate']?.value.toInt().toString() ??
+        '--';
+    final roomTemp =
+        telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
+        telemetry?['body_temperature']?.value.toStringAsFixed(1) ??
+        '--';
     final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '--';
     final cryDetected = telemetry?['cry_detection']?.value == 1.0;
 
@@ -205,7 +213,9 @@ class _PredictiveHealthScreenState
                       _buildGridSensorTile(
                         sensorId: 'breathing_rate',
                         title: 'Respiration',
-                        value: breathingRate == '--' ? '--' : '$breathingRate /min',
+                        value: breathingRate == '--'
+                            ? '--'
+                            : '$breathingRate /min',
                         status: 'Normal',
                         icon: Icons.air_rounded,
                         iconBgColor: const Color(0xFFEBF3FF),
@@ -296,7 +306,9 @@ class _PredictiveHealthScreenState
                       if (!permsHealth) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Access restricted by primary parent.'),
+                            content: Text(
+                              'Access restricted by primary parent.',
+                            ),
                           ),
                         );
                       } else {

@@ -7,7 +7,7 @@ import '../../shared/models/health_report.dart';
 class AiRepositoryImpl implements AiRepository {
   final ApiClient _apiClient;
 
-  const AiRepositoryImpl({required ApiClient apiClient}) : _apiClient = apiClient;
+  const AiRepositoryImpl({required this._apiClient});
 
   @override
   Future<HealthReport?> getHealthReport(String babyId, String type) async {
@@ -20,14 +20,16 @@ class AiRepositoryImpl implements AiRepository {
       final responseMap = res as Map<String, dynamic>;
 
       // Check if backend returned insufficient data status
-      if (responseMap.containsKey('insufficientData') && responseMap['insufficientData'] == true) {
+      if (responseMap.containsKey('insufficientData') &&
+          responseMap['insufficientData'] == true) {
         return null;
       }
 
       final score = responseMap['score'] as int? ?? 0;
       final status = responseMap['status'] as String? ?? '';
       final aiSummary = responseMap['aiSummary'] as String? ?? '';
-      final disclaimer = responseMap['disclaimer'] as String? ??
+      final disclaimer =
+          responseMap['disclaimer'] as String? ??
           'AI reports are informational and do not constitute medical advice. Parents should contact a pediatrician or emergency services if concerned.';
 
       // Parse Metrics
@@ -49,7 +51,9 @@ class AiRepositoryImpl implements AiRepository {
           iconBgColor: _getMetricBgColor(label),
           iconColor: _getMetricColor(label),
           badgeText: map['badgeText'] as String?,
-          badgeColor: map['badgeText'] != null ? _getMetricBadgeColor(label, map['badgeText'] as String) : null,
+          badgeColor: map['badgeText'] != null
+              ? _getMetricBadgeColor(label, map['badgeText'] as String)
+              : null,
           trendIcon: _getTrendIcon(trendStr),
           trendColor: _getTrendColor(trendStr, label),
         );
@@ -82,8 +86,12 @@ class AiRepositoryImpl implements AiRepository {
         return HealthAlert(
           title: title,
           timeText: timeText,
-          severity: isResolved ? AlertSeverity.resolved : AlertSeverity.critical,
-          icon: title.contains('Temp') ? Icons.thermostat_rounded : Icons.warning_amber_rounded,
+          severity: isResolved
+              ? AlertSeverity.resolved
+              : AlertSeverity.critical,
+          icon: title.contains('Temp')
+              ? Icons.thermostat_rounded
+              : Icons.warning_amber_rounded,
           color: isResolved ? const Color(0xFF4CAF50) : const Color(0xFFFF5722),
         );
       }).toList();
@@ -184,7 +192,9 @@ class AiRepositoryImpl implements AiRepository {
   }
 
   Color _getMetricBadgeColor(String label, String badgeText) {
-    if (badgeText.contains('QUALITY') || badgeText == 'SAFE' || badgeText == 'EXCELLENT') {
+    if (badgeText.contains('QUALITY') ||
+        badgeText == 'SAFE' ||
+        badgeText == 'EXCELLENT') {
       return const Color(0xFFE8F5E9); // Green background
     }
     return const Color(0xFFFFEBEE); // Red background
@@ -199,7 +209,8 @@ class AiRepositoryImpl implements AiRepository {
 
   Color? _getTrendColor(String? trend, String label) {
     if (trend == 'up') {
-      if (label.toLowerCase() == 'room temp' || label.toLowerCase() == 'body temp') {
+      if (label.toLowerCase() == 'room temp' ||
+          label.toLowerCase() == 'body temp') {
         return const Color(0xFFFF5722); // Orange/Red warning
       }
       return const Color(0xFF8855EC);

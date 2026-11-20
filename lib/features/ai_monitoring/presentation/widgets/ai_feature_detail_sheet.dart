@@ -6,10 +6,7 @@ import '../../domain/models/ai_feature_model.dart';
 class AiFeatureDetailSheet extends StatelessWidget {
   final AiFeatureModel feature;
 
-  const AiFeatureDetailSheet({
-    super.key,
-    required this.feature,
-  });
+  const AiFeatureDetailSheet({super.key, required this.feature});
 
   static void show(BuildContext context, AiFeatureModel feature) {
     showModalBottomSheet(
@@ -25,7 +22,7 @@ class AiFeatureDetailSheet extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: AppColors.softShadow,
       ),
       padding: const EdgeInsets.all(24),
@@ -40,9 +37,12 @@ class AiFeatureDetailSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: feature.priorityColor.withValues(alpha:0.12),
+                    color: feature.priorityColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -55,7 +55,10 @@ class AiFeatureDetailSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -69,7 +72,7 @@ class AiFeatureDetailSheet extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha:0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -137,7 +140,7 @@ class AiFeatureDetailSheet extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: feature.statusColor.withValues(alpha:0.4),
+                          color: feature.statusColor.withValues(alpha: 0.4),
                           blurRadius: 6,
                         ),
                       ],
@@ -188,11 +191,16 @@ class AiFeatureDetailSheet extends StatelessWidget {
                 runSpacing: 10,
                 children: feature.metrics.entries.map((entry) {
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha:0.05),
+                      color: AppColors.primary.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.primary.withValues(alpha:0.12)),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +236,9 @@ class AiFeatureDetailSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: AppColors.aiInsightGradient,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.royalBlue.withValues(alpha:0.15)),
+                border: Border.all(
+                  color: AppColors.royalBlue.withValues(alpha: 0.15),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

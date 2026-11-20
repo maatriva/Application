@@ -11,6 +11,7 @@ class FloatingClay extends StatefulWidget {
   final Widget child;
   final Duration duration;
   final double verticalDistance;
+  final double? distance;
   final double maxRotationDegrees;
   final bool enabled;
 
@@ -19,6 +20,7 @@ class FloatingClay extends StatefulWidget {
     required this.child,
     this.duration = const Duration(seconds: 5),
     this.verticalDistance = 8.0,
+    this.distance,
     this.maxRotationDegrees = 2.5,
     this.enabled = true,
   });
@@ -36,10 +38,7 @@ class _FloatingClayState extends State<FloatingClay>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     if (widget.enabled) {
       _controller.repeat();
@@ -48,7 +47,8 @@ class _FloatingClayState extends State<FloatingClay>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
       if (_controller.isAnimating) _controller.stop();
     } else if (state == AppLifecycleState.resumed) {
       if (widget.enabled && !_controller.isAnimating) {
@@ -88,15 +88,14 @@ class _FloatingClayState extends State<FloatingClay>
       animation: _controller,
       builder: (context, child) {
         final progress = _controller.value * 2 * math.pi;
-        final dy = math.sin(progress) * widget.verticalDistance;
-        final rotation = math.sin(progress) * (widget.maxRotationDegrees * math.pi / 180.0);
+        final effDist = widget.distance ?? widget.verticalDistance;
+        final dy = math.sin(progress) * effDist;
+        final rotation =
+            math.sin(progress) * (widget.maxRotationDegrees * math.pi / 180.0);
 
         return Transform.translate(
           offset: Offset(0, dy),
-          child: Transform.rotate(
-            angle: rotation,
-            child: child,
-          ),
+          child: Transform.rotate(angle: rotation, child: child),
         );
       },
       child: widget.child,

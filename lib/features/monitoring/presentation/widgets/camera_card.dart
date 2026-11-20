@@ -151,15 +151,15 @@ class _CameraCardState extends ConsumerState<CameraCard> {
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.02),
+                  color: Colors.white.withValues(alpha: 0.02),
                   // Subtle vertical gradient to look like infrared scan line
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.green.withOpacity(0.02),
+                      Colors.green.withValues(alpha: 0.02),
                       Colors.transparent,
-                      Colors.green.withOpacity(0.01),
+                      Colors.green.withValues(alpha: 0.01),
                     ],
                   ),
                 ),
@@ -179,7 +179,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                     Text(
                       'NURSERY LIVE FEED',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -196,7 +196,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 Text(
                   'POWER AC Power   |   TEMP $tempText   HUMIDITY $humidityText',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 8,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.2,

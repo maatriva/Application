@@ -247,20 +247,18 @@ class ApiClient {
     _backendInitialized = false; // Force recheck health of the new endpoint
   }
 
-  ApiClient({
-    required String baseUrl,
-    required SecureStorageService secureStorage,
-    Dio? dio,
-  }) : _secureStorage = secureStorage,
-       _dio = dio ?? Dio() {
+  ApiClient({required String baseUrl, required this._secureStorage, Dio? dio})
+    : _dio = dio ?? Dio() {
     _dio.options.baseUrl = baseUrl.isNotEmpty ? baseUrl : ApiConfig.baseUrl;
-    _dio.options.connectTimeout = Duration(
+    _dio.options.connectTimeout = const Duration(
       milliseconds: ApiConfig.connectTimeout,
     );
-    _dio.options.receiveTimeout = Duration(
+    _dio.options.receiveTimeout = const Duration(
       milliseconds: ApiConfig.receiveTimeout,
     );
-    _dio.options.sendTimeout = Duration(milliseconds: ApiConfig.sendTimeout);
+    _dio.options.sendTimeout = const Duration(
+      milliseconds: ApiConfig.sendTimeout,
+    );
     _dio.options.headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',

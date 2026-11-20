@@ -12,7 +12,8 @@ class MusicAccessHelper {
   static bool canAccessSong(Song song, WidgetRef ref) {
     final authState = ref.read(authNotifierProvider);
     final baby = ref.read(dashboardProvider.select((s) => s.baby));
-    final isCaregiver = authState.session?.role == UserRole.caregiver ||
+    final isCaregiver =
+        authState.session?.role == UserRole.caregiver ||
         baby?.accessLevel == 'LIVE_MONITOR_ONLY';
 
     // Primary parents have full access to all music
@@ -21,25 +22,21 @@ class MusicAccessHelper {
     // Check central permissions set on Caregiver Access page
     final permissions = ref.read(caregiverPermissionsProvider);
 
-    if (permissions != null) {
-      final customMusicAllowed = permissions['custom_parent_folder'] == true || permissions['custom_music'] == true || permissions['music'] == true;
-      if (!song.isCustomParentSong || song.visibility == 'PUBLIC_LIBRARY') {
-        return true;
-      }
-      return customMusicAllowed;
+    final customMusicAllowed =
+        permissions['custom_parent_folder'] == true ||
+        permissions['custom_music'] == true ||
+        permissions['music'] == true;
+    if (!song.isCustomParentSong || song.visibility == 'PUBLIC_LIBRARY') {
+      return true;
     }
-
-    // Default fallback if permissions not found in session cache: standard public library allowed
-    return !song.isCustomParentSong || song.visibility == 'PUBLIC_LIBRARY';
+    return customMusicAllowed;
   }
 
   static void showCustomMusicRestrictedDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Row(
           children: [
             Icon(Icons.lock_outline_rounded, color: Colors.orange, size: 24),

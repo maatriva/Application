@@ -33,8 +33,9 @@ class MusicState {
   final Duration? sleepTimerTotal;
 
   // Filter / sort / AI Auto mode
-  final String? activeCategory;   // sub-category filter ('Lullabies', 'White Noise', …)
-  final String? activeGenre;      // broad genre filter ('Classic Lullabies', …)
+  final String?
+  activeCategory; // sub-category filter ('Lullabies', 'White Noise', …)
+  final String? activeGenre; // broad genre filter ('Classic Lullabies', …)
   final String? activePlaylist;
   final String searchQuery;
   final SortMode sortMode;
@@ -42,7 +43,8 @@ class MusicState {
 
   // Smart Baby Sleep Care fields
   final bool isAutoSleepModeEnabled;
-  final String activeFilterTab; // 'AI Recommendation', 'Recently Played', 'Favorites', 'Parent Recordings'
+  final String
+  activeFilterTab; // 'AI Recommendation', 'Recently Played', 'Favorites', 'Parent Recordings'
 
   const MusicState({
     required this.songs,
@@ -74,19 +76,41 @@ class MusicState {
     var list = songs;
 
     if (activeFilterTab == 'Parent Recordings') {
-      list = list.where((s) => s.isCustomParentSong || s.category == 'Parent Voice' || s.category == 'Parent Recordings').toList();
+      list = list
+          .where(
+            (s) =>
+                s.isCustomParentSong ||
+                s.category == 'Parent Voice' ||
+                s.category == 'Parent Recordings',
+          )
+          .toList();
     } else if (activeFilterTab == 'Favorites') {
       list = list.where((s) => s.isFavorite).toList();
     } else if (activeFilterTab == 'Recently Played') {
-      list = list.where((s) => s.recentlyPlayedAt != null || recentlyPlayed.any((r) => r.id == s.id)).toList();
+      list = list
+          .where(
+            (s) =>
+                s.recentlyPlayedAt != null ||
+                recentlyPlayed.any((r) => r.id == s.id),
+          )
+          .toList();
     } else if (activeFilterTab == 'AI Recommendation') {
       // Show AI recommended catalog items or custom items with aiBadge
       list = List<Song>.from(list);
     }
 
     if (activeGenre != null) {
-      if (activeGenre == "Parent's Melody Vault" || activeGenre == 'Custom Parent Folder' || activeGenre == 'Custom Parent Lullabies') {
-        list = list.where((s) => s.isCustomParentSong || s.genre == "Parent's Melody Vault" || s.genre == 'Custom Parent Folder').toList();
+      if (activeGenre == "Parent's Melody Vault" ||
+          activeGenre == 'Custom Parent Folder' ||
+          activeGenre == 'Custom Parent Lullabies') {
+        list = list
+            .where(
+              (s) =>
+                  s.isCustomParentSong ||
+                  s.genre == "Parent's Melody Vault" ||
+                  s.genre == 'Custom Parent Folder',
+            )
+            .toList();
       } else {
         list = list.where((s) => s.genre == activeGenre).toList();
       }
@@ -97,12 +121,14 @@ class MusicState {
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();
       list = list
-          .where((s) =>
-              s.title.toLowerCase().contains(q) ||
-              s.artist.toLowerCase().contains(q) ||
-              s.genre.toLowerCase().contains(q) ||
-              s.category.toLowerCase().contains(q) ||
-              (s.aiBadge?.toLowerCase().contains(q) ?? false))
+          .where(
+            (s) =>
+                s.title.toLowerCase().contains(q) ||
+                s.artist.toLowerCase().contains(q) ||
+                s.genre.toLowerCase().contains(q) ||
+                s.category.toLowerCase().contains(q) ||
+                (s.aiBadge?.toLowerCase().contains(q) ?? false),
+          )
           .toList();
     }
 
@@ -176,13 +202,14 @@ class MusicState {
       sleepTimerRemaining: clearSleepTimer
           ? null
           : (sleepTimerRemaining ?? this.sleepTimerRemaining),
-      sleepTimerTotal:
-          clearSleepTimer ? null : (sleepTimerTotal ?? this.sleepTimerTotal),
+      sleepTimerTotal: clearSleepTimer
+          ? null
+          : (sleepTimerTotal ?? this.sleepTimerTotal),
       activeCategory: clearCategoryFilter
           ? null
           : (activeCategory == 'All'
-              ? null
-              : (activeCategory ?? this.activeCategory)),
+                ? null
+                : (activeCategory ?? this.activeCategory)),
       activeGenre: clearGenreFilter
           ? null
           : (activeGenre == 'All' ? null : (activeGenre ?? this.activeGenre)),
@@ -190,7 +217,8 @@ class MusicState {
       searchQuery: searchQuery ?? this.searchQuery,
       sortMode: sortMode ?? this.sortMode,
       isLoadingCustom: isLoadingCustom ?? this.isLoadingCustom,
-      isAutoSleepModeEnabled: isAutoSleepModeEnabled ?? this.isAutoSleepModeEnabled,
+      isAutoSleepModeEnabled:
+          isAutoSleepModeEnabled ?? this.isAutoSleepModeEnabled,
       activeFilterTab: activeFilterTab ?? this.activeFilterTab,
     );
   }
@@ -209,12 +237,12 @@ class MusicNotifier extends StateNotifier<MusicState> {
   Timer? _sleepTimer;
 
   MusicNotifier()
-      : super(
-          MusicState(
-            songs: [..._globalAdminUploadedSongs, ...rawMockSongs],
-            recentlyPlayed: [],
-          ),
-        ) {
+    : super(
+        MusicState(
+          songs: [..._globalAdminUploadedSongs, ...rawMockSongs],
+          recentlyPlayed: [],
+        ),
+      ) {
     _audio.setVolume(state.volume);
     _listenToDurationStream();
     _loadStoredAndBackendSongs();
@@ -222,21 +250,23 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
   void _listenToDurationStream() {
     _audio.durationStream.listen((realDuration) {
-      if (!mounted || realDuration == null || realDuration.inSeconds <= 0 || state.currentSong == null) {
+      if (!mounted ||
+          realDuration == null ||
+          realDuration.inSeconds <= 0 ||
+          state.currentSong == null) {
         return;
       }
       if (state.currentSong!.duration.inSeconds != realDuration.inSeconds) {
         final updatedSong = state.currentSong!.copyWith(duration: realDuration);
-        final updatedSongs = state.songs.map((s) => s.id == updatedSong.id ? updatedSong : s).toList();
+        final updatedSongs = state.songs
+            .map((s) => s.id == updatedSong.id ? updatedSong : s)
+            .toList();
         for (int i = 0; i < _globalAdminUploadedSongs.length; i++) {
           if (_globalAdminUploadedSongs[i].id == updatedSong.id) {
             _globalAdminUploadedSongs[i] = updatedSong;
           }
         }
-        state = state.copyWith(
-          currentSong: updatedSong,
-          songs: updatedSongs,
-        );
+        state = state.copyWith(currentSong: updatedSong, songs: updatedSongs);
       }
     });
   }
@@ -251,7 +281,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
         final List<dynamic> decoded = jsonDecode(savedJson);
         for (final item in decoded) {
           final s = Song.fromJson(item as Map<String, dynamic>);
-          final existingIdx = _globalAdminUploadedSongs.indexWhere((existing) => existing.id == s.id);
+          final existingIdx = _globalAdminUploadedSongs.indexWhere(
+            (existing) => existing.id == s.id,
+          );
           if (existingIdx != -1) {
             _globalAdminUploadedSongs[existingIdx] = s;
           } else {
@@ -264,7 +296,7 @@ class MusicNotifier extends StateNotifier<MusicState> {
     }
 
     try {
-      final secureStorage = const SecureStorageService();
+      const secureStorage = SecureStorageService();
       final token = await secureStorage.getAccessToken();
       final userRoleStr = await secureStorage.getUserRole() ?? 'PARENT';
       final userRole = parseRole(userRoleStr);
@@ -285,7 +317,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
         final List<dynamic> tracks = data['tracks'] ?? data['data'] ?? [];
         for (final t in tracks) {
           final s = Song.fromJson(t as Map<String, dynamic>);
-          final existingIdx = _globalAdminUploadedSongs.indexWhere((existing) => existing.id == s.id);
+          final existingIdx = _globalAdminUploadedSongs.indexWhere(
+            (existing) => existing.id == s.id,
+          );
           if (existingIdx != -1) {
             _globalAdminUploadedSongs[existingIdx] = s;
           } else {
@@ -313,7 +347,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
           } else {
             for (final t in customTracks) {
               var s = Song.fromJson(t as Map<String, dynamic>);
-              final existingIdx = _globalAdminUploadedSongs.indexWhere((existing) => existing.id == s.id);
+              final existingIdx = _globalAdminUploadedSongs.indexWhere(
+                (existing) => existing.id == s.id,
+              );
               if (existingIdx != -1) {
                 _globalAdminUploadedSongs[existingIdx] = s;
               } else {
@@ -335,7 +371,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
           final List<dynamic> sharedTracks = sharedData['data'] ?? [];
           for (final t in sharedTracks) {
             var s = Song.fromJson(t as Map<String, dynamic>);
-            final existingIdx = _globalAdminUploadedSongs.indexWhere((existing) => existing.id == s.id);
+            final existingIdx = _globalAdminUploadedSongs.indexWhere(
+              (existing) => existing.id == s.id,
+            );
             if (existingIdx != -1) {
               _globalAdminUploadedSongs[existingIdx] = s;
             } else {
@@ -351,7 +389,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
     try {
       final scannedAssetSongs = await AudioScannerService.scanAudioAsSongs();
       for (final s in scannedAssetSongs) {
-        final existingIdx = _globalAdminUploadedSongs.indexWhere((existing) => existing.id == s.id);
+        final existingIdx = _globalAdminUploadedSongs.indexWhere(
+          (existing) => existing.id == s.id,
+        );
         if (existingIdx != -1) {
           _globalAdminUploadedSongs[existingIdx] = s;
         } else {
@@ -386,10 +426,12 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
   // ── Add Custom Song ───────────────────────────────────────────────────────
   Future<bool> addCustomSong(Song song) async {
-    final secureStorage = const SecureStorageService();
+    const secureStorage = SecureStorageService();
     final userRole = await secureStorage.getUserRole();
     if (userRole?.toUpperCase() == 'CAREGIVER') {
-      debugPrint('[MusicProvider] Caregivers are not permitted to add custom song.');
+      debugPrint(
+        '[MusicProvider] Caregivers are not permitted to add custom song.',
+      );
       return false;
     }
 
@@ -406,7 +448,7 @@ class MusicNotifier extends StateNotifier<MusicState> {
     }
 
     try {
-      final secureStorage = const SecureStorageService();
+      const secureStorage = SecureStorageService();
       final token = await secureStorage.getAccessToken();
 
       debugPrint('[Music] POST /music/custom');
@@ -415,21 +457,32 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
       http.Response response;
 
-      if (song.audioPath.startsWith('/') || song.audioPath.startsWith('C:') || song.audioPath.startsWith('D:')) {
+      if (song.audioPath.startsWith('/') ||
+          song.audioPath.startsWith('C:') ||
+          song.audioPath.startsWith('D:')) {
         // Multipart upload for local disk file
         final request = http.MultipartRequest('POST', uri);
         if (token != null && token.isNotEmpty) {
           request.headers['Authorization'] = 'Bearer $token';
         }
         request.fields['title'] = song.title;
-        request.fields['category'] = song.category.isNotEmpty ? song.category : 'CUSTOM_PARENT';
+        request.fields['category'] = song.category.isNotEmpty
+            ? song.category
+            : 'CUSTOM_PARENT';
         request.fields['duration'] = song.duration.inSeconds.toString();
-        request.fields['shareWithCaregiver'] = song.isSharedWithCaregiver.toString();
-        request.fields['visibility'] = song.isSharedWithCaregiver ? 'SHARED_WITH_CAREGIVERS' : 'PRIVATE';
+        request.fields['shareWithCaregiver'] = song.isSharedWithCaregiver
+            .toString();
+        request.fields['visibility'] = song.isSharedWithCaregiver
+            ? 'SHARED_WITH_CAREGIVERS'
+            : 'PRIVATE';
         if (song.ownerId != null) request.fields['ownerId'] = song.ownerId!;
         if (song.babyId != null) request.fields['babyId'] = song.babyId!;
-        if (song.backgroundTrack != null) request.fields['backgroundTrack'] = song.backgroundTrack!;
-        if (song.bgAudioPath != null) request.fields['bgAudioPath'] = song.bgAudioPath!;
+        if (song.backgroundTrack != null) {
+          request.fields['backgroundTrack'] = song.backgroundTrack!;
+        }
+        if (song.bgAudioPath != null) {
+          request.fields['bgAudioPath'] = song.bgAudioPath!;
+        }
         request.fields['voiceVolume'] = song.voiceVolume.toString();
         request.fields['musicVolume'] = song.bgMusicVolume.toString();
         request.fields['bgMusicVolume'] = song.bgMusicVolume.toString();
@@ -437,19 +490,24 @@ class MusicNotifier extends StateNotifier<MusicState> {
         request.fields['fadeOut'] = song.fadeOut.toString();
         request.fields['noiseReduction'] = song.noiseReduction.toString();
 
-        request.files.add(await http.MultipartFile.fromPath('audioFile', song.audioPath));
+        request.files.add(
+          await http.MultipartFile.fromPath('audioFile', song.audioPath),
+        );
         final streamed = await request.send();
         response = await http.Response.fromStream(streamed);
       } else {
         // Base64 or direct URL payload
         final headers = <String, String>{
           'Content-Type': 'application/json',
-          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+          if (token != null && token.isNotEmpty)
+            'Authorization': 'Bearer $token',
         };
 
         final body = jsonEncode({
           'title': song.title,
-          'category': song.category.isNotEmpty ? song.category : 'CUSTOM_PARENT',
+          'category': song.category.isNotEmpty
+              ? song.category
+              : 'CUSTOM_PARENT',
           'duration': song.duration.inSeconds,
           'fileUrl': song.audioPath,
           'storageUrl': song.audioPath,
@@ -470,7 +528,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
           'babyId': song.babyId,
           'createdAt': (song.createdAt ?? DateTime.now()).toIso8601String(),
           'shareWithCaregiver': song.isSharedWithCaregiver,
-          'visibility': song.isSharedWithCaregiver ? 'SHARED_WITH_CAREGIVERS' : 'PRIVATE',
+          'visibility': song.isSharedWithCaregiver
+              ? 'SHARED_WITH_CAREGIVERS'
+              : 'PRIVATE',
           'base64Data': song.audioPath.contains('base64,')
               ? song.audioPath.split('base64,').last
               : null,
@@ -482,7 +542,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         debugPrint('[Music] Upload Success');
       } else {
-        debugPrint('[MusicProvider] Sync custom song response status (${response.statusCode})');
+        debugPrint(
+          '[MusicProvider] Sync custom song response status (${response.statusCode})',
+        );
       }
     } catch (e) {
       debugPrint('[MusicProvider] Sync custom song to backend error: $e');
@@ -493,14 +555,16 @@ class MusicNotifier extends StateNotifier<MusicState> {
   // ── Delete Custom Song ────────────────────────────────────────────────────
   Future<bool> deleteCustomSong(String songId) async {
     try {
-      final secureStorage = const SecureStorageService();
+      const secureStorage = SecureStorageService();
       final token = await secureStorage.getAccessToken();
       if (token != null && token.isNotEmpty) {
         final res = await http.delete(
           Uri.parse('${ApiConfig.baseUrl}/music/$songId'),
           headers: {'Authorization': 'Bearer $token'},
         );
-        debugPrint('[MusicProvider] DELETE /api/music/$songId response: ${res.statusCode}');
+        debugPrint(
+          '[MusicProvider] DELETE /api/music/$songId response: ${res.statusCode}',
+        );
       }
     } catch (e) {
       debugPrint('[MusicProvider] Delete custom song backend call error: $e');
@@ -514,10 +578,7 @@ class MusicNotifier extends StateNotifier<MusicState> {
       updatedCurrent = updatedSongs.isNotEmpty ? updatedSongs.first : null;
     }
 
-    state = state.copyWith(
-      songs: updatedSongs,
-      currentSong: updatedCurrent,
-    );
+    state = state.copyWith(songs: updatedSongs, currentSong: updatedCurrent);
     await _persistSongsLocally();
     return true;
   }
@@ -547,13 +608,18 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
   // ── Toggle Caregiver Sharing Permission for Parent Songs ──────────────────
   void toggleCaregiverSharing(String songId) {
-    final s = state.songs.firstWhere((item) => item.id == songId, orElse: () => state.songs.first);
+    final s = state.songs.firstWhere(
+      (item) => item.id == songId,
+      orElse: () => state.songs.first,
+    );
     toggleSongShareStatus(songId, !s.isSharedWithCaregiver);
   }
 
   Future<bool> _persistSongsLocally() async {
     try {
-      final encoded = jsonEncode(_globalAdminUploadedSongs.map((s) => s.toJson()).toList());
+      final encoded = jsonEncode(
+        _globalAdminUploadedSongs.map((s) => s.toJson()).toList(),
+      );
       return await MusicStorageService.saveSongs(encoded);
     } catch (e) {
       debugPrint('[MusicProvider] Storage save error: $e');
@@ -615,7 +681,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
     final nextPlaying = !state.isPlaying;
     if (nextPlaying) {
       bool resumed = await _audio.resume();
-      if (!resumed && state.currentSong != null && state.currentSong!.audioPath.isNotEmpty) {
+      if (!resumed &&
+          state.currentSong != null &&
+          state.currentSong!.audioPath.isNotEmpty) {
         resumed = await _audio.playSong(state.currentSong!);
       }
       if (resumed) {
@@ -685,17 +753,11 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
   // ── Filters / Sort ────────────────────────────────────────────────────────
   void setCategoryFilter(String? category) {
-    state = state.copyWith(
-      activeCategory: category,
-      clearGenreFilter: true,
-    );
+    state = state.copyWith(activeCategory: category, clearGenreFilter: true);
   }
 
   void setGenreFilter(String? genre) {
-    state = state.copyWith(
-      activeGenre: genre,
-      clearCategoryFilter: true,
-    );
+    state = state.copyWith(activeGenre: genre, clearCategoryFilter: true);
   }
 
   void clearAllFilters() {
@@ -723,8 +785,9 @@ class MusicNotifier extends StateNotifier<MusicState> {
 
     Song? updatedCurrent = state.currentSong;
     if (updatedCurrent != null && updatedCurrent.id == songId) {
-      updatedCurrent =
-          updatedCurrent.copyWith(isFavorite: !updatedCurrent.isFavorite);
+      updatedCurrent = updatedCurrent.copyWith(
+        isFavorite: !updatedCurrent.isFavorite,
+      );
     }
 
     state = state.copyWith(songs: updated, currentSong: updatedCurrent);
@@ -766,18 +829,19 @@ class MusicNotifier extends StateNotifier<MusicState> {
         return all.where((s) => s.isFavorite).toList();
       case 'Newborn Sleep':
         return all
-            .where((s) =>
-                s.genre == 'Heartbeat & Womb' || s.genre == 'White Noise')
+            .where(
+              (s) => s.genre == 'Heartbeat & Womb' || s.genre == 'White Noise',
+            )
             .toList();
       case 'Night Sleep':
         return all
-            .where((s) =>
-                s.genre == 'Classic Lullabies' || s.genre == 'Instrumental')
+            .where(
+              (s) =>
+                  s.genre == 'Classic Lullabies' || s.genre == 'Instrumental',
+            )
             .toList();
       case 'Nap Time':
-        return all
-            .where((s) => s.genre == 'Nature Sounds')
-            .toList();
+        return all.where((s) => s.genre == 'Nature Sounds').toList();
       case 'White Noise Collection':
         return all.where((s) => s.genre == 'White Noise').toList();
       case 'Calming Sounds':
@@ -802,10 +866,12 @@ class MusicNotifier extends StateNotifier<MusicState> {
     if (state.searchQuery.isNotEmpty) {
       final q = state.searchQuery.toLowerCase();
       list = list
-          .where((s) =>
-              s.title.toLowerCase().contains(q) ||
-              s.artist.toLowerCase().contains(q) ||
-              s.genre.toLowerCase().contains(q))
+          .where(
+            (s) =>
+                s.title.toLowerCase().contains(q) ||
+                s.artist.toLowerCase().contains(q) ||
+                s.genre.toLowerCase().contains(q),
+          )
           .toList();
     }
     return list;
@@ -833,20 +899,26 @@ class MusicNotifier extends StateNotifier<MusicState> {
   }
 
   /// Toggle caregiver sharing status for a single custom song
-  Future<bool> toggleSongShareStatus(String songId, bool shareWithCaregivers) async {
+  Future<bool> toggleSongShareStatus(
+    String songId,
+    bool shareWithCaregivers,
+  ) async {
     try {
-      final secureStorage = const SecureStorageService();
+      const secureStorage = SecureStorageService();
       final token = await secureStorage.getAccessToken();
       final res = await http.patch(
         Uri.parse('${ApiConfig.baseUrl}/music/custom/$songId/share'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+          if (token != null && token.isNotEmpty)
+            'Authorization': 'Bearer $token',
         },
         body: jsonEncode({'shareWithCaregivers': shareWithCaregivers}),
       );
 
-      final newVisibility = shareWithCaregivers ? 'SHARED_WITH_CAREGIVERS' : 'PRIVATE';
+      final newVisibility = shareWithCaregivers
+          ? 'SHARED_WITH_CAREGIVERS'
+          : 'PRIVATE';
 
       // Update local state and global catalog
       final updatedSongs = state.songs.map((s) {
@@ -880,18 +952,21 @@ class MusicNotifier extends StateNotifier<MusicState> {
   /// Toggle caregiver sharing status for ALL custom parent songs (Share Entire Custom Folder)
   Future<bool> toggleAllCustomSongsShareStatus(bool shareWithCaregivers) async {
     try {
-      final secureStorage = const SecureStorageService();
+      const secureStorage = SecureStorageService();
       final token = await secureStorage.getAccessToken();
       final res = await http.patch(
         Uri.parse('${ApiConfig.baseUrl}/music/custom/share-all'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+          if (token != null && token.isNotEmpty)
+            'Authorization': 'Bearer $token',
         },
         body: jsonEncode({'shareWithCaregivers': shareWithCaregivers}),
       );
 
-      final newVisibility = shareWithCaregivers ? 'SHARED_WITH_CAREGIVERS' : 'PRIVATE';
+      final newVisibility = shareWithCaregivers
+          ? 'SHARED_WITH_CAREGIVERS'
+          : 'PRIVATE';
 
       final updatedSongs = state.songs.map((s) {
         if (s.isCustomParentSong) {
@@ -933,5 +1008,6 @@ class MusicNotifier extends StateNotifier<MusicState> {
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
-final musicProvider =
-    StateNotifierProvider<MusicNotifier, MusicState>((ref) => MusicNotifier());
+final musicProvider = StateNotifierProvider<MusicNotifier, MusicState>(
+  (ref) => MusicNotifier(),
+);

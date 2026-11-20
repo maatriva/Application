@@ -7,7 +7,7 @@ class ReduceMotionNotifier extends StateNotifier<bool> {
   final CacheService _cacheService;
 
   ReduceMotionNotifier(this._cacheService)
-      : super(_cacheService.getCachedReduceMotion() ?? false);
+    : super(_cacheService.getCachedReduceMotion() ?? false);
 
   Future<void> setReduceMotion(bool enabled) async {
     state = enabled;
@@ -19,8 +19,9 @@ class ReduceMotionNotifier extends StateNotifier<bool> {
   }
 }
 
-final reduceMotionProvider =
-    StateNotifierProvider<ReduceMotionNotifier, bool>((ref) {
+final reduceMotionProvider = StateNotifierProvider<ReduceMotionNotifier, bool>((
+  ref,
+) {
   final cache = ref.watch(cacheServiceProvider);
   return ReduceMotionNotifier(cache);
 });
@@ -31,8 +32,12 @@ final reduceMotionProvider =
 class MotionUtils {
   MotionUtils._();
 
-  static bool shouldReduceMotion(BuildContext context, [bool? userReduceMotion]) {
-    final systemDisabled = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+  static bool shouldReduceMotion(
+    BuildContext context, [
+    bool? userReduceMotion,
+  ]) {
+    final systemDisabled =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return systemDisabled || (userReduceMotion ?? false);
   }
 }

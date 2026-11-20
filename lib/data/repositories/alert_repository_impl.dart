@@ -7,7 +7,7 @@ import '../../shared/models/alarm_alert.dart';
 class AlertRepositoryImpl implements AlertRepository {
   final ApiClient _apiClient;
 
-  const AlertRepositoryImpl({required ApiClient apiClient}) : _apiClient = apiClient;
+  const AlertRepositoryImpl({required this._apiClient});
 
   @override
   Future<List<AlarmAlert>> getActiveAlerts(String cradleId) async {
@@ -38,9 +38,10 @@ class AlertRepositoryImpl implements AlertRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException(
+      throw const ApiException(
         statusCode: 0,
-        message: 'Unable to load alerts. Please check your internet connection.',
+        message:
+            'Unable to load alerts. Please check your internet connection.',
       );
     }
   }
@@ -52,7 +53,7 @@ class AlertRepositoryImpl implements AlertRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException(
+      throw const ApiException(
         statusCode: 0,
         message: 'Failed to update alert state. Please try again.',
       );
@@ -66,7 +67,7 @@ class AlertRepositoryImpl implements AlertRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException(
+      throw const ApiException(
         statusCode: 0,
         message: 'Failed to delete alert. Please try again.',
       );
@@ -80,7 +81,7 @@ class AlertRepositoryImpl implements AlertRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException(
+      throw const ApiException(
         statusCode: 0,
         message: 'Failed to clear alerts. Please try again.',
       );

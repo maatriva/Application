@@ -11,17 +11,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
   final CacheService _cacheService;
 
   const ProfileRepositoryImpl({
-    required ApiClient apiClient,
-    required CacheService cacheService,
-  })  : _apiClient = apiClient,
-        _cacheService = cacheService;
+    required this._apiClient,
+    required this._cacheService,
+  });
 
   @override
   Future<ProfileState> getProfile() async {
     debugPrint('[PROFILE] Requesting profile data from /auth/profile...');
     try {
       final res = await _apiClient.get('/auth/profile', requireAuth: true);
-      
+
       String fullName = '';
       String email = '';
 
@@ -31,11 +30,14 @@ class ProfileRepositoryImpl implements ProfileRepository {
         if (responseMap.containsKey('data') && responseMap['data'] is Map) {
           dataMap = Map<String, dynamic>.from(responseMap['data'] as Map);
         }
-        fullName = dataMap['fullName'] as String? ?? dataMap['name'] as String? ?? '';
+        fullName =
+            dataMap['fullName'] as String? ?? dataMap['name'] as String? ?? '';
         email = dataMap['email'] as String? ?? '';
       }
 
-      debugPrint('[PROFILE] Received profile response: name="$fullName", email="$email"');
+      debugPrint(
+        '[PROFILE] Received profile response: name="$fullName", email="$email"',
+      );
 
       final cachedMap = _cacheService.getCachedUserProfile();
       ProfileState profile;
@@ -51,7 +53,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
           parentName: fullName,
           parentEmail: email,
           parentPhone: '',
-          parentAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=256',
+          parentAvatar:
+              'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=256',
           relationship: '',
           partnerName: '',
           partnerPhone: '',
@@ -154,7 +157,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
         debugPrint('[PROFILE] Returning cached profile state.');
         return ProfileState.fromJson(cachedMap);
       }
-      
+
       debugPrint('[PROFILE] Returning default fallback profile state.');
       return const ProfileState(
         parentName: '',
@@ -194,10 +197,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
     try {
       await _apiClient.patch(
         '/auth/profile',
-        body: {
-          'fullName': profile.parentName,
-          'email': profile.parentEmail,
-        },
+        body: {'fullName': profile.parentName, 'email': profile.parentEmail},
         requireAuth: true,
       );
     } on ApiException {

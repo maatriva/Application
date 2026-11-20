@@ -30,13 +30,13 @@ class _StarData {
 /// - Lifecycle observer to pause animation when app is backgrounded.
 /// - Automatically renders static background when Reduce Motion is enabled.
 class CelestialBackground extends StatefulWidget {
-  final Widget child;
+  final Widget? child;
   final bool showMoon;
   final bool showClouds;
 
   const CelestialBackground({
     super.key,
-    required this.child,
+    this.child,
     this.showMoon = true,
     this.showClouds = true,
   });
@@ -85,7 +85,8 @@ class _CelestialBackgroundState extends State<CelestialBackground>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
       if (_controller.isAnimating) _controller.stop();
     } else if (state == AppLifecycleState.resumed) {
       if (!_controller.isAnimating) _controller.repeat();
@@ -110,9 +111,7 @@ class _CelestialBackgroundState extends State<CelestialBackground>
       children: [
         // Layer 1: Parallax Sky Gradient
         DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: clay.backgroundGradient,
-          ),
+          decoration: BoxDecoration(gradient: clay.backgroundGradient),
         ),
 
         // Layer 2: All stars in ONE single CustomPainter
@@ -147,18 +146,23 @@ class _CelestialBackgroundState extends State<CelestialBackground>
             right: 28,
             child: widget.showMoon
                 ? (reduceMotion
-                    ? const ClayMoon(size: 72, showGlow: true, showFace: true)
-                    : AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, child) {
-                          final dy = math.sin(_controller.value * 2 * math.pi) * 4.0;
-                          return Transform.translate(
-                            offset: Offset(0, dy),
-                            child: child,
-                          );
-                        },
-                        child: const ClayMoon(size: 72, showGlow: true, showFace: true),
-                      ))
+                      ? const ClayMoon(size: 72, showGlow: true, showFace: true)
+                      : AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, child) {
+                            final dy =
+                                math.sin(_controller.value * 2 * math.pi) * 4.0;
+                            return Transform.translate(
+                              offset: Offset(0, dy),
+                              child: child,
+                            );
+                          },
+                          child: const ClayMoon(
+                            size: 72,
+                            showGlow: true,
+                            showFace: true,
+                          ),
+                        ))
                 : const SizedBox.shrink(),
           ),
 
@@ -183,7 +187,7 @@ class _CelestialBackgroundState extends State<CelestialBackground>
         ],
 
         // Foreground content
-        widget.child,
+        if (widget.child != null) widget.child!,
       ],
     );
   }
@@ -208,7 +212,9 @@ class _CelestialStarsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final count = isDark ? stars.length : (stars.length * 0.35).round(); // Fewer stars in light dawn
+    final count = isDark
+        ? stars.length
+        : (stars.length * 0.35).round(); // Fewer stars in light dawn
     final progressAngle = animProgress * 2 * math.pi;
 
     for (int i = 0; i < count; i++) {

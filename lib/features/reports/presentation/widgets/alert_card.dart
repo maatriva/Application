@@ -23,7 +23,7 @@ class AlertCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF5F5), // Very soft elegant red/rose background
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.08), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.08), width: 1),
       ),
       child: Row(
         children: [
@@ -35,7 +35,7 @@ class AlertCard extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),

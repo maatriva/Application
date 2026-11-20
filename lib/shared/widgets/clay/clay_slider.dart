@@ -33,9 +33,7 @@ class ClaySlider extends StatelessWidget {
     final inColor = inactiveColor ?? clay.surfaceAlt;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: ClayGeometry.minTouchTarget,
-      ),
+      constraints: const BoxConstraints(minHeight: ClayGeometry.minTouchTarget),
       child: SliderTheme(
         data: SliderThemeData(
           trackHeight: 12.0,
@@ -123,6 +121,10 @@ class _ClaySliderThumbShape extends SliderComponentShape {
     final highlightPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.8)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(center + Offset(0, -thumbRadius * 0.45), thumbRadius * 0.25, highlightPaint);
+    canvas.drawCircle(
+      center + Offset(0, -thumbRadius * 0.45),
+      thumbRadius * 0.25,
+      highlightPaint,
+    );
   }
 }

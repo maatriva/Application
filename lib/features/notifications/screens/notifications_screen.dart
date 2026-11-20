@@ -110,10 +110,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: () {
                 notifier.markAllAsRead();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('All notifications marked as read'),
+                  const SnackBar(
+                    content: Text('All notifications marked as read'),
                     backgroundColor: AppColors.primary,
-                    duration: const Duration(seconds: 1),
+                    duration: Duration(seconds: 1),
                   ),
                 );
               },
@@ -188,7 +188,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         hintText: 'Search notifications',
                         hintStyle: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          color: AppColors.textSecondary.withOpacity(0.5),
+                          color: AppColors.textSecondary.withValues(alpha: 0.5),
                           fontWeight: FontWeight.bold,
                         ),
                         prefixIcon: const Icon(
@@ -253,7 +253,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               border: Border.all(
                                 color: isSelected
                                     ? Colors.transparent
-                                    : AppColors.divider.withOpacity(0.8),
+                                    : AppColors.divider.withValues(alpha: 0.8),
                                 width: 1.5,
                               ),
                             ),
@@ -325,7 +325,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         style: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w900,
-          color: AppColors.textSecondary.withOpacity(0.8),
+          color: AppColors.textSecondary.withValues(alpha: 0.8),
           letterSpacing: 0.5,
         ),
       ),
@@ -390,7 +390,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.06),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -398,7 +398,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   hasActiveFilter
                       ? Icons.search_off_rounded
                       : Icons.notifications_none_rounded,
-                  color: AppColors.primary.withOpacity(0.4),
+                  color: AppColors.primary.withValues(alpha: 0.4),
                   size: 60,
                 ),
               ),

@@ -6,11 +6,7 @@ import '../../../core/theme/motion_provider.dart';
 import '../../clay/celestial_elements.dart';
 import 'clay_button.dart';
 
-enum MilestoneType {
-  firstPairing,
-  firstFullNight,
-  sevenNightStreak,
-}
+enum MilestoneType { firstPairing, firstFullNight, sevenNightStreak }
 
 /// Star-burst celebration overlay celebrating milestone achievements
 /// (First pairing, First full night, 7-night streak).
@@ -18,11 +14,7 @@ class StarBurstConfetti extends StatefulWidget {
   final MilestoneType milestone;
   final VoidCallback? onDismiss;
 
-  const StarBurstConfetti({
-    super.key,
-    required this.milestone,
-    this.onDismiss,
-  });
+  const StarBurstConfetti({super.key, required this.milestone, this.onDismiss});
 
   /// Static helper to trigger a milestone celebration dialog
   static Future<void> show({
@@ -166,7 +158,8 @@ class _StarBurstConfettiState extends State<StarBurstConfetti>
                 ClayButton(
                   width: double.infinity,
                   label: 'Wonderful!',
-                  onPressed: widget.onDismiss ?? () => Navigator.of(context).pop(),
+                  onPressed:
+                      widget.onDismiss ?? () => Navigator.of(context).pop(),
                 ),
               ],
             ),
@@ -210,7 +203,8 @@ class _ConfettiPainter extends CustomPainter {
 
     for (final p in particles) {
       final x = c.dx + p.vx * progress;
-      final y = c.dy + p.vy * progress + (progress * progress * 80.0); // Gravity
+      final y =
+          c.dy + p.vy * progress + (progress * progress * 80.0); // Gravity
       canvas.drawCircle(Offset(x, y), p.size * (1.0 - progress * 0.4), _paint);
     }
   }

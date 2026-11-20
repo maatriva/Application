@@ -7,15 +7,15 @@ abstract class Failure {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([String message = 'No internet connection.']) : super(message);
+  const NetworkFailure([super.message = 'No internet connection.']);
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure([String message = 'An internal server error occurred.']) : super(message);
+  const ServerFailure([super.message = 'An internal server error occurred.']);
 }
 
 class AuthFailure extends Failure {
-  const AuthFailure([String message = 'Session expired. Please log in again.']) : super(message);
+  const AuthFailure([super.message = 'Session expired. Please log in again.']);
 }
 
 class ValidationFailure extends Failure {
@@ -23,7 +23,7 @@ class ValidationFailure extends Failure {
 }
 
 class CacheFailure extends Failure {
-  const CacheFailure([String message = 'Failed to access local storage.']) : super(message);
+  const CacheFailure([super.message = 'Failed to access local storage.']);
 }
 
 class ApiException implements Exception {

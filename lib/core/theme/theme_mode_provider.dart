@@ -6,7 +6,8 @@ import '../services/providers.dart';
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   final CacheService _cacheService;
 
-  ThemeModeNotifier(this._cacheService) : super(_loadInitialMode(_cacheService));
+  ThemeModeNotifier(this._cacheService)
+    : super(_loadInitialMode(_cacheService));
 
   static ThemeMode _loadInitialMode(CacheService cache) {
     final cached = cache.getCachedThemeMode();
@@ -32,7 +33,9 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 }
 
-final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((
+  ref,
+) {
   final cache = ref.watch(cacheServiceProvider);
   return ThemeModeNotifier(cache);
 });

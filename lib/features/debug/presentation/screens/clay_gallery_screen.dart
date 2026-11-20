@@ -24,7 +24,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
   double _demoSliderValue = 0.65;
   int _selectedChipIndex = 0;
   int _bottomNavIndex = 0;
-  final TextEditingController _textController = TextEditingController(text: 'Baby Arya');
+  final TextEditingController _textController = TextEditingController(
+    text: 'Baby Arya',
+  );
 
   @override
   void dispose() {
@@ -40,9 +42,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(_textScale),
-      ),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(_textScale)),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: CelestialBackground(
@@ -59,7 +61,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   ),
                   title: Text(
                     'Celestial Clay Gallery',
-                    style: ClayTypography.headlineMedium(color: clay.textPrimary),
+                    style: ClayTypography.headlineMedium(
+                      color: clay.textPrimary,
+                    ),
                   ),
                   actions: [
                     IconButton(
@@ -79,7 +83,11 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       // 1. Theme & Accessibility Settings
-                      _buildThemeAndMotionSettings(clay, themeMode, reduceMotion),
+                      _buildThemeAndMotionSettings(
+                        clay,
+                        themeMode,
+                        reduceMotion,
+                      ),
                       const SizedBox(height: ClayGeometry.space24),
 
                       // 2. Baby Moon Hero Card (3D Tilt)
@@ -140,7 +148,11 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     );
   }
 
-  Widget _buildThemeAndMotionSettings(ClayTheme clay, ThemeMode currentMode, bool reduceMotion) {
+  Widget _buildThemeAndMotionSettings(
+    ClayTheme clay,
+    ThemeMode currentMode,
+    bool reduceMotion,
+  ) {
     return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,7 +182,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                       ? ClayButtonVariant.primary
                       : ClayButtonVariant.ghost,
                   onPressed: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.light);
                   },
                 ),
               ),
@@ -183,7 +197,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                       ? ClayButtonVariant.primary
                       : ClayButtonVariant.ghost,
                   onPressed: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.dark);
                   },
                 ),
               ),
@@ -196,7 +212,9 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                       ? ClayButtonVariant.primary
                       : ClayButtonVariant.ghost,
                   onPressed: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.system);
                   },
                 ),
               ),
@@ -212,11 +230,15 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   children: [
                     Text(
                       'Reduce Motion (Accessibility)',
-                      style: ClayTypography.titleMedium(color: clay.textPrimary),
+                      style: ClayTypography.titleMedium(
+                        color: clay.textPrimary,
+                      ),
                     ),
                     Text(
                       'Suppresses float, pulse, and particle motion',
-                      style: ClayTypography.bodySmall(color: clay.textSecondary),
+                      style: ClayTypography.bodySmall(
+                        color: clay.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -254,10 +276,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
             style: ClayTypography.titleLarge(color: clay.textPrimary),
           ),
         ),
-        BabyStatusHeroCard(
-          baby: sampleBaby,
-          onTap: () {},
-        ),
+        BabyStatusHeroCard(baby: sampleBaby, onTap: () {}),
       ],
     );
   }
@@ -363,13 +382,25 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
             onChanged: (val) => setState(() => _textScale = val),
           ),
           const Divider(height: 24),
-          Text('displayLarge (32sp)', style: ClayTypography.displayLarge(color: clay.textPrimary)),
+          Text(
+            'displayLarge (32sp)',
+            style: ClayTypography.displayLarge(color: clay.textPrimary),
+          ),
           const SizedBox(height: ClayGeometry.space4),
-          Text('headlineMedium (20sp)', style: ClayTypography.headlineMedium(color: clay.textPrimary)),
+          Text(
+            'headlineMedium (20sp)',
+            style: ClayTypography.headlineMedium(color: clay.textPrimary),
+          ),
           const SizedBox(height: ClayGeometry.space4),
-          Text('bodyLarge (17sp) - Baby is safe.', style: ClayTypography.bodyLarge(color: clay.textPrimary)),
+          Text(
+            'bodyLarge (17sp) - Baby is safe.',
+            style: ClayTypography.bodyLarge(color: clay.textPrimary),
+          ),
           const SizedBox(height: ClayGeometry.space4),
-          Text('bodyMedium (16sp) - Room temp 22°C.', style: ClayTypography.bodyMedium(color: clay.textSecondary)),
+          Text(
+            'bodyMedium (16sp) - Room temp 22°C.',
+            style: ClayTypography.bodyMedium(color: clay.textSecondary),
+          ),
         ],
       ),
     );
@@ -392,7 +423,8 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 label: _isLoadingButton ? 'Stop' : 'Toggle Load',
                 variant: ClayButtonVariant.ghost,
-                onPressed: () => setState(() => _isLoadingButton = !_isLoadingButton),
+                onPressed: () =>
+                    setState(() => _isLoadingButton = !_isLoadingButton),
               ),
             ],
           ),
@@ -436,10 +468,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
               ),
               const SizedBox(width: ClayGeometry.space12),
               const Expanded(
-                child: ClayButton(
-                  label: 'Disabled',
-                  onPressed: null,
-                ),
+                child: ClayButton(label: 'Disabled', onPressed: null),
               ),
             ],
           ),
@@ -461,7 +490,10 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Smart Cradle Auto-Soothe', style: ClayTypography.bodyMedium(color: clay.textPrimary)),
+              Text(
+                'Smart Cradle Auto-Soothe',
+                style: ClayTypography.bodyMedium(color: clay.textPrimary),
+              ),
               ClayToggle(
                 value: _demoToggleValue,
                 onChanged: (val) => setState(() => _demoToggleValue = val),
@@ -469,8 +501,10 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
             ],
           ),
           const SizedBox(height: ClayGeometry.space16),
-          Text('White Noise Volume: ${(_demoSliderValue * 100).toInt()}%',
-              style: ClayTypography.bodyMedium(color: clay.textPrimary)),
+          Text(
+            'White Noise Volume: ${(_demoSliderValue * 100).toInt()}%',
+            style: ClayTypography.bodyMedium(color: clay.textPrimary),
+          ),
           const SizedBox(height: ClayGeometry.space8),
           ClaySlider(
             value: _demoSliderValue,
@@ -483,12 +517,18 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
               ClayProgressRing(
                 value: 0.82,
                 size: 72,
-                child: Text('82%', style: ClayTypography.labelMedium(color: clay.textPrimary)),
+                child: Text(
+                  '82%',
+                  style: ClayTypography.labelMedium(color: clay.textPrimary),
+                ),
               ),
               ClayProgressRing(
                 value: 0.54,
                 size: 72,
-                child: Text('54%', style: ClayTypography.labelMedium(color: clay.textPrimary)),
+                child: Text(
+                  '54%',
+                  style: ClayTypography.labelMedium(color: clay.textPrimary),
+                ),
               ),
             ],
           ),

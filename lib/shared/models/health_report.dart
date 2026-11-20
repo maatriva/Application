@@ -60,18 +60,18 @@ class HealthMetric extends Equatable {
 
   @override
   List<Object?> get props => [
-        label,
-        value,
-        unit,
-        icon,
-        changeText,
-        iconBgColor,
-        iconColor,
-        badgeText,
-        badgeColor,
-        trendIcon,
-        trendColor,
-      ];
+    label,
+    value,
+    unit,
+    icon,
+    changeText,
+    iconBgColor,
+    iconColor,
+    badgeText,
+    badgeColor,
+    trendIcon,
+    trendColor,
+  ];
 }
 
 class HealthInsight extends Equatable {
@@ -177,18 +177,10 @@ class ReportHistoryItem extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'score': score,
-      'date': date,
-      'summary': summary,
-    };
+    return {'score': score, 'date': date, 'summary': summary};
   }
 
-  ReportHistoryItem copyWith({
-    int? score,
-    String? date,
-    String? summary,
-  }) {
+  ReportHistoryItem copyWith({int? score, String? date, String? summary}) {
     return ReportHistoryItem(
       score: score ?? this.score,
       date: date ?? this.date,
@@ -249,14 +241,14 @@ class HealthReport extends Equatable {
 
   @override
   List<Object?> get props => [
-        score,
-        status,
-        aiSummary,
-        disclaimer,
-        metrics,
-        insights,
-        alerts,
-        timeline,
-        history,
-      ];
+    score,
+    status,
+    aiSummary,
+    disclaimer,
+    metrics,
+    insights,
+    alerts,
+    timeline,
+    history,
+  ];
 }

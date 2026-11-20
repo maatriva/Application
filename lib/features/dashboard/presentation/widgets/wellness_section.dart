@@ -23,9 +23,14 @@ class WellnessSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heartRate = telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
-    final breathingRate = telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
-    final roomTemp = telemetry?['room_temperature']?.value.toStringAsFixed(1) ?? telemetry?['body_temperature']?.value.toStringAsFixed(1) ?? '--';
+    final heartRate =
+        telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
+    final breathingRate =
+        telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
+    final roomTemp =
+        telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
+        telemetry?['body_temperature']?.value.toStringAsFixed(1) ??
+        '--';
     final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '--';
 
     final screenWidth = MediaQuery.of(context).size.width;
@@ -154,9 +159,7 @@ class WellnessSection extends StatelessWidget {
     required String sensorType,
   }) {
     return ClayContainer(
-      onTap: isRestricted
-          ? null
-          : () => context.push('/wellness-monitoring'),
+      onTap: isRestricted ? null : () => context.push('/wellness-monitoring'),
       borderRadius: 22,
       padding: const EdgeInsets.all(12),
       shadows: AppColors.clayShadow,
@@ -192,7 +195,11 @@ class WellnessSection extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.trending_flat_rounded, size: 11, color: Color(0xFF059669)),
+                    const Icon(
+                      Icons.trending_flat_rounded,
+                      size: 11,
+                      color: Color(0xFF059669),
+                    ),
                     const SizedBox(width: 2),
                     Text(
                       'Live',

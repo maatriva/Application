@@ -18,11 +18,11 @@ class GasDetectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.co2_rounded, color: Color(0xFFF39C12), size: 20),
-              const SizedBox(width: 6),
-              const Text(
+              Icon(Icons.co2_rounded, color: Color(0xFFF39C12), size: 20),
+              SizedBox(width: 6),
+              Text(
                 'Gas Detect',
                 style: TextStyle(
                   fontSize: 12,

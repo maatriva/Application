@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/clay_theme.dart';
 import '../../core/theme/clay_typography.dart';
 
-enum ClayButtonVariant {
-  primary,
-  secondary,
-  outline,
-  danger,
-  ghost,
-}
+enum ClayButtonVariant { primary, secondary, outline, danger, ghost }
 
 /// A tactile sculpted clay button featuring gentle press feedback,
 /// 24dp rounded corners, and a minimum 48x48dp touch target for accessibility.
@@ -34,7 +28,10 @@ class ClayButton extends StatefulWidget {
     this.width,
     this.height = ClayGeometry.minTouchTarget,
     this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-  }) : assert(child != null || label != null, 'Either child or label must be provided.');
+  }) : assert(
+         child != null || label != null,
+         'Either child or label must be provided.',
+       );
 
   @override
   State<ClayButton> createState() => _ClayButtonState();
@@ -57,7 +54,9 @@ class _ClayButtonState extends State<ClayButton> {
     switch (widget.variant) {
       case ClayButtonVariant.primary:
         gradient = isEnabled ? clay.primaryGradient : null;
-        background = isEnabled ? clay.primary : clay.primary.withValues(alpha: 0.5);
+        background = isEnabled
+            ? clay.primary
+            : clay.primary.withValues(alpha: 0.5);
         foreground = clay.onPrimary;
         shadows = isEnabled
             ? (_isPressed ? clay.clayPressedShadow : clay.clayButtonShadow)
@@ -65,7 +64,9 @@ class _ClayButtonState extends State<ClayButton> {
         break;
 
       case ClayButtonVariant.secondary:
-        background = isEnabled ? clay.secondary : clay.secondary.withValues(alpha: 0.5);
+        background = isEnabled
+            ? clay.secondary
+            : clay.secondary.withValues(alpha: 0.5);
         foreground = clay.onSecondary;
         shadows = isEnabled
             ? (_isPressed ? clay.clayPressedShadow : clay.clayButtonShadow)
@@ -75,15 +76,14 @@ class _ClayButtonState extends State<ClayButton> {
       case ClayButtonVariant.outline:
         background = Colors.transparent;
         foreground = clay.textPrimary;
-        border = Border.all(
-          color: clay.primary,
-          width: 2,
-        );
+        border = Border.all(color: clay.primary, width: 2);
         shadows = const [];
         break;
 
       case ClayButtonVariant.danger:
-        background = isEnabled ? clay.danger : clay.danger.withValues(alpha: 0.5);
+        background = isEnabled
+            ? clay.danger
+            : clay.danger.withValues(alpha: 0.5);
         foreground = Colors.white;
         shadows = isEnabled
             ? (_isPressed ? clay.clayPressedShadow : clay.clayButtonShadow)
@@ -140,7 +140,9 @@ class _ClayButtonState extends State<ClayButton> {
       child: GestureDetector(
         onTapDown: isEnabled ? (_) => setState(() => _isPressed = true) : null,
         onTapUp: isEnabled ? (_) => setState(() => _isPressed = false) : null,
-        onTapCancel: isEnabled ? () => setState(() => _isPressed = false) : null,
+        onTapCancel: isEnabled
+            ? () => setState(() => _isPressed = false)
+            : null,
         onTap: isEnabled ? widget.onPressed : null,
         behavior: HitTestBehavior.opaque,
         child: AnimatedScale(

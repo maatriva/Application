@@ -16,10 +16,7 @@ import '../providers/sensor_report_provider.dart';
 class SensorReportScreen extends ConsumerWidget {
   final String sensor;
 
-  const SensorReportScreen({
-    super.key,
-    required this.sensor,
-  });
+  const SensorReportScreen({super.key, required this.sensor});
 
   String _formatTime(DateTime dt) {
     final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
@@ -89,7 +86,8 @@ class SensorReportScreen extends ConsumerWidget {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsHealth = !isCaregiver ||
+    final bool permsHealth =
+        !isCaregiver ||
         (perms['health'] == true ||
             perms['health_data'] == true ||
             perms['health_reports'] == true);
@@ -107,7 +105,12 @@ class SensorReportScreen extends ConsumerWidget {
     final isSubscribed = subState.isSubscribed;
 
     final title = _getSensorTitle();
-    final isContinuous = ['heart_rate', 'breathing_rate', 'room_temperature', 'humidity'].contains(sensor);
+    final isContinuous = [
+      'heart_rate',
+      'breathing_rate',
+      'room_temperature',
+      'humidity',
+    ].contains(sensor);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -119,7 +122,10 @@ class SensorReportScreen extends ConsumerWidget {
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -135,72 +141,94 @@ class SensorReportScreen extends ConsumerWidget {
       body: state.isLoading
           ? _buildLoadingSkeleton()
           : state.errorMessage != null && state.data == null
-              ? _buildErrorState(state.errorMessage!, () => notifier.fetchReport())
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 110),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          ? _buildErrorState(state.errorMessage!, () => notifier.fetchReport())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: 110,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // =======================================================
+                  // SECTION 1: SENSOR INFORMATION & TREND GRAPH
+                  // =======================================================
+                  _buildSectionTag('SECTION 1 • SENSOR INFORMATION'),
+                  const SizedBox(height: 10),
+
+                  // Header Card (Live Value + Status)
+                  _buildHeaderCard(state.data, isContinuous),
+
+                  const SizedBox(height: 20),
+
+                  // Time Range Selector Tabs (1D, 2D, 7D, 1M)
+                  _buildPeriodTabs(
+                    state.period,
+                    (p) => notifier.changePeriod(p),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  if (isContinuous) ...[
+                    // Trend Graph Card
+                    _buildContinuousGraph(state.data),
+
+                    const SizedBox(height: 20),
+
+                    // Summary Statistics Card
+                    _buildSummaryStatsCard(state.data),
+
+                    const SizedBox(height: 20),
+
+                    // Notable Changes Section
+                    _buildNotableChangesSection(state.data),
+                  ] else ...[
+                    // Event Timeline for Non-Continuous Sensors
+                    _buildEventTimelineSection(state.data),
+                  ],
+
+                  const SizedBox(height: 32),
+
+                  // Section Divider
+                  Row(
                     children: [
-                      // =======================================================
-                      // SECTION 1: SENSOR INFORMATION & TREND GRAPH
-                      // =======================================================
-                      _buildSectionTag('SECTION 1 • SENSOR INFORMATION'),
-                      const SizedBox(height: 10),
-
-                      // Header Card (Live Value + Status)
-                      _buildHeaderCard(state.data, isContinuous),
-
-                      const SizedBox(height: 20),
-
-                      // Time Range Selector Tabs (1D, 2D, 7D, 1M)
-                      _buildPeriodTabs(state.period, (p) => notifier.changePeriod(p)),
-
-                      const SizedBox(height: 20),
-
-                      if (isContinuous) ...[
-                        // Trend Graph Card
-                        _buildContinuousGraph(state.data),
-
-                        const SizedBox(height: 20),
-
-                        // Summary Statistics Card
-                        _buildSummaryStatsCard(state.data),
-
-                        const SizedBox(height: 20),
-
-                        // Notable Changes Section
-                        _buildNotableChangesSection(state.data),
-                      ] else ...[
-                        // Event Timeline for Non-Continuous Sensors
-                        _buildEventTimelineSection(state.data),
-                      ],
-
-                      const SizedBox(height: 32),
-
-                      // Section Divider
-                      Row(
-                        children: [
-                          const Expanded(child: Divider(thickness: 1, color: AppColors.divider)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Icon(Icons.arrow_downward_rounded, size: 16, color: AppColors.textMuted.withValues(alpha: 0.6)),
-                          ),
-                          const Expanded(child: Divider(thickness: 1, color: AppColors.divider)),
-                        ],
+                      const Expanded(
+                        child: Divider(thickness: 1, color: AppColors.divider),
                       ),
-
-                      const SizedBox(height: 28),
-
-                      // =======================================================
-                      // SECTION 2: AI HEALTH ANALYSIS
-                      // =======================================================
-                      _buildSectionTag('SECTION 2 • AI HEALTH ANALYSIS'),
-                      const SizedBox(height: 10),
-
-                      _buildAiHealthAnalysisSection(context, ref, state, notifier, isSubscribed),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 16,
+                          color: AppColors.textMuted.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      const Expanded(
+                        child: Divider(thickness: 1, color: AppColors.divider),
+                      ),
                     ],
                   ),
-                ),
+
+                  const SizedBox(height: 28),
+
+                  // =======================================================
+                  // SECTION 2: AI HEALTH ANALYSIS
+                  // =======================================================
+                  _buildSectionTag('SECTION 2 • AI HEALTH ANALYSIS'),
+                  const SizedBox(height: 10),
+
+                  _buildAiHealthAnalysisSection(
+                    context,
+                    ref,
+                    state,
+                    notifier,
+                    isSubscribed,
+                  ),
+                ],
+              ),
+            ),
 
       bottomNavigationBar: const BottomNavigation(currentIndex: -1),
     );
@@ -288,14 +316,19 @@ class SensorReportScreen extends ConsumerWidget {
               onPressed: state.isAnalyzing
                   ? null
                   : () {
-                      if (isSubscribed || (isCaregiver && (perms['ai_assistant'] == true || perms['ai'] == true))) {
+                      if (isSubscribed ||
+                          (isCaregiver &&
+                              (perms['ai_assistant'] == true ||
+                                  perms['ai'] == true))) {
                         notifier.generateAnalysis(true);
                       } else if (!isCaregiver) {
                         context.push('/ai-subscription');
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('AI Health Analysis requires parent AI permission.'),
+                            content: Text(
+                              'AI Health Analysis requires parent AI permission.',
+                            ),
                             backgroundColor: Colors.orangeAccent,
                           ),
                         );
@@ -314,7 +347,11 @@ class SensorReportScreen extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, size: 18, color: Colors.white),
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 18,
+                    color: Colors.white,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Get Health Analysis',
@@ -337,7 +374,9 @@ class SensorReportScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.backgroundLight,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -345,7 +384,10 @@ class SensorReportScreen extends ConsumerWidget {
                   const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Flexible(
@@ -389,7 +431,10 @@ class SensorReportScreen extends ConsumerWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(10),
@@ -426,7 +471,10 @@ class SensorReportScreen extends ConsumerWidget {
                     ),
                   ] else ...[
                     if (state.analysis!.average != null) ...[
-                      _buildAnalysisMetricRow('Average', state.analysis!.average!),
+                      _buildAnalysisMetricRow(
+                        'Average',
+                        state.analysis!.average!,
+                      ),
                       const SizedBox(height: 8),
                     ],
                     if (state.analysis!.range != null) ...[
@@ -518,7 +566,10 @@ class SensorReportScreen extends ConsumerWidget {
   Widget _buildHeaderCard(Map<String, dynamic>? data, bool isContinuous) {
     final unit = data?['unit'] ?? '';
     final currentValue = data?['currentValue']?.toString() ?? '--';
-    final currentStatus = data?['currentStatus'] ?? data?['statusLabel'] ?? 'Within configured range';
+    final currentStatus =
+        data?['currentStatus'] ??
+        data?['statusLabel'] ??
+        'Within configured range';
 
     return Container(
       width: double.infinity,
@@ -569,13 +620,18 @@ class SensorReportScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.softMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    isContinuous ? '🟢 $currentStatus' : '🟢 Live Monitoring Active',
+                    isContinuous
+                        ? '🟢 $currentStatus'
+                        : '🟢 Live Monitoring Active',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -591,7 +647,10 @@ class SensorReportScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPeriodTabs(String selectedPeriod, ValueChanged<String> onSelected) {
+  Widget _buildPeriodTabs(
+    String selectedPeriod,
+    ValueChanged<String> onSelected,
+  ) {
     final periods = [
       {'label': '1 Day', 'key': '1d'},
       {'label': '2 Days', 'key': '2d'},
@@ -710,8 +769,12 @@ class SensorReportScreen extends ConsumerWidget {
                   ),
                 ),
                 titlesData: FlTitlesData(
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -815,15 +878,39 @@ class SensorReportScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _buildStatTile('Average', '$avg $unit', Icons.analytics_outlined)),
-              Expanded(child: _buildStatTile('Minimum', '$min $unit', Icons.arrow_downward_rounded)),
+              Expanded(
+                child: _buildStatTile(
+                  'Average',
+                  '$avg $unit',
+                  Icons.analytics_outlined,
+                ),
+              ),
+              Expanded(
+                child: _buildStatTile(
+                  'Minimum',
+                  '$min $unit',
+                  Icons.arrow_downward_rounded,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildStatTile('Maximum', '$max $unit', Icons.arrow_upward_rounded)),
-              Expanded(child: _buildStatTile('Stable Period', stable, Icons.shield_outlined)),
+              Expanded(
+                child: _buildStatTile(
+                  'Maximum',
+                  '$max $unit',
+                  Icons.arrow_upward_rounded,
+                ),
+              ),
+              Expanded(
+                child: _buildStatTile(
+                  'Stable Period',
+                  stable,
+                  Icons.shield_outlined,
+                ),
+              ),
             ],
           ),
         ],
@@ -909,7 +996,11 @@ class SensorReportScreen extends ConsumerWidget {
                       color: AppColors.primaryLight,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.history_toggle_off_rounded, size: 16, color: AppColors.primary),
+                    child: const Icon(
+                      Icons.history_toggle_off_rounded,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1007,7 +1098,11 @@ class SensorReportScreen extends ConsumerWidget {
                         color: badgeBg,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(_getSensorIcon(), size: 18, color: badgeColor),
+                      child: Icon(
+                        _getSensorIcon(),
+                        size: 18,
+                        color: badgeColor,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1027,7 +1122,10 @@ class SensorReportScreen extends ConsumerWidget {
                               ),
                               if (durationText != null)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: badgeBg,
                                     borderRadius: BorderRadius.circular(6),
@@ -1080,7 +1178,10 @@ class SensorReportScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             'Loading ${_getSensorTitle()} report...',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -1098,16 +1199,27 @@ class SensorReportScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.show_chart_rounded, size: 48, color: AppColors.primaryLight),
+          const Icon(
+            Icons.show_chart_rounded,
+            size: 48,
+            color: AppColors.primaryLight,
+          ),
           const SizedBox(height: 12),
           Text(
             'No historical data yet',
-            style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: GoogleFonts.outfit(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             'Once Maatriva receives enough readings, your baby\'s trend will appear here.',
-            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1122,26 +1234,42 @@ class SensorReportScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 48, color: Color(0xFFE53935)),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: Color(0xFFE53935),
+            ),
             const SizedBox(height: 12),
             Text(
               'Unable to load this report.',
-              style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: GoogleFonts.outfit(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               message,
-              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-              label: const Text('Try Again', style: TextStyle(color: Colors.white)),
+              label: const Text(
+                'Try Again',
+                style: TextStyle(color: Colors.white),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ],

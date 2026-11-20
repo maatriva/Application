@@ -9,11 +9,7 @@ class BabyRepositoryImpl implements BabyRepository {
   final ApiClient _apiClient;
   final CacheService? _cacheService;
 
-  const BabyRepositoryImpl({
-    required ApiClient apiClient,
-    CacheService? cacheService,
-  })  : _apiClient = apiClient,
-        _cacheService = cacheService;
+  const BabyRepositoryImpl({required this._apiClient, this._cacheService});
 
   @override
   Future<BabyProfile> createBaby({
@@ -32,7 +28,8 @@ class BabyRepositoryImpl implements BabyRepository {
           'name': name,
           'dateOfBirth': birthDate.toIso8601String().split('T')[0],
           'gender': gender,
-          if (bloodGroup != null && bloodGroup.isNotEmpty) 'bloodGroup': bloodGroup,
+          if (bloodGroup != null && bloodGroup.isNotEmpty)
+            'bloodGroup': bloodGroup,
           if (birthWeight != null) 'birthWeight': birthWeight,
           if (birthHeight != null) 'birthHeight': birthHeight,
           if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
@@ -126,7 +123,8 @@ class BabyRepositoryImpl implements BabyRepository {
         '/babies/$id',
         body: {
           if (name != null) 'name': name,
-          if (birthDate != null) 'dateOfBirth': birthDate.toIso8601String().split('T')[0],
+          if (birthDate != null)
+            'dateOfBirth': birthDate.toIso8601String().split('T')[0],
           if (gender != null) 'gender': gender,
           if (bloodGroup != null) 'bloodGroup': bloodGroup,
           if (birthWeight != null) 'birthWeight': birthWeight,

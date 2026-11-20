@@ -3,11 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
-import 'package:maatriva/core/theme/app_typography.dart';
-import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
-import 'package:maatriva/shared/models/user_session.dart';
 import 'package:maatriva/shared/widgets/bottom_navigation.dart';
-import '../models/song.dart';
 import '../providers/music_provider.dart';
 import '../widgets/baby_care_song_card.dart';
 import '../widgets/mini_player.dart';
@@ -31,7 +27,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
     super.dispose();
   }
 
-  void _showAutoSleepModeInfo(BuildContext context, MusicState state, MusicNotifier notifier) {
+  void _showAutoSleepModeInfo(
+    BuildContext context,
+    MusicState state,
+    MusicNotifier notifier,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -110,11 +110,31 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _criteriaItem(Icons.mic_rounded, 'Cry Detection', 'Detects baby crying frequency and triggers soothing lullaby.'),
-            _criteriaItem(Icons.sentiment_satisfied_alt_rounded, 'Baby Mood', 'Adapts acoustic tempo to calm baby\'s restless energy.'),
-            _criteriaItem(Icons.bedtime_rounded, 'Sleep Stage', 'Transitions from gentle melody to deep womb noise during sleep.'),
-            _criteriaItem(Icons.smart_toy_rounded, 'AI Recommendation', 'Learns which parent voice or lullaby works best for your baby.'),
-            _criteriaItem(Icons.schedule_rounded, 'Time of Day', 'Adjusts volume and spectral frequencies according to nap or night time.'),
+            _criteriaItem(
+              Icons.mic_rounded,
+              'Cry Detection',
+              'Detects baby crying frequency and triggers soothing lullaby.',
+            ),
+            _criteriaItem(
+              Icons.sentiment_satisfied_alt_rounded,
+              'Baby Mood',
+              'Adapts acoustic tempo to calm baby\'s restless energy.',
+            ),
+            _criteriaItem(
+              Icons.bedtime_rounded,
+              'Sleep Stage',
+              'Transitions from gentle melody to deep womb noise during sleep.',
+            ),
+            _criteriaItem(
+              Icons.smart_toy_rounded,
+              'AI Recommendation',
+              'Learns which parent voice or lullaby works best for your baby.',
+            ),
+            _criteriaItem(
+              Icons.schedule_rounded,
+              'Time of Day',
+              'Adjusts volume and spectral frequencies according to nap or night time.',
+            ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -136,8 +156,13 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   ),
                 ),
                 child: Text(
-                  state.isAutoSleepModeEnabled ? 'Disable Auto Sleep Mode' : 'Enable Auto Sleep Mode',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  state.isAutoSleepModeEnabled
+                      ? 'Disable Auto Sleep Mode'
+                      : 'Enable Auto Sleep Mode',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ),
@@ -159,10 +184,19 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textPrimary,
+                ),
                 children: [
-                  TextSpan(text: '$title: ', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  TextSpan(text: desc, style: TextStyle(color: AppColors.textSecondary)),
+                  TextSpan(
+                    text: '$title: ',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  TextSpan(
+                    text: desc,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -176,7 +210,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
   Widget build(BuildContext context) {
     final musicState = ref.watch(musicProvider);
     final notifier = ref.read(musicProvider.notifier);
-    final parentRecordingsCount = musicState.songs.where((s) => s.isCustomParentSong).length;
+    final parentRecordingsCount = musicState.songs
+        .where((s) => s.isCustomParentSong)
+        .length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -200,7 +236,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                           const SizedBox(height: 12),
 
                           // ── TOP THREE BABY-CARE ACTION CARDS ────────────────
-                          _buildTopActionCards(musicState, notifier, parentRecordingsCount),
+                          _buildTopActionCards(
+                            musicState,
+                            notifier,
+                            parentRecordingsCount,
+                          ),
 
                           const SizedBox(height: 24),
 
@@ -269,7 +309,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      Text(
+                      const Text(
                         'Soft, calming sounds & parent voice recordings',
                         style: TextStyle(
                           fontSize: 11,
@@ -283,7 +323,10 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
             GestureDetector(
               onTap: () => showParentCustomLullabyDialog(context, ref),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0F7FA),
                   borderRadius: BorderRadius.circular(16),
@@ -338,7 +381,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF6B4EE6).withOpacity(0.4)),
+        border: Border.all(
+          color: const Color(0xFF6B4EE6).withValues(alpha: 0.4),
+        ),
       ),
       child: TextField(
         controller: _searchController,
@@ -348,9 +393,17 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
         decoration: InputDecoration(
           hintText: 'Search lullabies or parent recordings...',
           hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
-          prefixIcon: const Icon(Icons.search_rounded, size: 18, color: Color(0xFF6B4EE6)),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: Color(0xFF6B4EE6),
+          ),
           suffixIcon: IconButton(
-            icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.textSecondary),
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
+            ),
             onPressed: () {
               _searchController.clear();
               notifier.clearAllFilters();
@@ -365,7 +418,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
   }
 
   // ── TOP THREE ACTION CARDS ────────────────────────────────────────────────
-  Widget _buildTopActionCards(MusicState musicState, MusicNotifier notifier, int parentRecordingsCount) {
+  Widget _buildTopActionCards(
+    MusicState musicState,
+    MusicNotifier notifier,
+    int parentRecordingsCount,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -383,12 +440,12 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
               border: Border.all(
                 color: musicState.isAutoSleepModeEnabled
                     ? const Color(0xFF6B4EE6)
-                    : Colors.white.withOpacity(0.8),
+                    : Colors.white.withValues(alpha: 0.8),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6B4EE6).withOpacity(0.08),
+                  color: const Color(0xFF6B4EE6).withValues(alpha: 0.08),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -429,11 +486,14 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: musicState.isAutoSleepModeEnabled
                                         ? const Color(0xFFE8F5E9)
-                                        : Colors.white.withOpacity(0.8),
+                                        : Colors.white.withValues(alpha: 0.8),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -443,7 +503,8 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                         width: 6,
                                         height: 6,
                                         decoration: BoxDecoration(
-                                          color: musicState.isAutoSleepModeEnabled
+                                          color:
+                                              musicState.isAutoSleepModeEnabled
                                               ? Colors.green.shade600
                                               : Colors.grey.shade400,
                                           shape: BoxShape.circle,
@@ -458,7 +519,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
-                                            color: musicState.isAutoSleepModeEnabled
+                                            color:
+                                                musicState
+                                                    .isAutoSleepModeEnabled
                                                 ? Colors.green.shade800
                                                 : AppColors.textSecondary,
                                           ),
@@ -474,13 +537,18 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.info_outline_rounded, color: Color(0xFF6B4EE6), size: 20),
-                      onPressed: () => _showAutoSleepModeInfo(context, musicState, notifier),
+                      icon: const Icon(
+                        Icons.info_outline_rounded,
+                        color: Color(0xFF6B4EE6),
+                        size: 20,
+                      ),
+                      onPressed: () =>
+                          _showAutoSleepModeInfo(context, musicState, notifier),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
+                const Text(
                   'Automatically plays the most suitable lullaby based on your baby\'s mood, crying, sleep stage and AI recommendations.',
                   style: TextStyle(
                     fontSize: 12,
@@ -504,7 +572,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                               ),
                               duration: const Duration(seconds: 2),
                               backgroundColor: const Color(0xFF6B4EE6),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                               behavior: SnackBarBehavior.floating,
                             ),
                           );
@@ -516,8 +586,13 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                           size: 18,
                         ),
                         label: Text(
-                          musicState.isAutoSleepModeEnabled ? 'Auto Mode Active' : 'Enable Auto',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          musicState.isAutoSleepModeEnabled
+                              ? 'Auto Mode Active'
+                              : 'Enable Auto',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: musicState.isAutoSleepModeEnabled
@@ -550,10 +625,13 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF0F5),
                     borderRadius: BorderRadius.circular(26),
-                    border: Border.all(color: const Color(0xFFFFD1DC), width: 1.0),
+                    border: Border.all(
+                      color: const Color(0xFFFFD1DC),
+                      width: 1.0,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.pink.withOpacity(0.04),
+                        color: Colors.pink.withValues(alpha: 0.04),
                         blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
@@ -588,7 +666,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      const Text(
                         'Record your own voice, stories or lullabies for your baby.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -602,11 +680,15 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: () => ParentRecordingEditorDialog.show(context),
+                          onPressed: () =>
+                              ParentRecordingEditorDialog.show(context),
                           icon: const Icon(Icons.mic_rounded, size: 14),
                           label: const Text(
                             'Start Recording',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFD81B60),
@@ -633,10 +715,13 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFE0F7FA),
                     borderRadius: BorderRadius.circular(26),
-                    border: Border.all(color: const Color(0xFFB2EBF2), width: 1.0),
+                    border: Border.all(
+                      color: const Color(0xFFB2EBF2),
+                      width: 1.0,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.teal.withOpacity(0.04),
+                        color: Colors.teal.withValues(alpha: 0.04),
                         blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
@@ -661,9 +746,12 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
@@ -687,7 +775,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      const Text(
                         'Your private lullabies, gallery songs & recordings.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -702,16 +790,25 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () => showParentCustomLullabyDialog(context, ref),
-                              icon: const Icon(Icons.add_photo_alternate_rounded, size: 13),
+                              onPressed: () =>
+                                  showParentCustomLullabyDialog(context, ref),
+                              icon: const Icon(
+                                Icons.add_photo_alternate_rounded,
+                                size: 13,
+                              ),
                               label: const Text(
                                 '+ Add Song',
-                                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF00838F),
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 9),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -737,7 +834,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFFB2EBF2)),
+                                border: Border.all(
+                                  color: const Color(0xFFB2EBF2),
+                                ),
                               ),
                               child: const Icon(
                                 Icons.folder_open_rounded,
@@ -760,7 +859,10 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
   }
 
   // ── ALL LULLABIES HEADER & FILTER TABS ─────────────────────────────────────
-  Widget _buildAllLullabiesHeader(MusicState musicState, MusicNotifier notifier) {
+  Widget _buildAllLullabiesHeader(
+    MusicState musicState,
+    MusicNotifier notifier,
+  ) {
     final filterTabs = [
       'AI Recommendation',
       'Recently Played',
@@ -802,7 +904,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
             ],
           ),
           const SizedBox(height: 2),
-          Text(
+          const Text(
             'Recommended calming sounds for your baby.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
@@ -820,20 +922,29 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF6B4EE6) : Colors.white,
+                      color: isSelected
+                          ? const Color(0xFF6B4EE6)
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF6B4EE6) : Colors.grey.shade300,
+                        color: isSelected
+                            ? const Color(0xFF6B4EE6)
+                            : Colors.grey.shade300,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: const Color(0xFF6B4EE6).withOpacity(0.25),
+                                color: const Color(
+                                  0xFF6B4EE6,
+                                ).withValues(alpha: 0.25),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
-                              )
+                              ),
                             ]
                           : null,
                     ),
@@ -842,7 +953,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -865,16 +978,24 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
         child: Center(
           child: Column(
             children: [
-              Icon(Icons.nightlight_round, size: 48, color: Colors.grey.shade300),
+              Icon(
+                Icons.nightlight_round,
+                size: 48,
+                color: Colors.grey.shade300,
+              ),
               const SizedBox(height: 12),
-              Text(
+              const Text(
                 'No lullabies found in this filter',
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => notifier.setActiveFilterTab('AI Recommendation'),
-                child: const Text('Show AI Recommendations', style: TextStyle(color: Color(0xFF6B4EE6))),
+                onPressed: () =>
+                    notifier.setActiveFilterTab('AI Recommendation'),
+                child: const Text(
+                  'Show AI Recommendations',
+                  style: TextStyle(color: Color(0xFF6B4EE6)),
+                ),
               ),
             ],
           ),

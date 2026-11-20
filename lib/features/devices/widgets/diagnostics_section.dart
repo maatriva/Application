@@ -15,7 +15,7 @@ class DiagnosticsSection extends StatelessWidget {
     // 1. Camera Status
     final camera = devices.firstWhere(
       (d) => d.type == 'Camera',
-      orElse: () => DeviceModel(
+      orElse: () => const DeviceModel(
         id: '',
         name: '',
         type: 'Camera',
@@ -75,7 +75,7 @@ class DiagnosticsSection extends StatelessWidget {
     // 4. ESP32 Controller
     final esp32 = devices.firstWhere(
       (d) => d.type.contains('ESP32'),
-      orElse: () => DeviceModel(
+      orElse: () => const DeviceModel(
         id: '',
         name: '',
         type: 'ESP32 Controller',
@@ -95,9 +95,6 @@ class DiagnosticsSection extends StatelessWidget {
     final espHealth = esp32.id.isEmpty
         ? 'offline'
         : (esp32.isConnected ? 'healthy' : 'offline');
-
-    // 5. Power Source Status
-    const powerHealth = 'healthy';
 
     // 6. Storage Status
     const storageHealth = 'healthy'; // Mocked as healthy by default
@@ -119,7 +116,7 @@ class DiagnosticsSection extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
-                color: AppColors.primaryLight.withOpacity(0.3),
+                color: AppColors.primaryLight.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: Text(
@@ -228,7 +225,10 @@ class DiagnosticsSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: Colors.grey.withOpacity(0.08), width: 1.2),
+        border: Border.all(
+          color: Colors.grey.withValues(alpha: 0.08),
+          width: 1.2,
+        ),
         boxShadow: AppColors.softShadow,
       ),
       child: Padding(

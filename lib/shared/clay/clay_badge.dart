@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/clay_theme.dart';
 import '../../core/theme/clay_typography.dart';
 
-enum ClayBadgeVariant {
-  success,
-  warning,
-  danger,
-  celestial,
-  neutral,
-}
+enum ClayBadgeVariant { success, warning, danger, celestial, neutral }
 
 /// A soft, pill-shaped clay badge (999dp radius) for telemetry metrics,
 /// alerts, and device status indications with WCAG-verified contrast pairings.
@@ -93,10 +87,7 @@ class ClayBadge extends StatelessWidget {
             icon!,
             const SizedBox(width: ClayGeometry.space4 + 2),
           ],
-          Text(
-            label,
-            style: ClayTypography.labelMedium(color: fg),
-          ),
+          Text(label, style: ClayTypography.labelMedium(color: fg)),
         ],
       ),
     );

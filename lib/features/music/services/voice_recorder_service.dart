@@ -5,5 +5,6 @@ export 'voice_recorder_stub.dart';
 
 class VoiceRecorderService {
   static Future<bool> start() => startVoiceRecording();
-  static Future<VoiceRecorderResult?> stop(int durationSecs) => stopVoiceRecording(durationSecs);
+  static Future<VoiceRecorderResult?> stop(int durationSecs) =>
+      stopVoiceRecording(durationSecs);
 }

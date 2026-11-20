@@ -5,7 +5,7 @@ import '../../../core/theme/clay_typography.dart';
 /// A sculpted Celestial Clay App Bar featuring organic rounded bottom contours,
 /// translucent rim light, and high-contrast typography.
 class ClayAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final Widget? title;
+  final dynamic title;
   final String? titleText;
   final Widget? leading;
   final List<Widget>? actions;
@@ -22,7 +22,7 @@ class ClayAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.automaticallyImplyLeading = true,
     this.elevation = 0,
     this.height = 64.0,
-  }) : assert(title != null || titleText != null || leading != null, 'Provide title or titleText');
+  });
 
   @override
   Size get preferredSize => Size.fromHeight(height);
@@ -40,8 +40,15 @@ class ClayAppBar extends StatelessWidget implements PreferredSizeWidget {
       );
     }
 
-    Widget? titleWidget = title;
-    if (titleWidget == null && titleText != null) {
+    Widget? titleWidget;
+    if (title is Widget) {
+      titleWidget = title as Widget;
+    } else if (title is String) {
+      titleWidget = Text(
+        title as String,
+        style: ClayTypography.headlineMedium(color: clay.textPrimary),
+      );
+    } else if (titleText != null) {
       titleWidget = Text(
         titleText!,
         style: ClayTypography.headlineMedium(color: clay.textPrimary),
@@ -52,14 +59,9 @@ class ClayAppBar extends StatelessWidget implements PreferredSizeWidget {
       decoration: BoxDecoration(
         color: clay.surface,
         gradient: clay.surfaceGradient,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(24),
-        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         border: Border(
-          bottom: BorderSide(
-            color: clay.borderSubtle,
-            width: 1.5,
-          ),
+          bottom: BorderSide(color: clay.borderSubtle, width: 1.5),
         ),
         boxShadow: [
           BoxShadow(
@@ -85,10 +87,7 @@ class ClayAppBar extends StatelessWidget implements PreferredSizeWidget {
                 : null,
             middle: titleWidget,
             trailing: actions != null
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions!,
-                  )
+                ? Row(mainAxisSize: MainAxisSize.min, children: actions!)
                 : null,
             centerMiddle: true,
           ),

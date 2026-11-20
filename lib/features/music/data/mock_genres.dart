@@ -7,7 +7,12 @@ const List<LullabyGenre> mockGenres = [
     description: 'Personal lullabies, device gallery music & recordings',
     emoji: '🎶',
     colorKey: 'amber',
-    categories: ['Parent Voice', 'Custom', 'Parent Recordings', 'Gallery Songs'],
+    categories: [
+      'Parent Voice',
+      'Custom',
+      'Parent Recordings',
+      'Gallery Songs',
+    ],
   ),
   LullabyGenre(
     id: 'classic',

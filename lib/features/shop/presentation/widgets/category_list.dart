@@ -94,19 +94,19 @@ class CategoryList extends ConsumerWidget {
           border: Border.all(
             color: isSelected
                 ? activeColor
-                : AppColors.primary.withOpacity(0.04),
+                : AppColors.primary.withValues(alpha: 0.04),
             width: 1.5,
           ),
           boxShadow: [
             if (isSelected)
               BoxShadow(
-                color: activeColor.withOpacity(0.3),
+                color: activeColor.withValues(alpha: 0.3),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               )
             else
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.01),
+                color: AppColors.primary.withValues(alpha: 0.01),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
@@ -121,7 +121,7 @@ class CategoryList extends ConsumerWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected
-                    ? Colors.white.withOpacity(0.2)
+                    ? Colors.white.withValues(alpha: 0.2)
                     : inactiveBgColor,
               ),
               child: Icon(

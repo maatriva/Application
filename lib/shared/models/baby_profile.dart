@@ -40,8 +40,8 @@ class BabyProfile extends Equatable {
       birthDate: json['birthDate'] != null
           ? parseDate(json['birthDate'])
           : (json['dateOfBirth'] != null
-              ? parseDate(json['dateOfBirth'])
-              : DateTime.now()),
+                ? parseDate(json['dateOfBirth'])
+                : DateTime.now()),
       gender: json['gender'] as String? ?? 'unknown',
       bloodGroup: json['bloodGroup'] as String?,
       birthWeight: (json['birthWeight'] as num?)?.toDouble(),
@@ -94,15 +94,15 @@ class BabyProfile extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        parentId,
-        name,
-        birthDate,
-        gender,
-        bloodGroup,
-        birthWeight,
-        birthHeight,
-        photoUrl,
-        accessLevel,
-      ];
+    id,
+    parentId,
+    name,
+    birthDate,
+    gender,
+    bloodGroup,
+    birthWeight,
+    birthHeight,
+    photoUrl,
+    accessLevel,
+  ];
 }

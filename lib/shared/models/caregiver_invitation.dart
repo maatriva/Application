@@ -60,11 +60,11 @@ class CaregiverInvitation extends Equatable {
 
   @override
   List<Object?> get props => [
-        invitationId,
-        email,
-        firstName,
-        lastName,
-        accessLevel,
-        status,
-      ];
+    invitationId,
+    email,
+    firstName,
+    lastName,
+    accessLevel,
+    status,
+  ];
 }

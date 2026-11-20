@@ -35,7 +35,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -74,7 +75,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 ),
                 SizedBox(height: 24.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 5.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF3EDFA),
                     borderRadius: BorderRadius.circular(20),
@@ -117,7 +121,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 12.h,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.r),
                     ),
@@ -202,8 +209,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                   '${filteredProducts.length} items found',
                                   style: TextStyle(
                                     fontSize: 11.sp,
-                                    color: AppColors.textSecondary.withOpacity(
-                                      0.6,
+                                    color: AppColors.textSecondary.withValues(
+                                      alpha: 0.6,
                                     ),
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -220,7 +227,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     padding: EdgeInsets.all(6.r),
                                     decoration: BoxDecoration(
                                       color: _isGridView
-                                          ? AppColors.primary.withOpacity(0.1)
+                                          ? AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            )
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
@@ -241,7 +250,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     padding: EdgeInsets.all(6.r),
                                     decoration: BoxDecoration(
                                       color: !_isGridView
-                                          ? AppColors.primary.withOpacity(0.1)
+                                          ? AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            )
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
@@ -343,12 +354,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.r),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.01),
+              color: AppColors.primary.withValues(alpha: 0.01),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -374,7 +385,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     product.category.toUpperCase(),
                     style: TextStyle(
                       fontSize: 8.sp,
-                      color: AppColors.textSecondary.withOpacity(0.5),
+                      color: AppColors.textSecondary.withValues(alpha: 0.5),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -405,7 +416,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         '(${product.reviewsCount} reviews)',
                         style: TextStyle(
                           fontSize: 9.sp,
-                          color: AppColors.textSecondary.withOpacity(0.6),
+                          color: AppColors.textSecondary.withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -436,7 +447,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     color:
                         ref.read(shopProvider.notifier).isInWishlist(product.id)
                         ? Colors.red
-                        : AppColors.textSecondary.withOpacity(0.4),
+                        : AppColors.textSecondary.withValues(alpha: 0.4),
                     size: 20.r,
                   ),
                 ),

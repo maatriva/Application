@@ -66,34 +66,30 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
   StreamSubscription<String>? _revokedSubscription;
   StreamSubscription<WsConnectionState>? _connectionSubscription;
 
-  CaregiverAccessNotifier({
-    required CaregiverRepository caregiverRepo,
-    WebSocketService? webSocket,
-  }) : _caregiverRepo = caregiverRepo,
-       _webSocket = webSocket,
-       super(
-         CaregiverAccessState(
-           permissions: {
-             'live_video': true,
-             'health': true,
-             'ai_monitoring': true,
-             'ai_chatbot': true,
-             'custom_parent_folder': true,
-             'shop': true,
-             'real_time_alerts': true,
-             'camera_snapshot': true,
-             'health_data': true,
-             'ai_assistant': true,
-             'custom_music': false,
-             'emergency_alerts': true,
-           },
-           selectedDurationLabel: '30 Mins',
-           activeSessions: [],
-           accessHistory: [],
-           qrToken: '',
-           isGeneratingQR: false,
-         ),
-       ) {
+  CaregiverAccessNotifier({required this._caregiverRepo, this._webSocket})
+    : super(
+        CaregiverAccessState(
+          permissions: {
+            'live_video': true,
+            'health': true,
+            'ai_monitoring': true,
+            'ai_chatbot': true,
+            'custom_parent_folder': true,
+            'shop': true,
+            'real_time_alerts': true,
+            'camera_snapshot': true,
+            'health_data': true,
+            'ai_assistant': true,
+            'custom_music': false,
+            'emergency_alerts': true,
+          },
+          selectedDurationLabel: '30 Mins',
+          activeSessions: [],
+          accessHistory: [],
+          qrToken: '',
+          isGeneratingQR: false,
+        ),
+      ) {
     loadSessions(loadHistory: true);
     _startTimer();
     _listenForAccessEvents();
@@ -198,8 +194,9 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
     });
 
     _connectionSubscription = _webSocket.stateStream.listen((connection) {
-      if (connection == WsConnectionState.connected)
+      if (connection == WsConnectionState.connected) {
         loadSessions(loadHistory: true);
+      }
     });
   }
 

@@ -23,7 +23,7 @@ class InsightCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: iconColor.withOpacity(0.06), width: 1),
+        border: Border.all(color: iconColor.withValues(alpha: 0.06), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

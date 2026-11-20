@@ -24,8 +24,18 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
   String _formatDate(DateTime? dateTime) {
     if (dateTime == null) return '17 Aug 2026';
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final day = dateTime.day.toString().padLeft(2, '0');
     final month = months[dateTime.month - 1];
@@ -175,12 +185,18 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dashboardDevice = ref.watch(dashboardProvider.select((s) => s.device));
+    final dashboardDevice = ref.watch(
+      dashboardProvider.select((s) => s.device),
+    );
     final state = ref.watch(deviceProvider);
-    
+
     DeviceModel? foundDevice;
     if (widget.deviceId.isNotEmpty) {
-      final matches = state.devices.where((d) => d.id == widget.deviceId || d.deviceId == widget.deviceId).toList();
+      final matches = state.devices
+          .where(
+            (d) => d.id == widget.deviceId || d.deviceId == widget.deviceId,
+          )
+          .toList();
       if (matches.isNotEmpty) {
         foundDevice = matches.first;
       }
@@ -189,9 +205,17 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
     if (foundDevice == null && dashboardDevice != null) {
       foundDevice = DeviceModel(
         id: dashboardDevice.deviceId,
-        name: dashboardDevice.deviceName.isNotEmpty ? dashboardDevice.deviceName : 'Smart Cradle',
+        name: dashboardDevice.deviceName.isNotEmpty
+            ? dashboardDevice.deviceName
+            : 'Smart Cradle',
         type: 'Smart Cradle',
-        status: (dashboardDevice.status == 'online' || dashboardDevice.status == 'ONLINE' || dashboardDevice.status == 'Connected' || dashboardDevice.status == 'PAIRED') ? 'Connected' : 'Offline',
+        status:
+            (dashboardDevice.status == 'online' ||
+                dashboardDevice.status == 'ONLINE' ||
+                dashboardDevice.status == 'Connected' ||
+                dashboardDevice.status == 'PAIRED')
+            ? 'Connected'
+            : 'Offline',
         lastSynced: 'Just now',
         firmwareVersion: dashboardDevice.firmwareVersion,
         latestFirmwareVersion: dashboardDevice.firmwareVersion,
@@ -201,15 +225,17 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
         batteryStatus: -1,
         wifiSignal: 90,
         signalQuality: 'Excellent',
-        description: 'Primary infant containment & sensory suite with automatic rocking.',
+        description:
+            'Primary infant containment & sensory suite with automatic rocking.',
         hdReady: false,
         connectedNetwork: 'Maatriva_Nursery_5G',
         babyId: dashboardDevice.babyId,
       );
     }
 
-    final device = foundDevice ??
-        DeviceModel(
+    final device =
+        foundDevice ??
+        const DeviceModel(
           id: '',
           name: 'Unknown Device',
           type: '',
@@ -376,7 +402,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(28.r),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.06),
+                    color: AppColors.primary.withValues(alpha: 0.06),
                     width: 1.5,
                   ),
                   boxShadow: AppColors.softShadow,
@@ -389,7 +415,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                       height: 70.r,
                       decoration: BoxDecoration(
                         color: isConnected
-                            ? AppColors.primaryLight.withOpacity(0.6)
+                            ? AppColors.primaryLight.withValues(alpha: 0.6)
                             : const Color(0xFFFDE8E8),
                         shape: BoxShape.circle,
                       ),
@@ -450,10 +476,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                           label: 'FIRMWARE',
                           value: device.firmwareVersion,
                         ),
-                        _buildHeaderStat(
-                          label: 'POWER',
-                          value: 'AC Power',
-                        ),
+                        _buildHeaderStat(label: 'POWER', value: 'AC Power'),
                         _buildHeaderStat(
                           label: 'SIGNAL',
                           value: '${device.wifiSignal}%',
@@ -474,7 +497,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                       .changeWifi(device.id, ssid, strength);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Saved Wi-Fi configuration!'),
+                      content: const Text('Saved Wi-Fi configuration!'),
                       backgroundColor: AppColors.sleepText,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
@@ -493,7 +516,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(22.r),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.06),
+                    color: AppColors.primary.withValues(alpha: 0.06),
                     width: 1.5,
                   ),
                   boxShadow: AppColors.softShadow,
@@ -637,7 +660,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                               : AppColors.primary,
                           backgroundColor: device.hasFirmwareUpdate
                               ? Colors.amber.shade700
-                              : AppColors.primaryLight.withOpacity(0.3),
+                              : AppColors.primaryLight.withValues(alpha: 0.3),
                           padding: EdgeInsets.symmetric(vertical: 12.h),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r),
@@ -684,7 +707,7 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(22.r),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.06),
+                    color: AppColors.primary.withValues(alpha: 0.06),
                     width: 1.5,
                   ),
                   boxShadow: AppColors.softShadow,
@@ -753,7 +776,12 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                     SizedBox(height: 10.h),
                     _buildMetaRow('DEVICE ID', device.deviceId),
                     SizedBox(height: 10.h),
-                    _buildMetaRow('PAIRED ON', dashboardDevice?.lastSeen != null ? _formatDate(dashboardDevice!.lastSeen) : '17 Aug 2026'),
+                    _buildMetaRow(
+                      'PAIRED ON',
+                      dashboardDevice?.lastSeen != null
+                          ? _formatDate(dashboardDevice!.lastSeen)
+                          : '17 Aug 2026',
+                    ),
                     SizedBox(height: 10.h),
                     _buildMetaRow('LAST CONNECTED', device.lastConnected),
                     SizedBox(height: 10.h),
@@ -781,7 +809,9 @@ class _DeviceDetailScreenState extends ConsumerState<DeviceDetailScreen> {
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
-                        side: BorderSide(color: Colors.red.withOpacity(0.4)),
+                        side: BorderSide(
+                          color: Colors.red.withValues(alpha: 0.4),
+                        ),
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.r),

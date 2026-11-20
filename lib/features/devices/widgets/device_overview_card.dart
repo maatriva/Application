@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:maatriva/core/theme/app_colors.dart';
 import '../../../shared/models/models.dart';
 
 class DeviceOverviewCard extends StatelessWidget {
@@ -28,7 +27,7 @@ class DeviceOverviewCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6E3DE0).withOpacity(0.3),
+            color: const Color(0xFF6E3DE0).withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -45,7 +44,7 @@ class DeviceOverviewCard extends StatelessWidget {
               height: 140.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
+                color: Colors.white.withValues(alpha: 0.06),
               ),
             ),
           ),
@@ -57,7 +56,7 @@ class DeviceOverviewCard extends StatelessWidget {
               height: 160.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.04),
+                color: Colors.white.withValues(alpha: 0.04),
               ),
             ),
           ),
@@ -77,10 +76,10 @@ class DeviceOverviewCard extends StatelessWidget {
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.18),
+                        color: Colors.white.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(30.r),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           width: 1,
                         ),
                       ),
@@ -113,10 +112,14 @@ class DeviceOverviewCard extends StatelessWidget {
                           vertical: 4.h,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF128054).withOpacity(0.25),
+                          color: const Color(
+                            0xFF128054,
+                          ).withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
-                            color: const Color(0xFFE2F3EC).withOpacity(0.4),
+                            color: const Color(
+                              0xFFE2F3EC,
+                            ).withValues(alpha: 0.4),
                             width: 1,
                           ),
                         ),
@@ -163,14 +166,17 @@ class DeviceOverviewCard extends StatelessWidget {
                 Text(
                   'Centralized telemetry, rocker & sensory analytics.',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.75),
+                    color: Colors.white.withValues(alpha: 0.75),
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
 
                 SizedBox(height: 20.h),
-                Container(height: 1, color: Colors.white.withOpacity(0.12)),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.12),
+                ),
                 SizedBox(height: 16.h),
 
                 // Metadata Grid
@@ -221,7 +227,7 @@ class DeviceOverviewCard extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withOpacity(0.55),
+            color: Colors.white.withValues(alpha: 0.55),
             fontSize: 8.sp,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.8,

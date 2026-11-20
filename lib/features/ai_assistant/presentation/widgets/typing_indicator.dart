@@ -56,7 +56,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF2EDFA).withOpacity(0.7),
+          color: const Color(0xFFF2EDFA).withValues(alpha: 0.7),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -64,7 +64,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
             bottomLeft: Radius.circular(4),
           ),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             width: 1,
           ),
         ),

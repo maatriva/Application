@@ -22,6 +22,6 @@ class LullabyRepositoryImpl implements LullabyRepository {
 }
 
 // ── Default instance (local / offline) ─────────────────────────────────────
-final lullabyRepository = LullabyRepositoryImpl(
-  dataSource: const LocalLullabyDataSource(),
+const lullabyRepository = LullabyRepositoryImpl(
+  dataSource: LocalLullabyDataSource(),
 );

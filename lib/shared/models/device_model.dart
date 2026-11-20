@@ -5,7 +5,8 @@ class DeviceModel extends Equatable {
   final String id;
   final String name;
   final String type;
-  final String status; // 'Connected' | 'Online' | 'Active' | 'Warning' | 'Offline'
+  final String
+  status; // 'Connected' | 'Online' | 'Active' | 'Warning' | 'Offline'
   final String lastSynced;
   final String firmwareVersion;
   final String latestFirmwareVersion;
@@ -54,7 +55,8 @@ class DeviceModel extends Equatable {
       status: json['status'] as String? ?? 'Offline',
       lastSynced: json['lastSynced'] as String? ?? '',
       firmwareVersion: json['firmwareVersion'] as String? ?? '1.0.0',
-      latestFirmwareVersion: json['latestFirmwareVersion'] as String? ?? '1.0.0',
+      latestFirmwareVersion:
+          json['latestFirmwareVersion'] as String? ?? '1.0.0',
       deviceId: json['deviceId'] as String? ?? '',
       serialNumber: json['serialNumber'] as String? ?? '',
       lastConnected: json['lastConnected'] as String? ?? '',
@@ -64,7 +66,8 @@ class DeviceModel extends Equatable {
       description: json['description'] as String? ?? '',
       hdReady: json['hdReady'] as bool? ?? false,
       currentValue: json['currentValue'] as String?,
-      connectedNetwork: json['connectedNetwork'] as String? ?? 'Maatriva_Nursery_5G',
+      connectedNetwork:
+          json['connectedNetwork'] as String? ?? 'Maatriva_Nursery_5G',
       babyId: json['babyId'] as String?,
     );
   }
@@ -119,7 +122,8 @@ class DeviceModel extends Equatable {
       status: status ?? this.status,
       lastSynced: lastSynced ?? this.lastSynced,
       firmwareVersion: firmwareVersion ?? this.firmwareVersion,
-      latestFirmwareVersion: latestFirmwareVersion ?? this.latestFirmwareVersion,
+      latestFirmwareVersion:
+          latestFirmwareVersion ?? this.latestFirmwareVersion,
       deviceId: deviceId ?? this.deviceId,
       serialNumber: serialNumber ?? this.serialNumber,
       lastConnected: lastConnected ?? this.lastConnected,
@@ -136,23 +140,23 @@ class DeviceModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        type,
-        status,
-        lastSynced,
-        firmwareVersion,
-        latestFirmwareVersion,
-        deviceId,
-        serialNumber,
-        lastConnected,
-        batteryStatus,
-        wifiSignal,
-        signalQuality,
-        description,
-        hdReady,
-        currentValue,
-        connectedNetwork,
-        babyId,
-      ];
+    id,
+    name,
+    type,
+    status,
+    lastSynced,
+    firmwareVersion,
+    latestFirmwareVersion,
+    deviceId,
+    serialNumber,
+    lastConnected,
+    batteryStatus,
+    wifiSignal,
+    signalQuality,
+    description,
+    hdReady,
+    currentValue,
+    connectedNetwork,
+    babyId,
+  ];
 }

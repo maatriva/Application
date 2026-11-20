@@ -3,12 +3,7 @@ import '../../../core/theme/clay_theme.dart';
 import '../../../core/theme/clay_typography.dart';
 import 'clay_material.dart';
 
-enum ClayButtonVariant {
-  primary,
-  secondary,
-  ghost,
-  danger,
-}
+enum ClayButtonVariant { primary, secondary, ghost, danger }
 
 /// A tactile sculpted clay button featuring 24dp rounded corners,
 /// minimum 48x48dp touch target, and smooth spring press animation.
@@ -16,7 +11,8 @@ class ClayButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final Widget? child;
   final String? label;
-  final Widget? icon;
+  final String? text;
+  final dynamic icon;
   final ClayButtonVariant variant;
   final bool isLoading;
   final double? width;
@@ -28,13 +24,17 @@ class ClayButton extends StatefulWidget {
     required this.onPressed,
     this.child,
     this.label,
+    this.text,
     this.icon,
     this.variant = ClayButtonVariant.primary,
     this.isLoading = false,
     this.width,
     this.height = ClayGeometry.minTouchTarget,
     this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-  }) : assert(child != null || label != null, 'Either child or label must be provided.');
+  }) : assert(
+         child != null || label != null || text != null,
+         'Either child, label, or text must be provided.',
+       );
 
   @override
   State<ClayButton> createState() => _ClayButtonState();
@@ -82,7 +82,9 @@ class _ClayButtonState extends State<ClayButton> {
         break;
 
       case ClayButtonVariant.secondary:
-        bg = isEnabled ? clay.secondary : clay.secondary.withValues(alpha: 0.45);
+        bg = isEnabled
+            ? clay.secondary
+            : clay.secondary.withValues(alpha: 0.45);
         fg = clay.onSecondary;
         shadows = isEnabled
             ? ClayMaterial.outerShadow(context, isPressed: _isPressed)
@@ -92,7 +94,9 @@ class _ClayButtonState extends State<ClayButton> {
 
       case ClayButtonVariant.ghost:
         bg = Colors.transparent;
-        fg = isEnabled ? clay.textPrimary : clay.textSecondary.withValues(alpha: 0.5);
+        fg = isEnabled
+            ? clay.textPrimary
+            : clay.textSecondary.withValues(alpha: 0.5);
         shadows = const [];
         border = null;
         break;
@@ -128,12 +132,15 @@ class _ClayButtonState extends State<ClayButton> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (widget.icon != null) ...[
-            widget.icon!,
+            if (widget.icon is IconData)
+              Icon(widget.icon as IconData, size: 20, color: fg)
+            else if (widget.icon is Widget)
+              widget.icon as Widget,
             const SizedBox(width: ClayGeometry.space8),
           ],
           Flexible(
             child: Text(
-              widget.label!,
+              widget.label ?? widget.text ?? '',
               style: ClayTypography.labelLarge(color: fg),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

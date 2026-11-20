@@ -15,16 +15,13 @@ class SmartCradleCard extends ConsumerWidget {
   final ClientDeviceInfo? device;
   final bool isRestricted;
 
-  const SmartCradleCard({
-    super.key,
-    this.device,
-    this.isRestricted = false,
-  });
+  const SmartCradleCard({super.key, this.device, this.isRestricted = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final musicState = ref.watch(musicProvider);
-    final isConnected = device != null &&
+    final isConnected =
+        device != null &&
         (device!.status == 'online' ||
             device!.status == 'ONLINE' ||
             device!.status == 'Connected' ||
@@ -73,9 +70,14 @@ class SmartCradleCard extends ConsumerWidget {
 
               // Connection Status Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: isConnected ? AppColors.softMint : const Color(0xFFFFEBEE),
+                  color: isConnected
+                      ? AppColors.softMint
+                      : const Color(0xFFFFEBEE),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isConnected
@@ -92,7 +94,9 @@ class SmartCradleCard extends ConsumerWidget {
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isConnected ? const Color(0xFF10B981) : Colors.redAccent,
+                        color: isConnected
+                            ? const Color(0xFF10B981)
+                            : Colors.redAccent,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -101,7 +105,9 @@ class SmartCradleCard extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: isConnected ? const Color(0xFF047857) : Colors.red.shade800,
+                        color: isConnected
+                            ? const Color(0xFF047857)
+                            : Colors.red.shade800,
                       ),
                     ),
                   ],
@@ -240,7 +246,9 @@ class SmartCradleCard extends ConsumerWidget {
             child: ElevatedButton(
               onPressed: () {
                 if (device != null && device!.deviceId.isNotEmpty) {
-                  context.push('/profile/connected-devices/detail?id=${device!.deviceId}');
+                  context.push(
+                    '/profile/connected-devices/detail?id=${device!.deviceId}',
+                  );
                 } else {
                   context.push('/profile/connected-devices');
                 }

@@ -36,10 +36,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(ClayGeometry.cardRadius),
-          side: BorderSide(
-            color: clay.borderSubtle,
-            width: 1,
-          ),
+          side: BorderSide(color: clay.borderSubtle, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -108,10 +105,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(ClayGeometry.cardRadius),
-          side: BorderSide(
-            color: clay.borderSubtle,
-            width: 1,
-          ),
+          side: BorderSide(color: clay.borderSubtle, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

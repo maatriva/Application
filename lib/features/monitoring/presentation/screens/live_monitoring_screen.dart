@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:maatriva/core/theme/app_colors.dart';
 import '../widgets/live_header.dart';
 import '../widgets/camera_card.dart';
 import '../widgets/action_button.dart';
@@ -57,13 +56,13 @@ class LiveMonitoringScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Body Temperature & Heart Rate Cards
-            SizedBox(
+            const SizedBox(
               height: 180,
               child: Row(
                 children: [
-                  const Expanded(child: BodyTempCard()),
-                  const SizedBox(width: 16),
-                  const Expanded(child: HeartRateCard()),
+                  Expanded(child: BodyTempCard()),
+                  SizedBox(width: 16),
+                  Expanded(child: HeartRateCard()),
                 ],
               ),
             ),
@@ -74,31 +73,31 @@ class LiveMonitoringScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Room Temp & Gas Detection Card
-            Row(
+            const Row(
               children: [
-                const Expanded(child: RoomTempCard()),
-                const SizedBox(width: 16),
-                const Expanded(child: GasDetectionCard()),
+                Expanded(child: RoomTempCard()),
+                SizedBox(width: 16),
+                Expanded(child: GasDetectionCard()),
               ],
             ),
             const SizedBox(height: 16),
 
             // Motion & Posture Cards
-            Row(
+            const Row(
               children: [
-                const Expanded(child: MotionCard()),
-                const SizedBox(width: 16),
-                const Expanded(child: PostureCard()),
+                Expanded(child: MotionCard()),
+                SizedBox(width: 16),
+                Expanded(child: PostureCard()),
               ],
             ),
             const SizedBox(height: 16),
 
             // Mood & Swing Cards
-            Row(
+            const Row(
               children: [
-                const Expanded(child: MoodCard()),
-                const SizedBox(width: 16),
-                const Expanded(child: SwingCard()),
+                Expanded(child: MoodCard()),
+                SizedBox(width: 16),
+                Expanded(child: SwingCard()),
               ],
             ),
             const SizedBox(height: 16),

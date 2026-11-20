@@ -200,8 +200,10 @@ class _CountdownFlipClockState extends State<CountdownFlipClock> {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 transitionBuilder: (child, animation) {
-                  final rotate = Tween<double>(begin: math.pi / 2, end: 0.0)
-                      .animate(animation);
+                  final rotate = Tween<double>(
+                    begin: math.pi / 2,
+                    end: 0.0,
+                  ).animate(animation);
                   return AnimatedBuilder(
                     animation: rotate,
                     builder: (context, childWidget) {
@@ -231,10 +233,7 @@ class _CountdownFlipClockState extends State<CountdownFlipClock> {
               Positioned(
                 left: 0,
                 right: 0,
-                child: Container(
-                  height: 1.2.h,
-                  color: const Color(0xFFD0ECED),
-                ),
+                child: Container(height: 1.2.h, color: const Color(0xFFD0ECED)),
               ),
             ],
           ),

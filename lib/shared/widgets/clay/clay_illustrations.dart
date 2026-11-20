@@ -10,11 +10,7 @@ class ClayCradleIllustration extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const ClayCradleIllustration({
-    super.key,
-    this.size = 80.0,
-    this.color,
-  });
+  const ClayCradleIllustration({super.key, this.size = 80.0, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -102,11 +98,7 @@ class ClayBottleIllustration extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const ClayBottleIllustration({
-    super.key,
-    this.size = 80.0,
-    this.color,
-  });
+  const ClayBottleIllustration({super.key, this.size = 80.0, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +137,11 @@ class _ClayBottlePainter extends CustomPainter {
       ..color = clay.primary
       ..style = PaintingStyle.fill;
     final collarRRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(w * 0.5, h * 0.28), width: w * 0.42, height: h * 0.1),
+      Rect.fromCenter(
+        center: Offset(w * 0.5, h * 0.28),
+        width: w * 0.42,
+        height: h * 0.1,
+      ),
       const Radius.circular(6),
     );
     canvas.drawRRect(collarRRect, collarPaint);
@@ -155,7 +151,11 @@ class _ClayBottlePainter extends CustomPainter {
       ..color = bottleColor.withValues(alpha: 0.85)
       ..style = PaintingStyle.fill;
     final bodyRRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(w * 0.5, h * 0.62), width: w * 0.46, height: h * 0.58),
+      Rect.fromCenter(
+        center: Offset(w * 0.5, h * 0.62),
+        width: w * 0.46,
+        height: h * 0.58,
+      ),
       const Radius.circular(16),
     );
     canvas.drawRRect(bodyRRect, bodyPaint);
@@ -182,11 +182,7 @@ class ClayHeartIllustration extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const ClayHeartIllustration({
-    super.key,
-    this.size = 64.0,
-    this.color,
-  });
+  const ClayHeartIllustration({super.key, this.size = 64.0, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -196,9 +192,7 @@ class ClayHeartIllustration extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _ClayHeartPainter(heartColor: heartColor),
-      ),
+      child: CustomPaint(painter: _ClayHeartPainter(heartColor: heartColor)),
     );
   }
 }
@@ -253,11 +247,7 @@ class ClayMusicNoteIllustration extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const ClayMusicNoteIllustration({
-    super.key,
-    this.size = 64.0,
-    this.color,
-  });
+  const ClayMusicNoteIllustration({super.key, this.size = 64.0, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -291,11 +281,19 @@ class _ClayMusicNotePainter extends CustomPainter {
 
     // Note heads
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.3, h * 0.75), width: w * 0.28, height: h * 0.2),
+      Rect.fromCenter(
+        center: Offset(w * 0.3, h * 0.75),
+        width: w * 0.28,
+        height: h * 0.2,
+      ),
       paint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.72, h * 0.65), width: w * 0.28, height: h * 0.2),
+      Rect.fromCenter(
+        center: Offset(w * 0.72, h * 0.65),
+        width: w * 0.28,
+        height: h * 0.2,
+      ),
       paint,
     );
 
@@ -306,9 +304,21 @@ class _ClayMusicNotePainter extends CustomPainter {
       ..strokeWidth = math.max(3.0, w * 0.08)
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawLine(Offset(w * 0.4, h * 0.75), Offset(w * 0.4, h * 0.25), stemPaint);
-    canvas.drawLine(Offset(w * 0.82, h * 0.65), Offset(w * 0.82, h * 0.18), stemPaint);
-    canvas.drawLine(Offset(w * 0.38, h * 0.25), Offset(w * 0.84, h * 0.18), stemPaint);
+    canvas.drawLine(
+      Offset(w * 0.4, h * 0.75),
+      Offset(w * 0.4, h * 0.25),
+      stemPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.82, h * 0.65),
+      Offset(w * 0.82, h * 0.18),
+      stemPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.38, h * 0.25),
+      Offset(w * 0.84, h * 0.18),
+      stemPaint,
+    );
   }
 
   @override
@@ -320,10 +330,7 @@ class _ClayMusicNotePainter extends CustomPainter {
 class ClayLunaMascotIllustration extends StatelessWidget {
   final double size;
 
-  const ClayLunaMascotIllustration({
-    super.key,
-    this.size = 96.0,
-  });
+  const ClayLunaMascotIllustration({super.key, this.size = 96.0});
 
   @override
   Widget build(BuildContext context) {
@@ -332,9 +339,7 @@ class ClayLunaMascotIllustration extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _ClayLunaPainter(clay: clay),
-      ),
+      child: CustomPaint(painter: _ClayLunaPainter(clay: clay)),
     );
   }
 }
@@ -379,7 +384,11 @@ class _ClayLunaPainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.9)
       ..style = PaintingStyle.fill;
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.28), width: r * 1.1, height: r * 0.9),
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.28),
+        width: r * 1.1,
+        height: r * 0.9,
+      ),
       bellyPaint,
     );
 
@@ -395,14 +404,38 @@ class _ClayLunaPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     // Left eye
-    canvas.drawCircle(Offset(c.dx - r * 0.38, c.dy - r * 0.12), r * 0.3, eyeBgPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.38, c.dy - r * 0.12), r * 0.18, pupilPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.44, c.dy - r * 0.18), r * 0.07, glintPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.38, c.dy - r * 0.12),
+      r * 0.3,
+      eyeBgPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.38, c.dy - r * 0.12),
+      r * 0.18,
+      pupilPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.44, c.dy - r * 0.18),
+      r * 0.07,
+      glintPaint,
+    );
 
     // Right eye
-    canvas.drawCircle(Offset(c.dx + r * 0.38, c.dy - r * 0.12), r * 0.3, eyeBgPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.38, c.dy - r * 0.12), r * 0.18, pupilPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.32, c.dy - r * 0.18), r * 0.07, glintPaint);
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.38, c.dy - r * 0.12),
+      r * 0.3,
+      eyeBgPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.38, c.dy - r * 0.12),
+      r * 0.18,
+      pupilPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.32, c.dy - r * 0.18),
+      r * 0.07,
+      glintPaint,
+    );
 
     // Peach beak
     final beakPaint = Paint()
@@ -419,3 +452,10 @@ class _ClayLunaPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ClayLunaPainter oldDelegate) => false;
 }
+
+// Convenient procedural aliases
+typedef ProceduralCradle = ClayCradleIllustration;
+typedef ProceduralBottle = ClayBottleIllustration;
+typedef ProceduralHeart = ClayHeartIllustration;
+typedef ProceduralMusicNote = ClayMusicNoteIllustration;
+typedef ProceduralLunaMascot = ClayLunaMascotIllustration;

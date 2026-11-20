@@ -27,7 +27,7 @@ class ActionButton extends StatelessWidget {
       backgroundColor: const Color(0xFFF7F4FD),
       iconColor: AppColors.primary,
       borderSide: BorderSide(
-        color: AppColors.primary.withOpacity(0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         width: 1.5,
       ),
       onTap: onTap,
@@ -42,7 +42,7 @@ class ActionButton extends StatelessWidget {
       backgroundColor: const Color(0xFFF7F4FD),
       iconColor: AppColors.primary,
       borderSide: BorderSide(
-        color: AppColors.primary.withOpacity(0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         width: 1.5,
       ),
       onTap: onTap,
@@ -91,7 +91,7 @@ class ActionButton extends StatelessWidget {
                   : Border.fromBorderSide(borderSide),
               boxShadow: [
                 BoxShadow(
-                  color: iconColor.withOpacity(0.04),
+                  color: iconColor.withValues(alpha: 0.04),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),

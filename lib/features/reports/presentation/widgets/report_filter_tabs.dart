@@ -75,7 +75,7 @@ class ReportFilterTabs extends ConsumerWidget {
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.24),
+                    color: AppColors.primary.withValues(alpha: 0.24),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),

@@ -74,13 +74,13 @@ class AlarmAlert extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        severity,
-        type,
-        message,
-        value,
-        thresholdLimit,
-        timestamp,
-        acknowledged,
-      ];
+    id,
+    severity,
+    type,
+    message,
+    value,
+    thresholdLimit,
+    timestamp,
+    acknowledged,
+  ];
 }

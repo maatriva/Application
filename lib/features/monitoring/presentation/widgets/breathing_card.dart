@@ -11,7 +11,9 @@ class BreathingCard extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final telemetryMap = dashboardState.latestTelemetry;
     final breathingRateVal = telemetryMap?['breathing_rate']?.value;
-    final breathingRateText = breathingRateVal != null ? breathingRateVal.toInt().toString() : '32';
+    final breathingRateText = breathingRateVal != null
+        ? breathingRateVal.toInt().toString()
+        : '32';
 
     return Container(
       width: double.infinity,

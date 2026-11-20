@@ -26,11 +26,11 @@ class SecureStorageService {
   }
 
   const SecureStorageService({
-    FlutterSecureStorage storage = const FlutterSecureStorage(
+    this._storage = const FlutterSecureStorage(
       aOptions: _defaultAndroidOptions,
       iOptions: _defaultIOSOptions,
     ),
-  }) : _storage = storage;
+  });
 
   static const String _accessTokenKey = 'maatriva_access_token';
   static const String _refreshTokenKey = 'maatriva_refresh_token';

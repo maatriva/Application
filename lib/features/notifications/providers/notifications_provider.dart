@@ -70,19 +70,15 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   final AlertRepository? _alertRepo;
   StreamSubscription? _alertSubscription;
 
-  NotificationsNotifier({
-    required WebSocketService wsService,
-    AlertRepository? alertRepo,
-  })  : _wsService = wsService,
-        _alertRepo = alertRepo,
-        super(
-          const NotificationsState(
-            notifications: [],
-            selectedCategory: 'All',
-            searchQuery: '',
-            isLoading: false,
-          ),
-        ) {
+  NotificationsNotifier({required this._wsService, this._alertRepo})
+    : super(
+        const NotificationsState(
+          notifications: [],
+          selectedCategory: 'All',
+          searchQuery: '',
+          isLoading: false,
+        ),
+      ) {
     _subscribeToAlerts();
     fetchAlerts();
   }
@@ -113,10 +109,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
         );
       }).toList();
 
-      state = state.copyWith(
-        notifications: mapped,
-        isLoading: false,
-      );
+      state = state.copyWith(notifications: mapped, isLoading: false);
     } catch (_) {
       state = state.copyWith(isLoading: false);
     }
@@ -126,10 +119,14 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     _alertSubscription = _wsService.alertStream.listen((alertData) {
       final alert = alertData['alert'] as Map<String, dynamic>? ?? alertData;
 
-      final id = alert['id'] ?? alert['alertId'] ?? DateTime.now().millisecondsSinceEpoch.toString();
+      final id =
+          alert['id'] ??
+          alert['alertId'] ??
+          DateTime.now().millisecondsSinceEpoch.toString();
       final severity = alert['severity'] as String? ?? 'warning';
       final type = alert['type'] as String? ?? 'general';
-      final message = alert['message'] as String? ?? 'Safety warning triggered.';
+      final message =
+          alert['message'] as String? ?? 'Safety warning triggered.';
       final value = alert['value'] as num?;
       final thresholdLimit = alert['thresholdLimit'] as num?;
       final deviceId = alert['deviceId'] as String? ?? '';
@@ -164,7 +161,11 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
 
   String _mapTypeToCategory(String type) {
     type = type.toLowerCase();
-    if (type.contains('heart') || type.contains('breath') || type.contains('temp')) return 'health';
+    if (type.contains('heart') ||
+        type.contains('breath') ||
+        type.contains('temp')) {
+      return 'health';
+    }
     if (type.contains('sleep')) return 'sleep';
     if (type.contains('motion') || type.contains('movement')) return 'activity';
     if (type.contains('cry')) return 'critical';
@@ -173,7 +174,9 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
 
   String _mapSeverityToPriority(String severity) {
     severity = severity.toLowerCase();
-    if (severity == 'emergency' || severity == 'danger' || severity == 'high') return 'high';
+    if (severity == 'emergency' || severity == 'danger' || severity == 'high') {
+      return 'high';
+    }
     if (severity == 'warning') return 'medium';
     return 'low';
   }
@@ -183,23 +186,23 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     final bgColor = (sev == 'emergency' || sev == 'high')
         ? const Color(0xFFFFEBEE)
         : sev == 'danger'
-            ? const Color(0xFFFFF3E0)
-            : const Color(0xFFE8F5E9);
+        ? const Color(0xFFFFF3E0)
+        : const Color(0xFFE8F5E9);
     final borderColor = (sev == 'emergency' || sev == 'high')
         ? const Color(0xFFEF5350)
         : sev == 'danger'
-            ? const Color(0xFFFFB74D)
-            : const Color(0xFF81C784);
+        ? const Color(0xFFFFB74D)
+        : const Color(0xFF81C784);
     final textColor = (sev == 'emergency' || sev == 'high')
         ? const Color(0xFFC62828)
         : sev == 'danger'
-            ? const Color(0xFFE65100)
-            : const Color(0xFF2E7D32);
+        ? const Color(0xFFE65100)
+        : const Color(0xFF2E7D32);
     final icon = (sev == 'emergency' || sev == 'high')
         ? Icons.emergency_share_rounded
         : sev == 'danger'
-            ? Icons.warning_amber_rounded
-            : Icons.info_outline_rounded;
+        ? Icons.warning_amber_rounded
+        : Icons.info_outline_rounded;
 
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
@@ -211,7 +214,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
             border: Border.all(color: borderColor, width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -239,7 +242,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
                     Text(
                       message,
                       style: TextStyle(
-                        color: textColor.withOpacity(0.9),
+                        color: textColor.withValues(alpha: 0.9),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),

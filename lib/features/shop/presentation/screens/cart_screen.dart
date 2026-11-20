@@ -57,7 +57,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
         title: Row(
           children: [
             const Icon(Icons.info_outline_rounded, color: AppColors.primary),
@@ -84,7 +86,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -180,7 +183,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 16,
                           offset: const Offset(0, -4),
                         ),
@@ -206,8 +209,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   borderRadius: BorderRadius.circular(14.r),
                                   border: Border.all(
                                     color: _promoError != null
-                                        ? Colors.red.withOpacity(0.4)
-                                        : AppColors.primary.withOpacity(0.05),
+                                        ? Colors.red.withValues(alpha: 0.4)
+                                        : AppColors.primary.withValues(
+                                            alpha: 0.05,
+                                          ),
                                   ),
                                 ),
                                 child: TextField(
@@ -222,14 +227,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                         ? 'MAATRIVA20 applied'
                                         : 'Enter Promo Code (MAATRIVA20)',
                                     hintStyle: TextStyle(
-                                      color: AppColors.textSecondary
-                                          .withOpacity(0.4),
+                                      color: AppColors.textSecondary.withValues(
+                                        alpha: 0.4,
+                                      ),
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.normal,
                                     ),
                                     prefixIcon: Icon(
                                       Icons.local_offer_outlined,
-                                      color: AppColors.primary.withOpacity(0.5),
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.5,
+                                      ),
                                       size: 18.r,
                                     ),
                                     border: InputBorder.none,
@@ -350,7 +358,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               elevation: 4,
-                              shadowColor: AppColors.primary.withOpacity(0.3),
+                              shadowColor: AppColors.primary.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -416,12 +426,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.04),
+          color: AppColors.primary.withValues(alpha: 0.04),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.01),
+            color: AppColors.primary.withValues(alpha: 0.01),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -460,7 +470,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   'Category: ${item.product.category}',
                   style: TextStyle(
                     fontSize: 10.sp,
-                    color: AppColors.textSecondary.withOpacity(0.6),
+                    color: AppColors.textSecondary.withValues(alpha: 0.6),
                   ),
                 ),
                 SizedBox(height: 6.h),

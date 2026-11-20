@@ -5,9 +5,10 @@ import 'clay_material.dart';
 /// A circular sculpted clay bubble with soft outer shadow, specular highlight,
 /// and a minimum 48x48dp touch target.
 class ClayIconBubble extends StatefulWidget {
-  final Widget icon;
+  final dynamic icon;
   final VoidCallback? onTap;
   final double size;
+  final double? iconSize;
   final Color? color;
   final Color? iconColor;
   final bool hasGlow;
@@ -18,6 +19,7 @@ class ClayIconBubble extends StatefulWidget {
     required this.icon,
     this.onTap,
     this.size = ClayGeometry.minTouchTarget,
+    this.iconSize,
     this.color,
     this.iconColor,
     this.hasGlow = false,
@@ -50,12 +52,15 @@ class _ClayIconBubbleState extends State<ClayIconBubble> {
   @override
   Widget build(BuildContext context) {
     final clay = ClayTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isInteractive = widget.onTap != null;
 
     final bg = widget.color ?? clay.surface;
     final shadows = _isPressed
         ? ClayMaterial.outerShadow(context, isPressed: true)
-        : (widget.hasGlow ? clay.celestialGlow : ClayMaterial.outerShadow(context));
+        : (widget.hasGlow
+              ? clay.celestialGlow
+              : ClayMaterial.outerShadow(context));
 
     Widget bubble = AnimatedScale(
       scale: _isPressed ? 0.94 : 1.0,
@@ -94,7 +99,17 @@ class _ClayIconBubbleState extends State<ClayIconBubble> {
                 ),
               ),
             ),
-            Center(child: widget.icon),
+            Center(
+              child: widget.icon is IconData
+                  ? Icon(
+                      widget.icon as IconData,
+                      size: widget.iconSize ?? (widget.size * 0.48),
+                      color:
+                          widget.iconColor ??
+                          (isDark ? Colors.white : clay.textPrimary),
+                    )
+                  : (widget.icon as Widget),
+            ),
           ],
         ),
       ),

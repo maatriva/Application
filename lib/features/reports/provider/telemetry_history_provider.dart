@@ -67,11 +67,9 @@ class TelemetryHistoryNotifier extends StateNotifier<TelemetryHistoryState> {
   final CacheService _cacheService;
 
   TelemetryHistoryNotifier({
-    required TelemetryRepository telemetryRepo,
-    required CacheService cacheService,
-  })  : _telemetryRepo = telemetryRepo,
-        _cacheService = cacheService,
-        super(TelemetryHistoryState.initial());
+    required this._telemetryRepo,
+    required this._cacheService,
+  }) : super(TelemetryHistoryState.initial());
 
   /// Triggers query retrieval from repository, utilizing local caching if requested.
   Future<void> fetchHistory(String babyId, {bool useCache = true}) async {
@@ -82,10 +80,7 @@ class TelemetryHistoryNotifier extends StateNotifier<TelemetryHistoryState> {
         final cachedRecords = cachedJson
             .map((j) => TelemetryRecord.fromJson(j))
             .toList();
-        state = state.copyWith(
-          history: cachedRecords,
-          isLoading: false,
-        );
+        state = state.copyWith(history: cachedRecords, isLoading: false);
       }
     }
 
@@ -127,10 +122,7 @@ class TelemetryHistoryNotifier extends StateNotifier<TelemetryHistoryState> {
         errorMessage: null,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -152,11 +144,13 @@ class TelemetryHistoryNotifier extends StateNotifier<TelemetryHistoryState> {
 
 /// Global provider for checking historical vitals logs
 final telemetryHistoryProvider =
-    StateNotifierProvider<TelemetryHistoryNotifier, TelemetryHistoryState>((ref) {
-  final telemetryRepo = ref.watch(telemetryRepositoryProvider);
-  final cacheService = ref.watch(cacheServiceProvider);
-  return TelemetryHistoryNotifier(
-    telemetryRepo: telemetryRepo,
-    cacheService: cacheService,
-  );
-});
+    StateNotifierProvider<TelemetryHistoryNotifier, TelemetryHistoryState>((
+      ref,
+    ) {
+      final telemetryRepo = ref.watch(telemetryRepositoryProvider);
+      final cacheService = ref.watch(cacheServiceProvider);
+      return TelemetryHistoryNotifier(
+        telemetryRepo: telemetryRepo,
+        cacheService: cacheService,
+      );
+    });

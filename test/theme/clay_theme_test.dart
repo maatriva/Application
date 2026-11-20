@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:maatriva/core/theme/clay_theme.dart';
 import 'package:maatriva/core/theme/clay_typography.dart';
@@ -130,7 +129,9 @@ void main() {
   });
 
   group('Clay Components Widget Rendering Tests', () {
-    testWidgets('ClayCard renders with 28dp radius and executes onTap', (tester) async {
+    testWidgets('ClayCard renders with 28dp radius and executes onTap', (
+      tester,
+    ) async {
       bool tapped = false;
 
       await tester.pumpWidget(
@@ -151,32 +152,37 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('ClayButton enforces minimum 48x48 touch target and executes callback', (tester) async {
-      bool pressed = false;
+    testWidgets(
+      'ClayButton enforces minimum 48x48 touch target and executes callback',
+      (tester) async {
+        bool pressed = false;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: ClayButton(
-              label: 'Save Preferences',
-              onPressed: () => pressed = true,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: ClayButton(
+                label: 'Save Preferences',
+                onPressed: () => pressed = true,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      final buttonFinder = find.byType(ClayButton);
-      final size = tester.getSize(buttonFinder);
-      expect(size.height, greaterThanOrEqualTo(48.0));
-      expect(size.width, greaterThanOrEqualTo(48.0));
+        final buttonFinder = find.byType(ClayButton);
+        final size = tester.getSize(buttonFinder);
+        expect(size.height, greaterThanOrEqualTo(48.0));
+        expect(size.width, greaterThanOrEqualTo(48.0));
 
-      await tester.tap(find.text('Save Preferences'));
-      await tester.pumpAndSettle();
-      expect(pressed, isTrue);
-    });
+        await tester.tap(find.text('Save Preferences'));
+        await tester.pumpAndSettle();
+        expect(pressed, isTrue);
+      },
+    );
 
-    testWidgets('ClayBadge renders with 999dp radius and displays label', (tester) async {
+    testWidgets('ClayBadge renders with 999dp radius and displays label', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
@@ -192,51 +198,55 @@ void main() {
       expect(find.text('Optimal Vitals'), findsOneWidget);
     });
 
-    testWidgets('Celestial Elements (ClayMoon, ClayCloud, ClayStar, ClayPlanet) render without errors', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: const Scaffold(
-            body: Column(
-              children: [
-                ClayMoon(size: 60),
-                ClayCloud(width: 80, height: 40),
-                ClayStar(size: 24),
-                ClayPlanet(size: 32),
-              ],
+    testWidgets(
+      'Celestial Elements (ClayMoon, ClayCloud, ClayStar, ClayPlanet) render without errors',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(
+              body: Column(
+                children: [
+                  ClayMoon(size: 60),
+                  ClayCloud(width: 80, height: 40),
+                  ClayStar(size: 24),
+                  ClayPlanet(size: 32),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(ClayMoon), findsOneWidget);
-      expect(find.byType(ClayCloud), findsOneWidget);
-      expect(find.byType(ClayStar), findsOneWidget);
-      expect(find.byType(ClayPlanet), findsOneWidget);
-    });
+        expect(find.byType(ClayMoon), findsOneWidget);
+        expect(find.byType(ClayCloud), findsOneWidget);
+        expect(find.byType(ClayStar), findsOneWidget);
+        expect(find.byType(ClayPlanet), findsOneWidget);
+      },
+    );
 
-    testWidgets('ClayGalleryScreen renders completely in ProviderScope without error', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
+    testWidgets(
+      'ClayGalleryScreen renders completely in ProviderScope without error',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(prefs),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            home: const ClayGalleryScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              home: const ClayGalleryScreen(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Celestial Clay Gallery'), findsOneWidget);
-      expect(find.text('Theme & Motion Settings'), findsOneWidget);
-      expect(find.text('Baby Moon Hero (Drag for 3D Tilt)'), findsOneWidget);
-    });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Celestial Clay Gallery'), findsOneWidget);
+        expect(find.text('Theme & Motion Settings'), findsOneWidget);
+        expect(find.text('Baby Moon Hero (Drag for 3D Tilt)'), findsOneWidget);
+      },
+    );
   });
 }

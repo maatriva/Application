@@ -72,7 +72,9 @@ class _ClayToggleState extends State<ClayToggle> {
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
-            alignment: widget.value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: widget.value
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: Container(
               width: knobSize,
               height: knobSize,

@@ -19,7 +19,7 @@ class HealthHeader extends ConsumerWidget implements PreferredSizeWidget {
       final years = (months / 12).floor();
       final remainingMonths = months % 12;
       if (remainingMonths == 0) {
-        return '$years year' + (years > 1 ? 's' : '') + ' old';
+        return '$years year${years > 1 ? 's' : ''} old';
       }
       return '$years yr $remainingMonths mo old';
     }
@@ -37,7 +37,7 @@ class HealthHeader extends ConsumerWidget implements PreferredSizeWidget {
         color: AppColors.background,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.01),
+            color: Colors.black.withValues(alpha: 0.01),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -69,7 +69,7 @@ class HealthHeader extends ConsumerWidget implements PreferredSizeWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   width: 1.5,
                 ),
               ),
@@ -79,10 +79,11 @@ class HealthHeader extends ConsumerWidget implements PreferredSizeWidget {
                     ? Image.network(
                         baby.photoUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.face_retouching_natural_outlined,
-                          color: AppColors.primary,
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(
+                              Icons.face_retouching_natural_outlined,
+                              color: AppColors.primary,
+                            ),
                       )
                     : const Icon(
                         Icons.face_retouching_natural_outlined,
@@ -107,7 +108,7 @@ class HealthHeader extends ConsumerWidget implements PreferredSizeWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary.withOpacity(0.8),
+                    color: AppColors.textSecondary.withValues(alpha: 0.8),
                   ),
                 ),
               ],

@@ -50,12 +50,13 @@ class NetworkDiagnostic {
         return NetworkDiagnosticResult(
           type: DiagnosticResultType.serverError,
           title: 'Server Error ($status)',
-          message: 'The server encountered an error while processing your request.',
+          message:
+              'The server encountered an error while processing your request.',
           statusCode: status,
           targetUrl: fullUrl,
         );
       }
-      
+
       String msg = 'Request failed with status $status.';
       if (err.response!.data is Map) {
         final map = err.response!.data as Map;
@@ -83,7 +84,8 @@ class NetworkDiagnostic {
         return NetworkDiagnosticResult(
           type: DiagnosticResultType.timeout,
           title: 'Connection Timed Out',
-          message: 'Unable to reach server at $baseUrl within timeout. Check if the server is running.',
+          message:
+              'Unable to reach server at $baseUrl within timeout. Check if the server is running.',
           targetUrl: fullUrl,
         );
 
@@ -92,17 +94,21 @@ class NetworkDiagnostic {
           return NetworkDiagnosticResult(
             type: DiagnosticResultType.corsError,
             title: 'Connection / CORS Error',
-            message: 'Failed to connect to backend at $baseUrl. Ensure backend is running and CORS allows origins.',
+            message:
+                'Failed to connect to backend at $baseUrl. Ensure backend is running and CORS allows origins.',
             targetUrl: fullUrl,
           );
         }
 
         final errString = err.error?.toString().toLowerCase() ?? '';
-        if (errString.contains('no route to host') || errString.contains('unreachable') || errString.contains('ehostunreach')) {
+        if (errString.contains('no route to host') ||
+            errString.contains('unreachable') ||
+            errString.contains('ehostunreach')) {
           return NetworkDiagnosticResult(
             type: DiagnosticResultType.connectionRefused,
             title: 'No Route to Host',
-            message: 'Cannot reach $baseUrl. 1) Verify phone/device and PC are on the SAME Wi-Fi (disable mobile 4G/5G data). 2) Run "ipconfig" on PC to check if your IP changed. 3) Ensure Windows Firewall allows Node.js on Port 3000.',
+            message:
+                'Cannot reach $baseUrl. 1) Verify phone/device and PC are on the SAME Wi-Fi (disable mobile 4G/5G data). 2) Run "ipconfig" on PC to check if your IP changed. 3) Ensure Windows Firewall allows Node.js on Port 3000.',
             targetUrl: fullUrl,
           );
         } else if (errString.contains('refused') ||
@@ -112,14 +118,16 @@ class NetworkDiagnostic {
           return NetworkDiagnosticResult(
             type: DiagnosticResultType.connectionRefused,
             title: 'Connection Error (OS Error)',
-            message: 'Unable to reach backend at $baseUrl. If testing on a phone or camera, tap the Server IP button on the Login screen and enter your PC\'s Wi-Fi IP (e.g. http://192.168.x.x:3000). On Android Emulator, use http://10.0.2.2:3000/api.',
+            message:
+                'Unable to reach backend at $baseUrl. If testing on a phone or camera, tap the Server IP button on the Login screen and enter your PC\'s Wi-Fi IP (e.g. http://192.168.x.x:3000). On Android Emulator, use http://10.0.2.2:3000/api.',
             targetUrl: fullUrl,
           );
         } else if (errString.contains('dns') || errString.contains('lookup')) {
           return NetworkDiagnosticResult(
             type: DiagnosticResultType.dnsFailure,
             title: 'DNS Lookup Failed',
-            message: 'Could not resolve host address for $baseUrl. Verify domain or IP address.',
+            message:
+                'Could not resolve host address for $baseUrl. Verify domain or IP address.',
             targetUrl: fullUrl,
           );
         }
@@ -127,7 +135,8 @@ class NetworkDiagnostic {
         return NetworkDiagnosticResult(
           type: DiagnosticResultType.connectionRefused,
           title: 'Connection Failed',
-          message: 'Unable to connect to $baseUrl (OS Error). Verify backend is running and server IP is configured correctly.',
+          message:
+              'Unable to connect to $baseUrl (OS Error). Verify backend is running and server IP is configured correctly.',
           targetUrl: fullUrl,
         );
 
@@ -150,9 +159,11 @@ class NetworkDiagnostic {
   }
 
   /// Active diagnostic check pinging the backend health endpoint
-  static Future<NetworkDiagnosticResult> runHealthCheck({String? overrideUrl}) async {
+  static Future<NetworkDiagnosticResult> runHealthCheck({
+    String? overrideUrl,
+  }) async {
     final targetUrl = overrideUrl ?? ApiConfig.baseUrl;
-    
+
     final uri = Uri.tryParse(targetUrl);
     if (uri == null || (!uri.isScheme('http') && !uri.isScheme('https'))) {
       return NetworkDiagnosticResult(
@@ -163,11 +174,13 @@ class NetworkDiagnostic {
       );
     }
 
-    final testDio = Dio(BaseOptions(
-      baseUrl: targetUrl,
-      connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 5),
-    ));
+    final testDio = Dio(
+      BaseOptions(
+        baseUrl: targetUrl,
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 5),
+      ),
+    );
 
     try {
       final response = await testDio.get('/health');
@@ -175,7 +188,8 @@ class NetworkDiagnostic {
         return NetworkDiagnosticResult(
           type: DiagnosticResultType.success,
           title: 'Backend Reachable',
-          message: 'Successfully connected to backend health endpoint at $targetUrl.',
+          message:
+              'Successfully connected to backend health endpoint at $targetUrl.',
           statusCode: 200,
           targetUrl: '$targetUrl/health',
         );
@@ -183,7 +197,8 @@ class NetworkDiagnostic {
         return NetworkDiagnosticResult(
           type: DiagnosticResultType.serverError,
           title: 'Health Check Failed',
-          message: 'Server returned HTTP ${response.statusCode} on health endpoint.',
+          message:
+              'Server returned HTTP ${response.statusCode} on health endpoint.',
           statusCode: response.statusCode,
           targetUrl: '$targetUrl/health',
         );

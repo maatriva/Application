@@ -75,7 +75,9 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Caregiver access duration set by parent has expired. Automatically logging out...'),
+                content: Text(
+                  'Caregiver access duration set by parent has expired. Automatically logging out...',
+                ),
                 backgroundColor: Colors.redAccent,
                 duration: Duration(seconds: 4),
               ),
@@ -115,12 +117,18 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_rounded, size: 12, color: AppColors.primary),
+                    const Icon(
+                      Icons.lock_rounded,
+                      size: 12,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Parent Schedule',
@@ -206,7 +214,10 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Good Morning, ${widget.motherName}', style: AppTypography.displayHeader),
+        Text(
+          'Good Morning, ${widget.motherName}',
+          style: AppTypography.displayHeader,
+        ),
         const SizedBox(height: 6),
         Text(
           subtext,

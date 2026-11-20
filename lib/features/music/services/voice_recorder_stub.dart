@@ -15,7 +15,8 @@ Future<bool> startVoiceRecording() async {
 Future<VoiceRecorderResult?> stopVoiceRecording(int durationSecs) async {
   debugPrint('[VoiceRecorderStub] Recording stopped');
   return VoiceRecorderResult(
-    dataUrl: 'assets/audio/apalonbeats-bollywood-indian-hindi-song-music-576335.mp3',
+    dataUrl:
+        'assets/audio/apalonbeats-bollywood-indian-hindi-song-music-576335.mp3',
     durationSeconds: durationSecs > 0 ? durationSecs : 10,
   );
 }

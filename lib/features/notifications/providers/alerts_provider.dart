@@ -42,7 +42,7 @@ class AlertsNotifier extends StateNotifier<AlertsState> {
   Stream<AlarmAlert> get bannerStream => _bannerController.stream;
 
   AlertsNotifier(this._alertRepo, this._cacheService, this._ref)
-      : super(AlertsState(alerts: [], isLoading: true)) {
+    : super(AlertsState(alerts: [], isLoading: true)) {
     _loadFromCache();
     fetchAlerts();
     _subscribeToSocketAlerts();
@@ -70,7 +70,11 @@ class AlertsNotifier extends StateNotifier<AlertsState> {
   Future<void> fetchAlerts() async {
     try {
       final freshAlerts = await _alertRepo.getAlerts();
-      state = state.copyWith(alerts: freshAlerts, isLoading: false, errorMessage: null);
+      state = state.copyWith(
+        alerts: freshAlerts,
+        isLoading: false,
+        errorMessage: null,
+      );
       _persistToCache(freshAlerts);
     } catch (e) {
       if (state.alerts.isEmpty) {
@@ -88,8 +92,10 @@ class AlertsNotifier extends StateNotifier<AlertsState> {
       final alertData = event['alert'];
       if (alertData != null) {
         try {
-          final newAlert = AlarmAlert.fromJson(alertData as Map<String, dynamic>);
-          
+          final newAlert = AlarmAlert.fromJson(
+            alertData as Map<String, dynamic>,
+          );
+
           // Avoid duplicate alerts by checking ID
           if (state.alerts.any((a) => a.id == newAlert.id)) return;
 
@@ -172,7 +178,9 @@ class AlertsNotifier extends StateNotifier<AlertsState> {
   }
 }
 
-final alertsProvider = StateNotifierProvider<AlertsNotifier, AlertsState>((ref) {
+final alertsProvider = StateNotifierProvider<AlertsNotifier, AlertsState>((
+  ref,
+) {
   final alertRepo = ref.watch(alertRepositoryProvider);
   final cacheService = ref.watch(cacheServiceProvider);
   return AlertsNotifier(alertRepo, cacheService, ref);

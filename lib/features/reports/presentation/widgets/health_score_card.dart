@@ -67,25 +67,25 @@ class _HealthScoreCardState extends State<HealthScoreCard>
         boxShadow: [
           // Elegant claymorphic shadow design
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             blurRadius: 24,
             offset: const Offset(0, 16),
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.01),
+            color: Colors.black.withValues(alpha: 0.01),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.03),
+          color: AppColors.primary.withValues(alpha: 0.03),
           width: 1,
         ),
       ),
       child: Stack(
         children: [
           // Stylized abstract background heart shape
-          Positioned(
+          const Positioned(
             right: -10,
             top: -10,
             child: Opacity(
@@ -186,7 +186,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                   fontWeight: FontWeight.w500,
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: AppColors.textSecondary.withOpacity(0.9),
+                  color: AppColors.textSecondary.withValues(alpha: 0.9),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -295,7 +295,7 @@ class ScoreCircularPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-    final strokeWidth = 14.0;
+    const strokeWidth = 14.0;
 
     // Track Paint
     final trackPaint = Paint()

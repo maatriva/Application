@@ -29,7 +29,7 @@ class _CreateCaregiverAccessScreenState
   String _selectedDurationLabel = '30 Mins';
   int _selectedMinutes = 30;
 
-  Map<String, bool> _permissions = {
+  final Map<String, bool> _permissions = {
     'live_video': true,
     'health': true,
     'ai_monitoring': true,
@@ -96,7 +96,9 @@ class _CreateCaregiverAccessScreenState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Row(
             children: [
               const Icon(Icons.info_outline_rounded, color: AppColors.primary),
@@ -156,7 +158,8 @@ class _CreateCaregiverAccessScreenState
             color: AppColors.textPrimary,
           ),
           onPressed: () {
-            if (ref.read(authNotifierProvider).status != AuthStatus.authenticated) {
+            if (ref.read(authNotifierProvider).status !=
+                AuthStatus.authenticated) {
               context.go('/login');
             } else if (_currentStep > 1 && _currentStep < 4) {
               setState(() {
@@ -180,7 +183,8 @@ class _CreateCaregiverAccessScreenState
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: ref.watch(authNotifierProvider).status != AuthStatus.authenticated
+        child:
+            ref.watch(authNotifierProvider).status != AuthStatus.authenticated
             ? const UnauthorizedCaretakerCard()
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,7 +415,9 @@ class _CreateCaregiverAccessScreenState
                   ),
                   child: Icon(
                     icon,
-                    color: isEnabled ? AppColors.primary : const Color(0xFF94A3B8),
+                    color: isEnabled
+                        ? AppColors.primary
+                        : const Color(0xFF94A3B8),
                     size: 22,
                   ),
                 ),
@@ -441,7 +447,7 @@ class _CreateCaregiverAccessScreenState
                 ),
                 Switch(
                   value: isEnabled,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                   onChanged: (val) {
                     setState(() {
                       _permissions[key] = val;
@@ -615,8 +621,9 @@ class _CreateCaregiverAccessScreenState
                         title,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
-                          fontWeight:
-                              isGranted ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isGranted
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           color: isGranted
                               ? AppColors.textPrimary
                               : AppColors.textSecondary,
@@ -643,7 +650,11 @@ class _CreateCaregiverAccessScreenState
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 20),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.redAccent,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -688,7 +699,9 @@ class _CreateCaregiverAccessScreenState
                       const Icon(Icons.qr_code_2_rounded, size: 22),
                       const SizedBox(width: 8),
                       Text(
-                        state.qrError != null ? 'Retry Generating QR' : 'Generate Secure QR',
+                        state.qrError != null
+                            ? 'Retry Generating QR'
+                            : 'Generate Secure QR',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -717,7 +730,10 @@ class _CreateCaregiverAccessScreenState
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF8E1),
                   borderRadius: BorderRadius.circular(16),
@@ -726,8 +742,11 @@ class _CreateCaregiverAccessScreenState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.sync_rounded,
-                        size: 16, color: Color(0xFFF57F17)),
+                    const Icon(
+                      Icons.sync_rounded,
+                      size: 16,
+                      color: Color(0xFFF57F17),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Waiting for caregiver to scan...',

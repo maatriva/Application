@@ -136,7 +136,7 @@ class NotificationDetailScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: _getCategoryBg(),
               borderRadius: BorderRadius.circular(100),
-              border: Border.all(color: themeColor.withOpacity(0.2)),
+              border: Border.all(color: themeColor.withValues(alpha: 0.2)),
             ),
             child: Text(
               notification.category.toUpperCase(),
@@ -171,7 +171,7 @@ class NotificationDetailScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: themeColor.withOpacity(0.12),
+                            color: themeColor.withValues(alpha: 0.12),
                             blurRadius: 24,
                             offset: const Offset(0, 8),
                           ),
@@ -197,7 +197,7 @@ class NotificationDetailScreen extends StatelessWidget {
                     _formatTimestamp(notification.timestamp),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      color: AppColors.textSecondary.withOpacity(0.8),
+                      color: AppColors.textSecondary.withValues(alpha: 0.8),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -217,7 +217,7 @@ class NotificationDetailScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: AppColors.divider.withOpacity(0.5),
+                        color: AppColors.divider.withValues(alpha: 0.5),
                       ),
                       boxShadow: AppColors.softShadow,
                     ),
@@ -232,8 +232,8 @@ class NotificationDetailScreen extends StatelessWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.textSecondary.withOpacity(
-                                    0.6,
+                                  color: AppColors.textSecondary.withValues(
+                                    alpha: 0.6,
                                   ),
                                   letterSpacing: 0.5,
                                 ),
@@ -277,8 +277,8 @@ class NotificationDetailScreen extends StatelessWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.textSecondary.withOpacity(
-                                    0.6,
+                                  color: AppColors.textSecondary.withValues(
+                                    alpha: 0.6,
                                   ),
                                   letterSpacing: 0.5,
                                 ),
@@ -322,7 +322,7 @@ class NotificationDetailScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: AppColors.divider.withOpacity(0.5),
+                        color: AppColors.divider.withValues(alpha: 0.5),
                       ),
                       boxShadow: AppColors.softShadow,
                     ),
@@ -330,7 +330,7 @@ class NotificationDetailScreen extends StatelessWidget {
                       notification.detailedExplanation,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        color: AppColors.textPrimary.withOpacity(0.9),
+                        color: AppColors.textPrimary.withValues(alpha: 0.9),
                         height: 1.5,
                       ),
                     ),
@@ -347,7 +347,7 @@ class NotificationDetailScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: themeColor.withOpacity(0.15),
+                        color: themeColor.withValues(alpha: 0.15),
                         width: 1,
                       ),
                       boxShadow: AppColors.softShadow,
@@ -419,12 +419,15 @@ class NotificationDetailScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primary.withOpacity(0.85)],
+          colors: [
+            AppColors.primary,
+            AppColors.primary.withValues(alpha: 0.85),
+          ],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.24),
+            color: AppColors.primary.withValues(alpha: 0.24),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -438,7 +441,7 @@ class NotificationDetailScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -463,7 +466,7 @@ class NotificationDetailScreen extends StatelessWidget {
           Text(
             notification.aiInsight,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white.withOpacity(0.95),
+              color: Colors.white.withValues(alpha: 0.95),
               fontSize: 13,
               fontWeight: FontWeight.w500,
               height: 1.5,

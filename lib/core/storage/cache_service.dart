@@ -15,6 +15,7 @@ class CacheService {
   static const String _selectedBabyIdKey = 'maatriva_cache_selected_baby_id';
   static const String _themeModeKey = 'maatriva_cache_theme_mode';
   static const String _reduceMotionKey = 'maatriva_cache_reduce_motion';
+  static const String _localeKey = 'maatriva_cache_locale';
 
   /// Save latest telemetry payload map for a device.
   Future<void> cacheVitals(
@@ -81,7 +82,8 @@ class CacheService {
   }
 
   static const String _selectedBabyKey = 'maatriva_cache_selected_baby';
-  static const String _telemetryHistoryCacheKeyPrefix = 'maatriva_cache_telemetry_history_';
+  static const String _telemetryHistoryCacheKeyPrefix =
+      'maatriva_cache_telemetry_history_';
   static const String _alertsCacheKey = 'maatriva_cache_alerts';
 
   /// Cache theme mode preference.
@@ -102,6 +104,16 @@ class CacheService {
   /// Retrieve cached reduce motion preference. Returns null if not explicitly set.
   bool? getCachedReduceMotion() {
     return _prefs.getBool(_reduceMotionKey);
+  }
+
+  /// Cache locale language code ('en' or 'hi').
+  Future<void> cacheLocaleCode(String languageCode) async {
+    await _prefs.setString(_localeKey, languageCode);
+  }
+
+  /// Retrieve cached locale language code.
+  String? getCachedLocaleCode() {
+    return _prefs.getString(_localeKey);
   }
 
   /// Cache list of alerts.
@@ -159,11 +171,17 @@ class CacheService {
     }
   }
 
-  static const String _caregiverGrantedSessionKey = 'maatriva_caregiver_granted_session';
+  static const String _caregiverGrantedSessionKey =
+      'maatriva_caregiver_granted_session';
 
   /// Save caregiver granted active session metadata (retained across logouts until expired/revoked)
-  Future<void> cacheCaregiverGrantedSession(Map<String, dynamic> sessionData) async {
-    await _prefs.setString(_caregiverGrantedSessionKey, jsonEncode(sessionData));
+  Future<void> cacheCaregiverGrantedSession(
+    Map<String, dynamic> sessionData,
+  ) async {
+    await _prefs.setString(
+      _caregiverGrantedSessionKey,
+      jsonEncode(sessionData),
+    );
   }
 
   /// Retrieve cached caregiver granted active session metadata

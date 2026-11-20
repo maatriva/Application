@@ -57,7 +57,9 @@ class PlaylistScreen extends ConsumerWidget {
                             Icon(
                               Icons.music_off_outlined,
                               size: 64,
-                              color: AppColors.textSecondary.withOpacity(0.3),
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             Text(
@@ -77,101 +79,106 @@ class PlaylistScreen extends ConsumerWidget {
                         vertical: 12,
                       ),
                       itemCount: songs.length,
-                    itemBuilder: (context, index) {
-                      final song = songs[index];
-                      final isCurrent = musicState.currentSong?.id == song.id;
+                      itemBuilder: (context, index) {
+                        final song = songs[index];
+                        final isCurrent = musicState.currentSong?.id == song.id;
 
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBg,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isCurrent
-                                ? AppColors.primary.withOpacity(0.3)
-                                : AppColors.divider.withOpacity(0.5),
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isCurrent
+                                  ? AppColors.primary.withValues(alpha: 0.3)
+                                  : AppColors.divider.withValues(alpha: 0.5),
+                            ),
+                            boxShadow: AppColors.softShadow,
                           ),
-                          boxShadow: AppColors.softShadow,
-                        ),
-                        child: Row(
-                          children: [
-                            AlbumArtWidget(
-                              colorKey: song.albumArtColor,
-                              size: 48,
-                              isPlaying: isCurrent && musicState.isPlaying,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    song.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelMedium.copyWith(
-                                      color: isCurrent
-                                          ? AppColors.primary
-                                          : AppColors.textPrimary,
-                                      fontWeight: isCurrent
-                                          ? FontWeight.bold
-                                          : FontWeight.w600,
+                          child: Row(
+                            children: [
+                              AlbumArtWidget(
+                                colorKey: song.albumArtColor,
+                                size: 48,
+                                isPlaying: isCurrent && musicState.isPlaying,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      song.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelMedium.copyWith(
+                                        color: isCurrent
+                                            ? AppColors.primary
+                                            : AppColors.textPrimary,
+                                        fontWeight: isCurrent
+                                            ? FontWeight.bold
+                                            : FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    song.artist,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSmall,
-                                  ),
-                                ],
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      song.artist,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            Text(
-                              '${song.duration.inMinutes}:${(song.duration.inSeconds % 60).toString().padLeft(2, '0')}',
-                              style: AppTypography.labelSmall,
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                song.isFavorite
-                                    ? Icons.favorite_rounded
-                                    : Icons.favorite_outline_rounded,
-                                color: song.isFavorite
-                                    ? Colors.red
-                                    : AppColors.textSecondary,
-                                size: 20,
+                              Text(
+                                '${song.duration.inMinutes}:${(song.duration.inSeconds % 60).toString().padLeft(2, '0')}',
+                                style: AppTypography.labelSmall,
                               ),
-                              onPressed: () {
-                                notifier.toggleFavorite(song.id);
-                              },
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                isCurrent && musicState.isPlaying
-                                    ? Icons.pause_circle_outline_rounded
-                                    : Icons.play_circle_outline_rounded,
-                                color: AppColors.primary,
-                                size: 24,
+                              IconButton(
+                                icon: Icon(
+                                  song.isFavorite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_outline_rounded,
+                                  color: song.isFavorite
+                                      ? Colors.red
+                                      : AppColors.textSecondary,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  notifier.toggleFavorite(song.id);
+                                },
                               ),
-                              onPressed: () {
-                                if (!MusicAccessHelper.canAccessSong(song, ref)) {
-                                  MusicAccessHelper.showCustomMusicRestrictedDialog(context);
-                                  return;
-                                }
-                                if (isCurrent) {
-                                  notifier.togglePlayPause();
-                                } else {
-                                  notifier.selectSong(song);
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                              IconButton(
+                                icon: Icon(
+                                  isCurrent && musicState.isPlaying
+                                      ? Icons.pause_circle_outline_rounded
+                                      : Icons.play_circle_outline_rounded,
+                                  color: AppColors.primary,
+                                  size: 24,
+                                ),
+                                onPressed: () {
+                                  if (!MusicAccessHelper.canAccessSong(
+                                    song,
+                                    ref,
+                                  )) {
+                                    MusicAccessHelper.showCustomMusicRestrictedDialog(
+                                      context,
+                                    );
+                                    return;
+                                  }
+                                  if (isCurrent) {
+                                    notifier.togglePlayPause();
+                                  } else {
+                                    notifier.selectSong(song);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
             ),
           ),
           const Positioned(

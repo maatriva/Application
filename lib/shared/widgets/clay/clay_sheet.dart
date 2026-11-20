@@ -19,7 +19,9 @@ class ClaySheet extends StatelessWidget {
   /// Static helper to display a modal bottom sheet styled with ClaySheet.
   static Future<T?> show<T>({
     required BuildContext context,
-    required Widget child,
+    Widget? child,
+    WidgetBuilder? builder,
+    String? title,
     bool isDismissible = true,
     bool enableDrag = true,
   }) {
@@ -29,7 +31,36 @@ class ClaySheet extends StatelessWidget {
       enableDrag: enableDrag,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => ClaySheet(child: child),
+      builder: (ctx) {
+        Widget content = child ?? builder!(ctx);
+        if (title != null) {
+          final clay = ClayTheme.of(ctx);
+          content = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Fredoka',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: clay.textPrimary,
+                  ),
+                ),
+              ),
+              content,
+            ],
+          );
+        }
+        return ClaySheet(child: content);
+      },
     );
   }
 
@@ -44,12 +75,7 @@ class ClaySheet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(ClayGeometry.sheetRadius),
         ),
-        border: Border(
-          top: BorderSide(
-            color: clay.borderSubtle,
-            width: 1.5,
-          ),
-        ),
+        border: Border(top: BorderSide(color: clay.borderSubtle, width: 1.5)),
         boxShadow: ClayMaterial.outerShadow(context),
       ),
       child: SafeArea(

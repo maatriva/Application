@@ -31,7 +31,8 @@ class UserSession extends Equatable {
       id: json['id'] as String? ?? '',
       email: json['email'] as String? ?? '',
       role: parseRole(json['role'] as String? ?? ''),
-      hasActiveCaregiverPermission: json['hasActiveCaregiverPermission'] as bool? ?? false,
+      hasActiveCaregiverPermission:
+          json['hasActiveCaregiverPermission'] as bool? ?? false,
     );
   }
 
@@ -54,7 +55,8 @@ class UserSession extends Equatable {
       id: id ?? this.id,
       email: email ?? this.email,
       role: role ?? this.role,
-      hasActiveCaregiverPermission: hasActiveCaregiverPermission ?? this.hasActiveCaregiverPermission,
+      hasActiveCaregiverPermission:
+          hasActiveCaregiverPermission ?? this.hasActiveCaregiverPermission,
     );
   }
 

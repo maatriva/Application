@@ -125,14 +125,22 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     moonGold: const Color(0xFFFFD86B),
     textPrimary: const Color(0xFF2E2A5C),
     textSecondary: const Color(0xFF5B5780),
-    onPrimary: const Color(0xFF2E2A5C), // Dark purple on peach button passes WCAG AA (> 6:1)
+    onPrimary: const Color(
+      0xFF2E2A5C,
+    ), // Dark purple on peach button passes WCAG AA (> 6:1)
     onSecondary: const Color(0xFF2E2A5C),
     success: const Color(0xFF4FA77A),
     warning: const Color(0xFFE8A317),
     danger: const Color(0xFFE5484D),
-    textSuccess: const Color(0xFF2B7850), // WCAG AA text variant on light surface (> 5.2:1)
-    textWarning: const Color(0xFF945F00), // WCAG AA text variant on light surface (> 5.4:1)
-    textDanger: const Color(0xFFC73238),  // WCAG AA text variant on light surface (> 4.8:1)
+    textSuccess: const Color(
+      0xFF2B7850,
+    ), // WCAG AA text variant on light surface (> 5.2:1)
+    textWarning: const Color(
+      0xFF945F00,
+    ), // WCAG AA text variant on light surface (> 5.4:1)
+    textDanger: const Color(
+      0xFFC73238,
+    ), // WCAG AA text variant on light surface (> 4.8:1)
     clayCardShadow: [
       BoxShadow(
         color: Colors.white.withValues(alpha: 0.9),
@@ -211,14 +219,22 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     moonGold: const Color(0xFFFFE08A),
     textPrimary: const Color(0xFFFFF2E3),
     textSecondary: const Color(0xFFCFC8E8),
-    onPrimary: const Color(0xFF14112B), // Deep navy on peach button passes WCAG AA (> 10:1)
+    onPrimary: const Color(
+      0xFF14112B,
+    ), // Deep navy on peach button passes WCAG AA (> 10:1)
     onSecondary: const Color(0xFF14112B),
     success: const Color(0xFF9ED8B5),
     warning: const Color(0xFFFFC857),
     danger: const Color(0xFFFF7A7A),
-    textSuccess: const Color(0xFF9ED8B5), // WCAG AA text variant on dark surface (> 8.4:1)
-    textWarning: const Color(0xFFFFC857), // WCAG AA text variant on dark surface (> 8.6:1)
-    textDanger: const Color(0xFFFF7A7A),  // WCAG AA text variant on dark surface (> 5.3:1)
+    textSuccess: const Color(
+      0xFF9ED8B5,
+    ), // WCAG AA text variant on dark surface (> 8.4:1)
+    textWarning: const Color(
+      0xFFFFC857,
+    ), // WCAG AA text variant on dark surface (> 8.6:1)
+    textDanger: const Color(
+      0xFFFF7A7A,
+    ), // WCAG AA text variant on dark surface (> 5.3:1)
     clayCardShadow: [
       BoxShadow(
         color: const Color(0xFF4A3E8A).withValues(alpha: 0.4),

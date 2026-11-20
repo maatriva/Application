@@ -12,7 +12,9 @@ class BodyTempCard extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final telemetryMap = dashboardState.latestTelemetry;
     final tempVal = telemetryMap?['body_temperature']?.value;
-    final tempText = tempVal != null ? '${tempVal.toStringAsFixed(1)}°' : '36.5°';
+    final tempText = tempVal != null
+        ? '${tempVal.toStringAsFixed(1)}°'
+        : '36.5°';
 
     // Map temperature to painter range (normal: 36.5 - 37.5)
     double progress = 0.72;
@@ -44,13 +46,17 @@ class BodyTempCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isNormal ? const Color(0xFFE3F2FD) : const Color(0xFFFFEBEE),
+                  color: isNormal
+                      ? const Color(0xFFE3F2FD)
+                      : const Color(0xFFFFEBEE),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   isNormal ? 'NORMAL' : 'ALERT',
                   style: TextStyle(
-                    color: isNormal ? const Color(0xFF1E88E5) : const Color(0xFFC62828),
+                    color: isNormal
+                        ? const Color(0xFF1E88E5)
+                        : const Color(0xFFC62828),
                     fontSize: 8,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,

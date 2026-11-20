@@ -35,29 +35,24 @@ class AiSubscriptionNotifier extends StateNotifier<AiSubscriptionState> {
   static const String _aiSubKey = 'maatriva_cache_ai_subscription_v1';
 
   AiSubscriptionNotifier(this._cacheService)
-      : super(const AiSubscriptionState(isSubscribed: false)) {
+    : super(const AiSubscriptionState(isSubscribed: false)) {
     _loadFromCache();
   }
 
   void _loadFromCache() {
-    final isSubcribedCached = _cacheService.sharedPreferences.getBool(_aiSubKey) ?? false;
+    final isSubcribedCached =
+        _cacheService.sharedPreferences.getBool(_aiSubKey) ?? false;
     state = state.copyWith(isSubscribed: isSubcribedCached);
   }
 
   Future<void> unlockSubscription() async {
     await _cacheService.sharedPreferences.setBool(_aiSubKey, true);
-    state = state.copyWith(
-      isSubscribed: true,
-      subscribedAt: DateTime.now(),
-    );
+    state = state.copyWith(isSubscribed: true, subscribedAt: DateTime.now());
   }
 
   Future<void> resetSubscription() async {
     await _cacheService.sharedPreferences.setBool(_aiSubKey, false);
-    state = state.copyWith(
-      isSubscribed: false,
-      subscribedAt: null,
-    );
+    state = state.copyWith(isSubscribed: false, subscribedAt: null);
   }
 
   Future<void> toggleSubscription() async {
@@ -71,6 +66,6 @@ class AiSubscriptionNotifier extends StateNotifier<AiSubscriptionState> {
 
 final aiSubscriptionProvider =
     StateNotifierProvider<AiSubscriptionNotifier, AiSubscriptionState>((ref) {
-  final cache = ref.watch(cacheServiceProvider);
-  return AiSubscriptionNotifier(cache);
-});
+      final cache = ref.watch(cacheServiceProvider);
+      return AiSubscriptionNotifier(cache);
+    });

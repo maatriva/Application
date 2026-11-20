@@ -16,10 +16,14 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unreadCount = ref.watch(notificationsProvider.select((s) => s.unreadCount));
+    final unreadCount = ref.watch(
+      notificationsProvider.select((s) => s.unreadCount),
+    );
     final authSession = ref.watch(authNotifierProvider).session;
     final baby = ref.watch(dashboardProvider.select((s) => s.baby));
-    final isCaregiver = authSession?.role == UserRole.caregiver || baby?.accessLevel == 'LIVE_MONITOR_ONLY';
+    final isCaregiver =
+        authSession?.role == UserRole.caregiver ||
+        baby?.accessLevel == 'LIVE_MONITOR_ONLY';
     final isSubscribed = ref.watch(aiSubscriptionProvider).isSubscribed;
     final isParentSubscribed = !isCaregiver && isSubscribed;
 
@@ -95,7 +99,10 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                   if (isParentSubscribed) ...[
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
@@ -105,7 +112,9 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD4AF37).withValues(alpha: 0.35),
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.35),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -114,7 +123,11 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 10),
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.white,
+                            size: 10,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             'AI+',
@@ -163,7 +176,10 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                             decoration: BoxDecoration(
                               color: AppColors.royalBlue,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 1.5),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),

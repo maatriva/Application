@@ -17,10 +17,12 @@ class TelemetryHistoryScreen extends ConsumerStatefulWidget {
   const TelemetryHistoryScreen({super.key, required this.sensorType});
 
   @override
-  ConsumerState<TelemetryHistoryScreen> createState() => _TelemetryHistoryScreenState();
+  ConsumerState<TelemetryHistoryScreen> createState() =>
+      _TelemetryHistoryScreenState();
 }
 
-class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen> {
+class _TelemetryHistoryScreenState
+    extends ConsumerState<TelemetryHistoryScreen> {
   double _zoomLevel = 1.0; // 1.0 to 3.0 zoom range
 
   @override
@@ -165,7 +167,11 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
       case 'air_quality':
         return record.airQuality;
       case 'sleep_stage':
-        return record.sleepStage == 'awake' ? 4.0 : (record.sleepStage == 'light_sleep' ? 3.0 : (record.sleepStage == 'rem' ? 2.0 : 1.0));
+        return record.sleepStage == 'awake'
+            ? 4.0
+            : (record.sleepStage == 'light_sleep'
+                  ? 3.0
+                  : (record.sleepStage == 'rem' ? 2.0 : 1.0));
       case 'cry_detection':
         return record.cryDetected == true ? 1.0 : 0.0;
       case 'movement_detection':
@@ -205,11 +211,15 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
     );
 
     if (pickedRange != null) {
-      ref.read(telemetryHistoryProvider.notifier).changeRange(
+      ref
+          .read(telemetryHistoryProvider.notifier)
+          .changeRange(
             babyId,
             HistoryTimeRange.custom,
             customFrom: pickedRange.start,
-            customTo: pickedRange.end.add(const Duration(hours: 23, minutes: 59, seconds: 59)),
+            customTo: pickedRange.end.add(
+              const Duration(hours: 23, minutes: 59, seconds: 59),
+            ),
           );
     }
   }
@@ -224,7 +234,9 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: Text(_getSensorName())),
-        body: const Center(child: Text('Please add a baby profile to view logs.')),
+        body: const Center(
+          child: Text('Please add a baby profile to view logs.'),
+        ),
       );
     }
 
@@ -293,14 +305,20 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
                     selectedColor: AppColors.primary,
                     backgroundColor: Colors.white,
                     labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected
+                          ? Colors.white
+                          : AppColors.textSecondary,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 12.sp,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20.r),
                       side: BorderSide(
-                        color: isSelected ? AppColors.primary : AppColors.divider,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.divider,
                       ),
                     ),
                     onSelected: (selected) {
@@ -308,7 +326,9 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
                         if (range == HistoryTimeRange.custom) {
                           _showCustomRangePicker(baby.id);
                         } else {
-                          ref.read(telemetryHistoryProvider.notifier).changeRange(baby.id, range);
+                          ref
+                              .read(telemetryHistoryProvider.notifier)
+                              .changeRange(baby.id, range);
                         }
                       }
                     },
@@ -320,358 +340,426 @@ class _TelemetryHistoryScreenState extends ConsumerState<TelemetryHistoryScreen>
 
           Expanded(
             child: historyState.isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
                 : historyState.errorMessage != null
-                    ? Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24.r),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24.r),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 48.r,
+                            color: Colors.red,
+                          ),
+                          SizedBox(height: 12.h),
+                          Text(
+                            historyState.errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13.sp,
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          ElevatedButton(
+                            onPressed: _loadHistory,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : filteredHistory.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.analytics_outlined,
+                          size: 64.r,
+                          color: AppColors.textSecondary.withValues(alpha: 0.3),
+                        ),
+                        SizedBox(height: 16.h),
+                        Text(
+                          'No data recorded for this time range.',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 8.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Claymorphic Summary Vital Card
+                        Container(
+                          padding: EdgeInsets.all(20.r),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24.r),
+                            boxShadow: AppColors.softShadow,
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.05),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
                             children: [
-                              Icon(Icons.error_outline_rounded, size: 48.r, color: Colors.red),
-                              SizedBox(height: 12.h),
-                              Text(
-                                historyState.errorMessage!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: AppColors.textSecondary, fontSize: 13.sp),
+                              CircleAvatar(
+                                radius: 26.r,
+                                backgroundColor: _getSensorBgColor(),
+                                child: Icon(
+                                  _getSensorIcon(),
+                                  color: _getSensorColor(),
+                                  size: 28.r,
+                                ),
                               ),
-                              SizedBox(height: 12.h),
-                              ElevatedButton(
-                                onPressed: _loadHistory,
-                                child: const Text('Retry'),
+                              SizedBox(width: 16.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _getSensorName(),
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.baseline,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Text(
+                                          _getRecordValue(
+                                            filteredHistory.last,
+                                          )!.toStringAsFixed(
+                                            widget.sensorType.contains('temp')
+                                                ? 1
+                                                : 0,
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 26.sp,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          _getSensorUnit(),
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      )
-                    : filteredHistory.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.analytics_outlined,
-                                  size: 64.r,
-                                  color: AppColors.textSecondary.withOpacity(0.3),
-                                ),
-                                SizedBox(height: 16.h),
-                                Text(
-                                  'No data recorded for this time range.',
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                        SizedBox(height: 24.h),
+
+                        // Zoom Control Slider
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.zoom_in_rounded,
+                              size: 18.r,
+                              color: AppColors.textSecondary,
                             ),
-                          )
-                        : SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Claymorphic Summary Vital Card
-                                Container(
-                                  padding: EdgeInsets.all(20.r),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(24.r),
-                                    boxShadow: AppColors.softShadow,
-                                    border: Border.all(
-                                      color: AppColors.primary.withOpacity(0.05),
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 26.r,
-                                        backgroundColor: _getSensorBgColor(),
-                                        child: Icon(
-                                          _getSensorIcon(),
-                                          color: _getSensorColor(),
-                                          size: 28.r,
-                                        ),
-                                      ),
-                                      SizedBox(width: 16.w),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              _getSensorName(),
-                                              style: TextStyle(
-                                                fontSize: 14.sp,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColors.textSecondary,
-                                              ),
-                                            ),
-                                            SizedBox(height: 4.h),
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                                              textBaseline: TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  _getRecordValue(filteredHistory.last)!.toStringAsFixed(
-                                                    widget.sensorType.contains('temp') ? 1 : 0,
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontSize: 26.sp,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: AppColors.textPrimary,
-                                                  ),
-                                                ),
-                                                SizedBox(width: 4.w),
-                                                Text(
-                                                  _getSensorUnit(),
-                                                  style: TextStyle(
-                                                    fontSize: 12.sp,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.textSecondary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: Text(
+                                'Scrollable Trend Graph',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textSecondary,
                                 ),
-                                SizedBox(height: 24.h),
-
-                                // Zoom Control Slider
-                                Row(
-                                  children: [
-                                    Icon(Icons.zoom_in_rounded, size: 18.r, color: AppColors.textSecondary),
-                                    SizedBox(width: 6.w),
-                                    Expanded(
-                                      child: Text(
-                                        'Scrollable Trend Graph',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      'Zoom: ',
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Container(
-                                        constraints: BoxConstraints(maxWidth: 120.w),
-                                        height: 20.h,
-                                        child: Slider(
-                                          min: 1.0,
-                                          max: 3.0,
-                                          value: _zoomLevel,
-                                          activeColor: AppColors.primary,
-                                          inactiveColor: AppColors.divider,
-                                          onChanged: (val) {
-                                            setState(() {
-                                              _zoomLevel = val;
-                                            });
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              'Zoom: ',
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            Flexible(
+                              child: Container(
+                                constraints: BoxConstraints(maxWidth: 120.w),
+                                height: 20.h,
+                                child: Slider(
+                                  min: 1.0,
+                                  max: 3.0,
+                                  value: _zoomLevel,
+                                  activeColor: AppColors.primary,
+                                  inactiveColor: AppColors.divider,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _zoomLevel = val;
+                                    });
+                                  },
                                 ),
-                                SizedBox(height: 8.h),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
 
-                                // Horizontally Scrollable Chart Container
-                                Container(
-                                  height: 240.h,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(24.r),
-                                    boxShadow: AppColors.softShadow,
+                        // Horizontally Scrollable Chart Container
+                        Container(
+                          height: 240.h,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24.r),
+                            boxShadow: AppColors.softShadow,
+                          ),
+                          padding: EdgeInsets.only(
+                            top: 24.h,
+                            bottom: 16.h,
+                            right: 24.w,
+                            left: 12.w,
+                          ),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            reverse:
+                                true, // Start showing latest data on the right
+                            child: SizedBox(
+                              width:
+                                  max(
+                                    MediaQuery.of(context).size.width - 64.w,
+                                    400.w,
+                                  ) *
+                                  _zoomLevel,
+                              child: LineChart(
+                                LineChartData(
+                                  gridData: FlGridData(
+                                    show: true,
+                                    drawVerticalLine: true,
+                                    horizontalInterval: 20,
+                                    verticalInterval: 1,
+                                    getDrawingHorizontalLine: (value) => FlLine(
+                                      color: AppColors.divider.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      strokeWidth: 1.r,
+                                    ),
+                                    getDrawingVerticalLine: (value) => FlLine(
+                                      color: AppColors.divider.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      strokeWidth: 1.r,
+                                    ),
                                   ),
-                                  padding: EdgeInsets.only(top: 24.h, bottom: 16.h, right: 24.w, left: 12.w),
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    reverse: true, // Start showing latest data on the right
-                                    child: SizedBox(
-                                      width: max(MediaQuery.of(context).size.width - 64.w, 400.w) * _zoomLevel,
-                                      child: LineChart(
-                                        LineChartData(
-                                          gridData: FlGridData(
-                                            show: true,
-                                            drawVerticalLine: true,
-                                            horizontalInterval: 20,
-                                            verticalInterval: 1,
-                                            getDrawingHorizontalLine: (value) => FlLine(
-                                              color: AppColors.divider.withOpacity(0.5),
-                                              strokeWidth: 1.r,
-                                            ),
-                                            getDrawingVerticalLine: (value) => FlLine(
-                                              color: AppColors.divider.withOpacity(0.5),
-                                              strokeWidth: 1.r,
-                                            ),
-                                          ),
-                                          titlesData: FlTitlesData(
-                                            show: true,
-                                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                            bottomTitles: AxisTitles(
-                                              sideTitles: SideTitles(
-                                                showTitles: true,
-                                                reservedSize: 30.h,
-                                                interval: max(1.0, (filteredHistory.length / 5).floorToDouble()),
-                                                getTitlesWidget: (value, meta) {
-                                                  final idx = value.toInt();
-                                                  if (idx >= 0 && idx < filteredHistory.length) {
-                                                    final time = filteredHistory[idx].timestamp;
-                                                    final hrStr = time.hour.toString().padLeft(2, '0');
-                                                    final minStr = time.minute.toString().padLeft(2, '0');
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(top: 8.h),
-                                                      child: Text(
-                                                        '$hrStr:$minStr',
-                                                        style: TextStyle(
-                                                          color: AppColors.textSecondary,
-                                                          fontSize: 9.sp,
-                                                          fontWeight: FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }
-                                                  return const SizedBox.shrink();
-                                                },
+                                  titlesData: FlTitlesData(
+                                    show: true,
+                                    rightTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    topTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    bottomTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 30.h,
+                                        interval: max(
+                                          1.0,
+                                          (filteredHistory.length / 5)
+                                              .floorToDouble(),
+                                        ),
+                                        getTitlesWidget: (value, meta) {
+                                          final idx = value.toInt();
+                                          if (idx >= 0 &&
+                                              idx < filteredHistory.length) {
+                                            final time =
+                                                filteredHistory[idx].timestamp;
+                                            final hrStr = time.hour
+                                                .toString()
+                                                .padLeft(2, '0');
+                                            final minStr = time.minute
+                                                .toString()
+                                                .padLeft(2, '0');
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                top: 8.h,
                                               ),
-                                            ),
-                                            leftTitles: AxisTitles(
-                                              sideTitles: SideTitles(
-                                                showTitles: true,
-                                                reservedSize: 36.w,
-                                                getTitlesWidget: (value, meta) {
-                                                  return Text(
-                                                    value.toStringAsFixed(0),
-                                                    style: TextStyle(
-                                                      color: AppColors.textSecondary,
-                                                      fontSize: 9.sp,
-                                                      fontWeight: FontWeight.w500,
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                          borderData: FlBorderData(show: false),
-                                          lineBarsData: [
-                                            LineChartBarData(
-                                              spots: List.generate(
-                                                filteredHistory.length,
-                                                (index) => FlSpot(
-                                                  index.toDouble(),
-                                                  _getRecordValue(filteredHistory[index])!,
+                                              child: Text(
+                                                '$hrStr:$minStr',
+                                                style: TextStyle(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                  fontSize: 9.sp,
+                                                  fontWeight: FontWeight.w500,
                                                 ),
                                               ),
-                                              isCurved: true,
-                                              color: _getSensorColor(),
-                                              barWidth: 3.r,
-                                              isStrokeCapRound: true,
-                                              dotData: FlDotData(
-                                                show: filteredHistory.length < 20,
-                                                getDotPainter: (spot, percent, barData, index) =>
-                                                    FlDotCirclePainter(
+                                            );
+                                          }
+                                          return const SizedBox.shrink();
+                                        },
+                                      ),
+                                    ),
+                                    leftTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 36.w,
+                                        getTitlesWidget: (value, meta) {
+                                          return Text(
+                                            value.toStringAsFixed(0),
+                                            style: TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 9.sp,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  borderData: FlBorderData(show: false),
+                                  lineBarsData: [
+                                    LineChartBarData(
+                                      spots: List.generate(
+                                        filteredHistory.length,
+                                        (index) => FlSpot(
+                                          index.toDouble(),
+                                          _getRecordValue(
+                                            filteredHistory[index],
+                                          )!,
+                                        ),
+                                      ),
+                                      isCurved: true,
+                                      color: _getSensorColor(),
+                                      barWidth: 3.r,
+                                      isStrokeCapRound: true,
+                                      dotData: FlDotData(
+                                        show: filteredHistory.length < 20,
+                                        getDotPainter:
+                                            (spot, percent, barData, index) =>
+                                                FlDotCirclePainter(
                                                   radius: 4.r,
                                                   color: _getSensorColor(),
                                                   strokeWidth: 1.5.r,
                                                   strokeColor: Colors.white,
                                                 ),
-                                              ),
-                                              belowBarData: BarAreaData(
-                                                show: true,
-                                                color: _getSensorColor().withOpacity(0.08),
-                                              ),
-                                            ),
-                                          ],
+                                      ),
+                                      belowBarData: BarAreaData(
+                                        show: true,
+                                        color: _getSensorColor().withValues(
+                                          alpha: 0.08,
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                SizedBox(height: 24.h),
-
-                                // History Logs List Section
-                                Text(
-                                  'History Log',
-                                  style: TextStyle(
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                SizedBox(height: 12.h),
-                                ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: historyState.history.length,
-                                  itemBuilder: (context, index) {
-                                    final record = historyState.history[index];
-                                    final val = _getRecordValue(record);
-                                    if (val == null) return const SizedBox.shrink();
-
-                                    return Container(
-                                      margin: EdgeInsets.only(bottom: 8.h),
-                                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16.r),
-                                        border: Border.all(color: AppColors.divider.withOpacity(0.5)),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            _formatDateTime(record.timestamp),
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                          ),
-                                          Row(
-                                            children: [
-                                              Text(
-                                                val.toStringAsFixed(
-                                                  widget.sensorType.contains('temp') ? 1 : 0,
-                                                ),
-                                                style: TextStyle(
-                                                  fontSize: 14.sp,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppColors.textPrimary,
-                                                ),
-                                              ),
-                                              SizedBox(width: 2.w),
-                                              Text(
-                                                _getSensorUnit(),
-                                                style: TextStyle(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
+                              ),
                             ),
                           ),
+                        ),
+                        SizedBox(height: 24.h),
+
+                        // History Logs List Section
+                        Text(
+                          'History Log',
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: historyState.history.length,
+                          itemBuilder: (context, index) {
+                            final record = historyState.history[index];
+                            final val = _getRecordValue(record);
+                            if (val == null) return const SizedBox.shrink();
+
+                            return Container(
+                              margin: EdgeInsets.only(bottom: 8.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 12.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16.r),
+                                border: Border.all(
+                                  color: AppColors.divider.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    _formatDateTime(record.timestamp),
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        val.toStringAsFixed(
+                                          widget.sensorType.contains('temp')
+                                              ? 1
+                                              : 0,
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      SizedBox(width: 2.w),
+                                      Text(
+                                        _getSensorUnit(),
+                                        style: TextStyle(
+                                          fontSize: 10.sp,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),

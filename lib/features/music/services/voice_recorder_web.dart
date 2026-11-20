@@ -53,7 +53,12 @@ Future<VoiceRecorderResult?> stopVoiceRecording(int durationSecs) async {
           final dataUrl = reader.result as String?;
           _stopStreamTracks();
           if (dataUrl != null && dataUrl.isNotEmpty) {
-            completer.complete(VoiceRecorderResult(dataUrl: dataUrl, durationSeconds: durationSecs));
+            completer.complete(
+              VoiceRecorderResult(
+                dataUrl: dataUrl,
+                durationSeconds: durationSecs,
+              ),
+            );
           } else {
             completer.complete(null);
           }

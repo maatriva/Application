@@ -7,9 +7,9 @@ import 'clay_material.dart';
 /// status indications, and interactive choices.
 class ClayChip extends StatefulWidget {
   final String label;
-  final Widget? icon;
+  final dynamic icon;
   final bool isSelected;
-  final ValueChanged<bool>? onSelected;
+  final dynamic onSelected;
   final VoidCallback? onDelete;
   final Color? activeColor;
   final EdgeInsetsGeometry padding;
@@ -60,9 +60,7 @@ class _ClayChipState extends State<ClayChip> {
         ? (widget.activeColor ?? clay.primary)
         : clay.surfaceAlt;
 
-    final Color fg = widget.isSelected
-        ? clay.onPrimary
-        : clay.textPrimary;
+    final Color fg = widget.isSelected ? clay.onPrimary : clay.textPrimary;
 
     return Semantics(
       button: isInteractive,
@@ -76,7 +74,17 @@ class _ClayChipState extends State<ClayChip> {
           onTapDown: isInteractive ? _onTapDown : null,
           onTapUp: isInteractive ? _onTapUp : null,
           onTapCancel: isInteractive ? _onTapCancel : null,
-          onTap: isInteractive ? () => widget.onSelected!(!widget.isSelected) : null,
+          onTap: isInteractive
+              ? () {
+                  if (widget.onSelected is ValueChanged<bool>) {
+                    (widget.onSelected as ValueChanged<bool>)(
+                      !widget.isSelected,
+                    );
+                  } else if (widget.onSelected is VoidCallback) {
+                    (widget.onSelected as VoidCallback)();
+                  }
+                }
+              : null,
           behavior: HitTestBehavior.opaque,
           child: AnimatedScale(
             scale: _isPressed ? 0.96 : 1.0,
@@ -103,7 +111,10 @@ class _ClayChipState extends State<ClayChip> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.icon != null) ...[
-                    widget.icon!,
+                    if (widget.icon is IconData)
+                      Icon(widget.icon as IconData, size: 16, color: fg)
+                    else if (widget.icon is Widget)
+                      widget.icon as Widget,
                     const SizedBox(width: ClayGeometry.space8),
                   ],
                   Text(

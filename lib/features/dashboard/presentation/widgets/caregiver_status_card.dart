@@ -128,7 +128,10 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.royalBlue,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -146,7 +149,8 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
       );
     }
 
-    if (widget.activeCaregiverName == null || widget.activeCaregiverName!.trim().isEmpty) {
+    if (widget.activeCaregiverName == null ||
+        widget.activeCaregiverName!.trim().isEmpty) {
       return const SizedBox.shrink();
     }
 

@@ -14,10 +14,7 @@ import 'album_art_widget.dart';
 class BabyCareSongCard extends ConsumerWidget {
   final Song song;
 
-  const BabyCareSongCard({
-    super.key,
-    required this.song,
-  });
+  const BabyCareSongCard({super.key, required this.song});
 
   String _formatDuration(Duration d) {
     final m = d.inMinutes;
@@ -49,7 +46,8 @@ class BabyCareSongCard extends ConsumerWidget {
         badgeBg = const Color(0xFFFFF3E0);
         badgeColor = const Color(0xFFE65100);
         badgeIcon = Icons.child_care_rounded;
-      } else if (badgeText.contains('Deep Sleep') || badgeText.contains('Sleeping')) {
+      } else if (badgeText.contains('Deep Sleep') ||
+          badgeText.contains('Sleeping')) {
         badgeBg = const Color(0xFFE8EAF6);
         badgeColor = const Color(0xFF3F51B5);
         badgeIcon = Icons.nights_stay_rounded;
@@ -115,7 +113,10 @@ class BabyCareSongCard extends ConsumerWidget {
                   // AI / Type Badge if present
                   if (badgeText != null) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeBg,
                         borderRadius: BorderRadius.circular(10),
@@ -151,7 +152,9 @@ class BabyCareSongCard extends ConsumerWidget {
                     style: AppTypography.labelMedium.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: isCurrent ? const Color(0xFF6B4EE6) : AppColors.textPrimary,
+                      color: isCurrent
+                          ? const Color(0xFF6B4EE6)
+                          : AppColors.textPrimary,
                     ),
                   ),
 
@@ -162,7 +165,7 @@ class BabyCareSongCard extends ConsumerWidget {
                     children: [
                       Text(
                         _formatDuration(song.duration),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -183,7 +186,7 @@ class BabyCareSongCard extends ConsumerWidget {
                           song.category.isNotEmpty ? song.category : 'Lullaby',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                           ),
@@ -207,9 +210,13 @@ class BabyCareSongCard extends ConsumerWidget {
                   showDialog(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                       title: Text('Delete "${song.title}"?'),
-                      content: const Text('Are you sure you want to delete this track from your Parent\'s Melody Vault?'),
+                      content: const Text(
+                        'Are you sure you want to delete this track from your Parent\'s Melody Vault?',
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -219,14 +226,18 @@ class BabyCareSongCard extends ConsumerWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           onPressed: () {
                             notifier.deleteCustomSong(song.id);
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Deleted "${song.title}" from library.'),
+                                content: Text(
+                                  'Deleted "${song.title}" from library.',
+                                ),
                                 duration: const Duration(seconds: 2),
                                 backgroundColor: Colors.redAccent,
                               ),
@@ -243,8 +254,12 @@ class BabyCareSongCard extends ConsumerWidget {
             // Favorite Button
             IconButton(
               icon: Icon(
-                song.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: song.isFavorite ? const Color(0xFFE91E63) : Colors.grey.shade400,
+                song.isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: song.isFavorite
+                    ? const Color(0xFFE91E63)
+                    : Colors.grey.shade400,
                 size: 20,
               ),
               onPressed: () {
@@ -268,15 +283,19 @@ class BabyCareSongCard extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isCurrent ? const Color(0xFF6B4EE6) : const Color(0xFFEDE7F6),
+                  color: isCurrent
+                      ? const Color(0xFF6B4EE6)
+                      : const Color(0xFFEDE7F6),
                   shape: BoxShape.circle,
                   boxShadow: isCurrent
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF6B4EE6).withOpacity(0.3),
+                            color: const Color(
+                              0xFF6B4EE6,
+                            ).withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
-                          )
+                          ),
                         ]
                       : null,
                 ),

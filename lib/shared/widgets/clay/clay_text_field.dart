@@ -8,12 +8,17 @@ class ClayTextField extends StatefulWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hintText;
+  final String? helperText;
   final String? errorText;
-  final Widget? prefixIcon;
-  final Widget? suffixIcon;
+  final dynamic prefixIcon;
+  final dynamic suffixIcon;
   final bool obscureText;
   final TextInputType keyboardType;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
   final bool enabled;
   final int maxLines;
@@ -23,12 +28,17 @@ class ClayTextField extends StatefulWidget {
     this.controller,
     this.label,
     this.hintText,
+    this.helperText,
     this.errorText,
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
+    this.autofillHints,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
     this.onChanged,
+    this.onSubmitted,
     this.validator,
     this.enabled = true,
     this.maxLines = 1,
@@ -69,6 +79,28 @@ class _ClayTextFieldState extends State<ClayTextField> {
 
     final bg = isDark ? clay.surfaceAlt : const Color(0xFFFFFDFC);
 
+    Widget? prefixWidget;
+    if (widget.prefixIcon is IconData) {
+      prefixWidget = Icon(
+        widget.prefixIcon as IconData,
+        size: 20,
+        color: clay.textSecondary,
+      );
+    } else if (widget.prefixIcon is Widget) {
+      prefixWidget = widget.prefixIcon as Widget;
+    }
+
+    Widget? suffixWidget;
+    if (widget.suffixIcon is IconData) {
+      suffixWidget = Icon(
+        widget.suffixIcon as IconData,
+        size: 20,
+        color: clay.textSecondary,
+      );
+    } else if (widget.suffixIcon is Widget) {
+      suffixWidget = widget.suffixIcon as Widget;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -107,7 +139,11 @@ class _ClayTextFieldState extends State<ClayTextField> {
             focusNode: _focusNode,
             obscureText: widget.obscureText,
             keyboardType: widget.keyboardType,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
             onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onSubmitted,
             validator: widget.validator,
             enabled: widget.enabled,
             maxLines: widget.maxLines,
@@ -118,35 +154,53 @@ class _ClayTextFieldState extends State<ClayTextField> {
               hintStyle: ClayTypography.bodyMedium(
                 color: clay.textSecondary.withValues(alpha: 0.65),
               ),
-              prefixIcon: widget.prefixIcon != null
+              prefixIcon: prefixWidget != null
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: widget.prefixIcon,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: prefixWidget,
                     )
                   : null,
-              prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              suffixIcon: widget.suffixIcon != null
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 48,
+                minHeight: ClayGeometry.minTouchTarget,
+              ),
+              suffixIcon: suffixWidget != null
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: widget.suffixIcon,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: suffixWidget,
                     )
                   : null,
-              suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 48,
+                minHeight: ClayGeometry.minTouchTarget,
+              ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 14,
+              ),
             ),
           ),
         ),
+        if (widget.helperText != null && !hasError) ...[
+          Padding(
+            padding: const EdgeInsets.only(left: 6, top: 4),
+            child: Text(
+              widget.helperText!,
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 11.5,
+                color: clay.textSecondary,
+              ),
+            ),
+          ),
+        ],
         if (hasError) ...[
           Padding(
-            padding: const EdgeInsets.only(left: 8, top: 4),
+            padding: const EdgeInsets.only(left: 6, top: 4),
             child: Text(
               widget.errorText!,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: clay.textDanger,
-              ),
+              style: ClayTypography.bodySmall(color: clay.danger),
             ),
           ),
         ],

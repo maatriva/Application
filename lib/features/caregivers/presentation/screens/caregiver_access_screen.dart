@@ -32,26 +32,20 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(caregiverAccessProvider.notifier).loadSessions(loadHistory: true);
+      ref
+          .read(caregiverAccessProvider.notifier)
+          .loadSessions(loadHistory: true);
     });
   }
-
-  static const Map<String, String> permTitles = {
-    'live_video': 'Live Video',
-    'health': 'Health',
-    'ai_monitoring': 'AI Monitoring',
-    'ai_chatbot': 'AI Chatbot',
-    'custom_parent_folder': 'Custom Parent Folder',
-    'shop': 'Shop',
-    'real_time_alerts': 'Real-Time Alerts & Notifications',
-  };
 
   void _showSingleCaregiverNotice(BuildContext context) {
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Row(
             children: [
               const Icon(Icons.info_outline_rounded, color: AppColors.primary),
@@ -97,7 +91,9 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(
             'Revoke Caregiver Access?',
             style: GoogleFonts.outfit(
@@ -131,7 +127,9 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('✓ Access for ${session.name} has been revoked.'),
+                      content: Text(
+                        '✓ Access for ${session.name} has been revoked.',
+                      ),
                       backgroundColor: const Color(0xFFEF4444),
                     ),
                   );
@@ -147,9 +145,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
               ),
               child: Text(
                 'Revoke Access',
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -168,12 +164,15 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
 
     final activeSession = state.activeSessions.isNotEmpty
         ? state.activeSessions.firstWhere(
-            (s) => s.status == SessionStatus.active || s.status == SessionStatus.expiring,
+            (s) =>
+                s.status == SessionStatus.active ||
+                s.status == SessionStatus.expiring,
             orElse: () => state.activeSessions.first,
           )
         : null;
 
-    final hasActiveCaregiver = activeSession != null &&
+    final hasActiveCaregiver =
+        activeSession != null &&
         !activeSession.expiresAt
             .difference(DateTime.now().add(state.serverClockOffset))
             .isNegative;
@@ -233,7 +232,10 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
             ]
             // STATE 3: ACTIVE CAREGIVER EXISTS
             else if (hasActiveCaregiver) ...[
-              _buildState3ActiveCaregiver(activeSession!, state.serverClockOffset),
+              _buildState3ActiveCaregiver(
+                activeSession,
+                state.serverClockOffset,
+              ),
             ]
             // STATE 2: PENDING QR GENERATED
             else if (hasPendingQR) ...[
@@ -282,7 +284,10 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                     if (latestHistory.isEmpty) ...[
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 24,
+                          horizontal: 16,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
@@ -293,7 +298,9 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                             Icon(
                               Icons.history_rounded,
                               size: 36,
-                              color: AppColors.textSecondary.withValues(alpha: 0.4),
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.4,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -354,7 +361,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                     ),
                   ],
                 ),
-                child: Center(
+                child: const Center(
                   child: Icon(
                     Icons.child_care_rounded,
                     size: 52,
@@ -450,7 +457,10 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF8E1),
                   borderRadius: BorderRadius.circular(16),
@@ -459,8 +469,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.hourglass_empty_rounded,
-                        size: 16, color: Color(0xFFF57F17)),
+                    const Icon(
+                      Icons.hourglass_empty_rounded,
+                      size: 16,
+                      color: Color(0xFFF57F17),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Waiting for caregiver...',
@@ -534,9 +547,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
   }
 
   // STATE 3: ACTIVE CAREGIVER
-  Widget _buildState3ActiveCaregiver(ActiveSession session, Duration serverClockOffset) {
-    final expiresFormatted =
-        'Today • ${_formatTime(session.expiresAt)}';
+  Widget _buildState3ActiveCaregiver(
+    ActiveSession session,
+    Duration serverClockOffset,
+  ) {
+    final expiresFormatted = 'Today • ${_formatTime(session.expiresAt)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -616,7 +631,9 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE8F5E9),
                       borderRadius: BorderRadius.circular(12),
@@ -644,8 +661,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.event_available_rounded,
-                      size: 16, color: AppColors.textSecondary),
+                  const Icon(
+                    Icons.event_available_rounded,
+                    size: 16,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Expires: $expiresFormatted',
@@ -693,7 +713,9 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       onPressed: () => _confirmRevoke(context, session),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
-                            color: Color(0xFFEF4444), width: 1.5),
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
                         foregroundColor: const Color(0xFFEF4444),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -726,15 +748,14 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.divider,
-                width: 1,
-              ),
+              border: Border.all(color: AppColors.divider, width: 1),
             ),
             child: Row(
               children: [
-                Icon(Icons.add_circle_outline_rounded,
-                    color: AppColors.textSecondary.withValues(alpha: 0.6)),
+                Icon(
+                  Icons.add_circle_outline_rounded,
+                  color: AppColors.textSecondary.withValues(alpha: 0.6),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -746,8 +767,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                     ),
                   ),
                 ),
-                const Icon(Icons.lock_outline_rounded,
-                    size: 16, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
               ],
             ),
           ),

@@ -56,7 +56,9 @@ class _ClayMoonPainter extends CustomPainter {
 
     // Base Moon Body
     final paint = Paint()
-      ..shader = gradient.createShader(Rect.fromCircle(center: center, radius: radius))
+      ..shader = gradient.createShader(
+        Rect.fromCircle(center: center, radius: radius),
+      )
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(center, radius, paint);
@@ -101,7 +103,10 @@ class _ClayMoonPainter extends CustomPainter {
       final leftEyePath = Path()
         ..addArc(
           Rect.fromCenter(
-            center: Offset(center.dx - radius * 0.32, center.dy - radius * 0.05),
+            center: Offset(
+              center.dx - radius * 0.32,
+              center.dy - radius * 0.05,
+            ),
             width: radius * 0.28,
             height: radius * 0.18,
           ),
@@ -114,7 +119,10 @@ class _ClayMoonPainter extends CustomPainter {
       final rightEyePath = Path()
         ..addArc(
           Rect.fromCenter(
-            center: Offset(center.dx + radius * 0.32, center.dy - radius * 0.05),
+            center: Offset(
+              center.dx + radius * 0.32,
+              center.dy - radius * 0.05,
+            ),
             width: radius * 0.28,
             height: radius * 0.18,
           ),
@@ -167,19 +175,14 @@ class ClayCloud extends StatelessWidget {
   final double height;
   final Color? color;
 
-  const ClayCloud({
-    super.key,
-    this.width = 120,
-    this.height = 70,
-    this.color,
-  });
+  const ClayCloud({super.key, this.width = 120, this.height = 70, this.color});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final baseColor = color ??
-        (isDark ? const Color(0xFF3B3375) : const Color(0xFFFFF8F2));
+    final baseColor =
+        color ?? (isDark ? const Color(0xFF3B3375) : const Color(0xFFFFF8F2));
 
     return SizedBox(
       width: width,
@@ -201,10 +204,7 @@ class _ClayCloudPainter extends CustomPainter {
   final Color color;
   final Color shadowColor;
 
-  _ClayCloudPainter({
-    required this.color,
-    required this.shadowColor,
-  });
+  _ClayCloudPainter({required this.color, required this.shadowColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -289,12 +289,7 @@ class ClayStar extends StatelessWidget {
   final Color? color;
   final bool showGlow;
 
-  const ClayStar({
-    super.key,
-    this.size = 28,
-    this.color,
-    this.showGlow = true,
-  });
+  const ClayStar({super.key, this.size = 28, this.color, this.showGlow = true});
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +356,8 @@ class _ClayStarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ClayStarPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _ClayStarPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// A tiny clay planet with an orbital ring.
@@ -390,10 +386,7 @@ class ClayPlanet extends StatelessWidget {
       height: size,
       child: CustomPaint(
         size: Size(size, size),
-        painter: _ClayPlanetPainter(
-          planetColor: pColor,
-          ringColor: rColor,
-        ),
+        painter: _ClayPlanetPainter(planetColor: pColor, ringColor: rColor),
       ),
     );
   }
@@ -403,10 +396,7 @@ class _ClayPlanetPainter extends CustomPainter {
   final Color planetColor;
   final Color ringColor;
 
-  _ClayPlanetPainter({
-    required this.planetColor,
-    required this.ringColor,
-  });
+  _ClayPlanetPainter({required this.planetColor, required this.ringColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -442,7 +432,11 @@ class _ClayPlanetPainter extends CustomPainter {
     final glossPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.4)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(c.dx - r * 0.35, c.dy - r * 0.35), r * 0.35, glossPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.35, c.dy - r * 0.35),
+      r * 0.35,
+      glossPaint,
+    );
 
     // Front Half of the Ring
     canvas.drawArc(ringRect, 0, math.pi, false, backRingPaint);
@@ -452,6 +446,7 @@ class _ClayPlanetPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ClayPlanetPainter oldDelegate) {
-    return oldDelegate.planetColor != planetColor || oldDelegate.ringColor != ringColor;
+    return oldDelegate.planetColor != planetColor ||
+        oldDelegate.ringColor != ringColor;
   }
 }

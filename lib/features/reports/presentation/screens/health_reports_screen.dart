@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
@@ -35,7 +34,9 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
     super.dispose();
   }
 
-  HealthMetric _findMetric(List<HealthMetric> metrics, String label, {
+  HealthMetric _findMetric(
+    List<HealthMetric> metrics,
+    String label, {
     required IconData defaultIcon,
     required Color defaultColor,
     required Color defaultBgColor,
@@ -62,7 +63,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsHealth = !isCaregiver ||
+    final bool permsHealth =
+        !isCaregiver ||
         (perms['health'] == true ||
             perms['health_data'] == true ||
             perms['health_reports'] == true);
@@ -82,7 +84,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
       appBar: const HealthHeader(),
       body: _buildBody(reportState, report),
       // Soft Glow Floating Action Button to Generate a New Report
-      floatingActionButton: reportState.isLoading || reportState.hasInsufficientData
+      floatingActionButton:
+          reportState.isLoading || reportState.hasInsufficientData
           ? null
           : Container(
               margin: const EdgeInsets.only(bottom: 12),
@@ -90,7 +93,7 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.4),
+                    color: AppColors.primary.withValues(alpha: 0.4),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -111,7 +114,11 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                 backgroundColor: AppColors.primary,
                 shape: const CircleBorder(),
                 elevation: 0,
-                child: const Icon(Icons.refresh_rounded, color: Colors.white, size: 28),
+                child: const Icon(
+                  Icons.refresh_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
             ),
       // Integrated Bottom Navigation Bar matching user requirements
@@ -223,7 +230,10 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -298,7 +308,10 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
             // Prominent Medical Safety Disclaimer
             if (report.disclaimer != null && report.disclaimer!.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -419,9 +432,7 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Expanded(
-                        child: SizedBox(height: 165),
-                      ),
+                      const Expanded(child: SizedBox(height: 165)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -435,7 +446,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                     iconBgColor: sleepDuration.iconBgColor,
                     iconColor: sleepDuration.iconColor,
                     badgeText: sleepDuration.badgeText ?? 'GOOD QUALITY',
-                    badgeBgColor: sleepDuration.badgeColor ?? const Color(0xFFE8F5E9),
+                    badgeBgColor:
+                        sleepDuration.badgeColor ?? const Color(0xFFE8F5E9),
                   ),
                   const SizedBox(height: 16),
 
@@ -468,7 +480,9 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                             iconBgColor: babyPosition.iconBgColor,
                             iconColor: babyPosition.iconColor,
                             badgeText: babyPosition.badgeText ?? 'SAFE',
-                            badgeBgColor: babyPosition.badgeColor ?? const Color(0xFFE8F5E9),
+                            badgeBgColor:
+                                babyPosition.badgeColor ??
+                                const Color(0xFFE8F5E9),
                           ),
                         ),
                       ),

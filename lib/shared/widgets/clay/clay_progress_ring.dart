@@ -6,19 +6,23 @@ import '../../../core/theme/clay_theme.dart';
 /// soft rounded cap, and sweep gradient.
 class ClayProgressRing extends StatelessWidget {
   final double value; // 0.0 to 1.0
+  final double? progress;
   final double size;
   final double strokeWidth;
   final Widget? child;
   final Gradient? gradient;
+  final Color? color;
   final Color? trackColor;
 
   const ClayProgressRing({
     super.key,
-    required this.value,
+    this.value = 0.0,
+    this.progress,
     this.size = 80.0,
     this.strokeWidth = 10.0,
     this.child,
     this.gradient,
+    this.color,
     this.trackColor,
   });
 
@@ -27,11 +31,15 @@ class ClayProgressRing extends StatelessWidget {
     final clay = ClayTheme.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final ringGradient = gradient ?? clay.primaryGradient;
-    final track = trackColor ??
-        (isDark
-            ? const Color(0xFF241C48)
-            : const Color(0xFFF4E5D8));
+    final effProgress = (progress ?? value).clamp(0.0, 1.0);
+    final ringGradient =
+        gradient ??
+        (color != null
+            ? LinearGradient(colors: [color!, color!])
+            : clay.primaryGradient);
+    final track =
+        trackColor ??
+        (isDark ? const Color(0xFF241C48) : const Color(0xFFF4E5D8));
 
     return SizedBox(
       width: size,
@@ -42,7 +50,7 @@ class ClayProgressRing extends StatelessWidget {
           CustomPaint(
             size: Size(size, size),
             painter: _ClayProgressRingPainter(
-              progress: value.clamp(0.0, 1.0),
+              progress: effProgress,
               strokeWidth: strokeWidth,
               trackColor: track,
               gradient: ringGradient,

@@ -12,10 +12,9 @@ class MonitoringRepositoryImpl implements MonitoringRepository {
   final WebSocketService _webSocketService;
 
   const MonitoringRepositoryImpl({
-    required IotDeviceRepository iotDeviceRepository,
-    required WebSocketService webSocketService,
-  })  : _iotDeviceRepository = iotDeviceRepository,
-        _webSocketService = webSocketService;
+    required this._iotDeviceRepository,
+    required this._webSocketService,
+  });
 
   @override
   Stream<Map<SensorType, SensorPayload>> get telemetryStream =>
@@ -27,6 +26,8 @@ class MonitoringRepositoryImpl implements MonitoringRepository {
 
   @override
   Stream<List<AlertPayload>> get activeAlertsStream {
-    return _webSocketService.alertStream.map((_) => _iotDeviceRepository.activeAlerts);
+    return _webSocketService.alertStream.map(
+      (_) => _iotDeviceRepository.activeAlerts,
+    );
   }
 }

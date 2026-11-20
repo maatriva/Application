@@ -18,10 +18,7 @@ import '../widgets/unauthorized_caretaker_card.dart';
 class CaretakerManagementScreen extends ConsumerStatefulWidget {
   final String sessionId;
 
-  const CaretakerManagementScreen({
-    super.key,
-    required this.sessionId,
-  });
+  const CaretakerManagementScreen({super.key, required this.sessionId});
 
   @override
   ConsumerState<CaretakerManagementScreen> createState() =>
@@ -81,8 +78,18 @@ class _CaretakerManagementScreenState
 
   String _formatExpiryDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final day = dt.day.toString().padLeft(2, '0');
     final month = months[dt.month - 1];
@@ -91,16 +98,6 @@ class _CaretakerManagementScreenState
     final minute = dt.minute.toString().padLeft(2, '0');
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';
     return '$day $month $year, ${hour.toString().padLeft(2, '0')}:$minute $ampm';
-  }
-
-  String _formatRemainingTime(Duration remaining) {
-    if (remaining.isNegative) {
-      return '00h : 00m : 00s';
-    }
-    final hours = remaining.inHours.toString().padLeft(2, '0');
-    final mins = (remaining.inMinutes % 60).toString().padLeft(2, '0');
-    final secs = (remaining.inSeconds % 60).toString().padLeft(2, '0');
-    return '${hours}h : ${mins}m : ${secs}s';
   }
 
   @override
@@ -119,9 +116,12 @@ class _CaretakerManagementScreenState
         : null;
 
     final now = DateTime.now();
-    final remaining = session != null ? session.expiresAt.difference(now) : Duration.zero;
+    final remaining = session != null
+        ? session.expiresAt.difference(now)
+        : Duration.zero;
     final isExpired = session != null && remaining.isNegative;
-    final isExpiringSoon = session != null && !isExpired && remaining.inMinutes <= 120;
+    final isExpiringSoon =
+        session != null && !isExpired && remaining.inMinutes <= 120;
 
     // Status colors and badges
     Color statusColor;
@@ -141,11 +141,6 @@ class _CaretakerManagementScreenState
       statusLabel = 'Access Active';
       statusIcon = Icons.check_circle_rounded;
     }
-
-    // Progress value (assuming max 24 hours window for progress bar)
-    final double progressValue = isExpired
-        ? 0.0
-        : (remaining.inSeconds / (24 * 3600)).clamp(0.0, 1.0);
 
     // Dynamic permissions map
     final sessionPermissions = session?.permissions ?? state.permissions;
@@ -213,448 +208,494 @@ class _CaretakerManagementScreenState
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF183B70).withValues(alpha: 0.05),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF183B70).withValues(alpha: 0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: const Color(0xFFE4F0F2),
+                      width: 1.5,
                     ),
-                  ],
-                  border: Border.all(
-                    color: const Color(0xFFE4F0F2),
-                    width: 1.5,
                   ),
-                ),
-                child: Row(
-                  children: [
-                    // Caretaker Avatar
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: statusColor.withValues(alpha: 0.4),
-                          width: 2.5,
+                  child: Row(
+                    children: [
+                      // Caretaker Avatar
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: statusColor.withValues(alpha: 0.4),
+                            width: 2.5,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: const Color(0xFFE8E1FF),
+                          backgroundImage: session.imageUrl.isNotEmpty
+                              ? NetworkImage(session.imageUrl)
+                              : null,
+                          child: session.imageUrl.isEmpty
+                              ? const Icon(
+                                  Icons.person,
+                                  color: AppColors.royalBlue,
+                                  size: 30,
+                                )
+                              : null,
                         ),
                       ),
-                      child: CircleAvatar(
-                        radius: 30,
-                        backgroundColor: const Color(0xFFE8E1FF),
-                        backgroundImage: session.imageUrl.isNotEmpty
-                            ? NetworkImage(session.imageUrl)
-                            : null,
-                        child: session.imageUrl.isEmpty
-                            ? const Icon(Icons.person, color: AppColors.royalBlue, size: 30)
-                            : null,
+                      const SizedBox(width: 16),
+                      // Profile Info
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              session.name,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.navyDeep,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${session.name.toLowerCase().replaceAll(' ', '')}@example.com',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Relationship: ${session.relationship}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.royalBlue,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            // Status Badge
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    statusIcon,
+                                    size: 13,
+                                    color: statusColor,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    statusLabel,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: statusColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // -------------------------------------------------------------
+                // 5. EXPIRING SOON / EXPIRED WARNING BANNERS
+                // -------------------------------------------------------------
+                if (isExpired)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFEBEE),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFFFCDD2)),
                     ),
-                    const SizedBox(width: 16),
-                    // Profile Info
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.cancel_rounded,
+                          color: Color(0xFFE53935),
+                          size: 24,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Access Expired',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFFC62828),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'This caretaker no longer has access to your baby\'s information.',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  color: const Color(0xFFB71C1C),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (isExpiringSoon)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFFFE0B2)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFF57C00),
+                          size: 24,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Access expires soon',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFFE65100),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Your caretaker\'s access will expire in ${remaining.inHours > 0 ? '${remaining.inHours}h ' : ''}${remaining.inMinutes % 60}m.',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  color: const Color(0xFFEF6C00),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // -------------------------------------------------------------
+                // 4. REMAINING ACCESS TIME CARD (COUNTDOWN FLIP CLOCK)
+                // -------------------------------------------------------------
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: AppColors.softShadow,
+                    border: Border.all(
+                      color: const Color(0xFFE4F0F2),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'REAL-TIME ACCESS COUNTDOWN',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Countdown Flip Clock Widget
+                      CountdownFlipClock(targetExpiry: session.expiresAt),
+
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            session.name,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.navyDeep,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${session.name.toLowerCase().replaceAll(' ', '')}@example.com',
+                            'Access expires:',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(height: 4),
                           Text(
-                            'Relationship: ${session.relationship}',
+                            _formatExpiryDate(session.expiresAt),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.royalBlue,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          // Status Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(statusIcon, size: 13, color: statusColor),
-                                const SizedBox(width: 5),
-                                Text(
-                                  statusLabel,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: statusColor,
-                                  ),
-                                ),
-                              ],
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.navyDeep,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // -------------------------------------------------------------
-              // 5. EXPIRING SOON / EXPIRED WARNING BANNERS
-              // -------------------------------------------------------------
-              if (isExpired)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFEBEE),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFFFCDD2)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cancel_rounded, color: Color(0xFFE53935), size: 24),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Access Expired',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFC62828),
-                              ),
+                      const SizedBox(height: 18),
+                      // 6. EXTEND ACCESS BUTTON
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _showExtendBottomSheet(
+                            context,
+                            notifier,
+                            session,
+                          ),
+                          icon: const Icon(Icons.more_time_rounded, size: 18),
+                          label: Text(
+                            'Extend Access',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'This caretaker no longer has access to your baby\'s information.',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                color: const Color(0xFFB71C1C),
-                              ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else if (isExpiringSoon)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3E0),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFFFE0B2)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.warning_amber_rounded, color: Color(0xFFF57C00), size: 24),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Access expires soon',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFE65100),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Your caretaker\'s access will expire in ${remaining.inHours > 0 ? '${remaining.inHours}h ' : ''}${remaining.inMinutes % 60}m.',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                color: const Color(0xFFEF6C00),
-                              ),
-                            ),
-                          ],
+                            elevation: 0,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
 
-              // -------------------------------------------------------------
-              // 4. REMAINING ACCESS TIME CARD (COUNTDOWN FLIP CLOCK)
-              // -------------------------------------------------------------
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: AppColors.softShadow,
-                  border: Border.all(
-                    color: const Color(0xFFE4F0F2),
-                    width: 1.5,
+                // -------------------------------------------------------------
+                // 7. PERMISSIONS SECTION
+                // -------------------------------------------------------------
+                Text(
+                  'Permissions',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.navyDeep,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'REAL-TIME ACCESS COUNTDOWN',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                        letterSpacing: 1.2,
-                      ),
+                const SizedBox(height: 2),
+                Text(
+                  'Control what this caretaker can access',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                ...permTitles.keys.map((key) {
+                  final val = sessionPermissions[key] ?? true;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    const SizedBox(height: 12),
-
-                    // Countdown Flip Clock Widget
-                    CountdownFlipClock(targetExpiry: session.expiresAt),
-
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Access expires:',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          _formatExpiryDate(session.expiresAt),
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.navyDeep,
-                          ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFE4F0F2)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFF183B70,
+                          ).withValues(alpha: 0.03),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    // 6. EXTEND ACCESS BUTTON
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showExtendBottomSheet(context, notifier, session),
-                        icon: const Icon(Icons.more_time_rounded, size: 18),
-                        label: Text(
-                          'Extend Access',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE8E1FF),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            permIcons[key] ?? Icons.settings_rounded,
+                            color: AppColors.royalBlue,
+                            size: 22,
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                permTitles[key] ?? key,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.navyDeep,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                permDescs[key] ?? '',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
-                          elevation: 0,
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // -------------------------------------------------------------
-              // 7. PERMISSIONS SECTION
-              // -------------------------------------------------------------
-              Text(
-                'Permissions',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.navyDeep,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Control what this caretaker can access',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              ...permTitles.keys.map((key) {
-                final val = sessionPermissions[key] ?? true;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE4F0F2)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF183B70).withValues(alpha: 0.03),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFE8E1FF),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          permIcons[key] ?? Icons.settings_rounded,
-                          color: AppColors.royalBlue,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              permTitles[key] ?? key,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.navyDeep,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              permDescs[key] ?? '',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Switch Toggle
-                      Switch.adaptive(
-                        value: val,
-                        activeThumbColor: AppColors.royalBlue,
-                        onChanged: isExpired
-                            ? null
-                            : (newVal) async {
-                                final updatedMap = Map<String, bool>.from(sessionPermissions);
-                                updatedMap[key] = newVal;
-                                final success = await notifier.updateTemporaryPermissions(
-                                  permissionId: session.id,
-                                  permissions: updatedMap,
-                                );
-                                if (context.mounted) {
-                                  if (success) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('✓ Permissions updated'),
-                                        backgroundColor: Color(0xFF00B894),
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Failed to update permission on server.'),
-                                        backgroundColor: Colors.redAccent,
-                                      ),
-                                    );
+                        // Switch Toggle
+                        Switch.adaptive(
+                          value: val,
+                          activeThumbColor: AppColors.royalBlue,
+                          onChanged: isExpired
+                              ? null
+                              : (newVal) async {
+                                  final updatedMap = Map<String, bool>.from(
+                                    sessionPermissions,
+                                  );
+                                  updatedMap[key] = newVal;
+                                  final success = await notifier
+                                      .updateTemporaryPermissions(
+                                        permissionId: session.id,
+                                        permissions: updatedMap,
+                                      );
+                                  if (context.mounted) {
+                                    if (success) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            '✓ Permissions updated',
+                                          ),
+                                          backgroundColor: Color(0xFF00B894),
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Failed to update permission on server.',
+                                          ),
+                                          backgroundColor: Colors.redAccent,
+                                        ),
+                                      );
+                                    }
                                   }
-                                }
-                              },
+                                },
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 28),
+
+                // -------------------------------------------------------------
+                // 10. DANGER ZONE / REVOKE ACCESS
+                // -------------------------------------------------------------
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF5F5),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFFFCDD2)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Danger Zone',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFFC62828),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Remove this caretaker\'s access to your baby\'s account.',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: const Color(0xFFB71C1C),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _showRevokeConfirmation(
+                            context,
+                            notifier,
+                            session,
+                          ),
+                          icon: const Icon(
+                            Icons.person_remove_rounded,
+                            size: 18,
+                          ),
+                          label: Text(
+                            'Revoke Caretaker Access',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFE53935),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 0,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                );
-              }),
-              const SizedBox(height: 28),
-
-              // -------------------------------------------------------------
-              // 10. DANGER ZONE / REVOKE ACCESS
-              // -------------------------------------------------------------
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF5F5),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFFFCDD2)),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Danger Zone',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFFC62828),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Remove this caretaker\'s access to your baby\'s account.',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: const Color(0xFFB71C1C),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showRevokeConfirmation(context, notifier, session),
-                        icon: const Icon(Icons.person_remove_rounded, size: 18),
-                        label: Text(
-                          'Revoke Caretaker Access',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFE53935),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 32),
               ],
             ],
           ),
@@ -728,7 +769,9 @@ class _CaretakerManagementScreenState
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Unable to update access duration.'),
+                              content: Text(
+                                'Unable to update access duration.',
+                              ),
                               backgroundColor: Color(0xFFE53935),
                             ),
                           );
@@ -741,51 +784,6 @@ class _CaretakerManagementScreenState
             ),
           ),
         );
-      },
-    );
-  }
-
-  Widget _buildDurationOption(
-    BuildContext sheetContext,
-    CaregiverAccessNotifier notifier,
-    ActiveSession session,
-    String label,
-    int minutes,
-  ) {
-    return ListTile(
-      leading: const Icon(Icons.add_circle_outline_rounded, color: AppColors.royalBlue),
-      title: Text(
-        label,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: AppColors.navyDeep,
-        ),
-      ),
-      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
-      onTap: () async {
-        Navigator.pop(sheetContext);
-        final success = await notifier.extendTemporaryAccess(
-          permissionId: session.id,
-          extensionMinutes: minutes,
-        );
-        if (mounted) {
-          if (success) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('✓ Access extended by $label successfully'),
-                backgroundColor: const Color(0xFF00B894),
-              ),
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Failed to extend access.'),
-                backgroundColor: Colors.redAccent,
-              ),
-            );
-          }
-        }
       },
     );
   }

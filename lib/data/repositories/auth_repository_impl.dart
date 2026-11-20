@@ -14,12 +14,10 @@ class AuthRepositoryImpl implements AuthRepository {
   final CacheService _cacheService;
 
   const AuthRepositoryImpl({
-    required ApiClient apiClient,
-    required SecureStorageService secureStorage,
-    required CacheService cacheService,
-  })  : _apiClient = apiClient,
-        _secureStorage = secureStorage,
-        _cacheService = cacheService;
+    required this._apiClient,
+    required this._secureStorage,
+    required this._cacheService,
+  });
 
   @override
   Future<UserSession> register({
@@ -50,9 +48,11 @@ class AuthRepositoryImpl implements AuthRepository {
       rethrow;
     } catch (e, stack) {
       if (kDebugMode) {
-        debugPrint('[AUTH] AuthRepositoryImpl.register caught error: $e\n$stack');
+        debugPrint(
+          '[AUTH] AuthRepositoryImpl.register caught error: $e\n$stack',
+        );
       }
-      throw ApiException(
+      throw const ApiException(
         statusCode: 0,
         message: 'Registration failed: Network connection issue.',
       );
@@ -64,10 +64,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final requestBody = {
-      'email': email,
-      'password': password,
-    };
+    final requestBody = {'email': email, 'password': password};
 
     debugPrint('[AUTH] Sending login request for $email...');
     try {
@@ -87,7 +84,8 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       throw const ApiException(
         statusCode: 0,
-        message: 'Unable to connect to server. Please check your network connection.',
+        message:
+            'Unable to connect to server. Please check your network connection.',
       );
     }
   }
@@ -100,15 +98,16 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     }
 
-    final responseMap = Map<String, dynamic>.from(res as Map);
+    final responseMap = Map<String, dynamic>.from(res);
     Map<String, dynamic> dataMap = responseMap;
     if (responseMap.containsKey('data') && responseMap['data'] is Map) {
       dataMap = Map<String, dynamic>.from(responseMap['data'] as Map);
     }
 
-    final accessToken = dataMap['accessToken'] as String? ?? dataMap['token'] as String?;
+    final accessToken =
+        dataMap['accessToken'] as String? ?? dataMap['token'] as String?;
     final refreshToken = dataMap['refreshToken'] as String? ?? '';
-    
+
     if (accessToken == null || accessToken.isEmpty) {
       throw const ApiException(
         statusCode: 0,
@@ -123,16 +122,24 @@ class AuthRepositoryImpl implements AuthRepository {
       rawUserMap = dataMap;
     }
 
-    final userId = rawUserMap['id'] as String? ?? rawUserMap['_id'] as String? ?? dataMap['id'] as String? ?? '';
-    final userRole = rawUserMap['role'] as String? ??
+    final userId =
+        rawUserMap['id'] as String? ??
+        rawUserMap['_id'] as String? ??
+        dataMap['id'] as String? ??
+        '';
+    final userRole =
+        rawUserMap['role'] as String? ??
         rawUserMap['userRole'] as String? ??
         dataMap['role'] as String? ??
         dataMap['userRole'] as String? ??
         responseMap['role'] as String? ??
         'PARENT';
-    final email = rawUserMap['email'] as String? ?? dataMap['email'] as String? ?? '';
+    final email =
+        rawUserMap['email'] as String? ?? dataMap['email'] as String? ?? '';
 
-    debugPrint('[TOKEN] Saving session tokens: userId=$userId, role=$userRole, email=$email');
+    debugPrint(
+      '[TOKEN] Saving session tokens: userId=$userId, role=$userRole, email=$email',
+    );
     await _secureStorage.saveSession(
       accessToken: accessToken,
       refreshToken: refreshToken,
@@ -159,24 +166,33 @@ class AuthRepositoryImpl implements AuthRepository {
     // alive until it timed out.
     try {
       refreshToken = await _secureStorage.getRefreshToken();
-      debugPrint('[AUTH REPO] Initiating signout request to /auth/logout (hasRefreshToken: ${refreshToken != null})');
+      debugPrint(
+        '[AUTH REPO] Initiating signout request to /auth/logout (hasRefreshToken: ${refreshToken != null})',
+      );
       if (refreshToken != null && refreshToken.isNotEmpty) {
         // The access token is deliberately retained only long enough to send
         // this best-effort revocation request.  The local session is cleared
         // immediately below regardless of the request result.
-        _apiClient.post(
-          '/auth/logout',
-          body: {
-            'refreshToken': refreshToken,
-          },
-          requireAuth: true,
-        ).then((_) {
-          debugPrint('[AUTH REPO] POST /auth/logout network request delivered successfully.');
-        }).catchError((e) {
-          debugPrint('[AUTH REPO] Non-fatal network error during /auth/logout: $e');
-        });
+        _apiClient
+            .post(
+              '/auth/logout',
+              body: {'refreshToken': refreshToken},
+              requireAuth: true,
+            )
+            .then((_) {
+              debugPrint(
+                '[AUTH REPO] POST /auth/logout network request delivered successfully.',
+              );
+            })
+            .catchError((e) {
+              debugPrint(
+                '[AUTH REPO] Non-fatal network error during /auth/logout: $e',
+              );
+            });
       } else {
-        debugPrint('[AUTH REPO] No refresh token stored; skipping POST /auth/logout.');
+        debugPrint(
+          '[AUTH REPO] No refresh token stored; skipping POST /auth/logout.',
+        );
       }
     } catch (e) {
       debugPrint('[AUTH REPO] Non-fatal network error during /auth/logout: $e');
@@ -205,9 +221,14 @@ class AuthRepositoryImpl implements AuthRepository {
         final decoded = jsonDecode(payloadString);
         if (decoded is Map && decoded['exp'] != null) {
           final expSecs = decoded['exp'] as int;
-          final expDateTime = DateTime.fromMillisecondsSinceEpoch(expSecs * 1000, isUtc: true);
+          final expDateTime = DateTime.fromMillisecondsSinceEpoch(
+            expSecs * 1000,
+            isUtc: true,
+          );
           final nowUtc = DateTime.now().toUtc();
-          if (nowUtc.isAfter(expDateTime.subtract(const Duration(seconds: 10)))) {
+          if (nowUtc.isAfter(
+            expDateTime.subtract(const Duration(seconds: 10)),
+          )) {
             // Access token expired, user is logged in ONLY if a refresh token is present
             return refreshToken != null && refreshToken.isNotEmpty;
           }

@@ -1,79 +1,151 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/clay_theme.dart';
+import '../../../../core/theme/motion_provider.dart';
+import '../../../../shared/widgets/clay/clay.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _moonRiseController;
+  late final Animation<double> _moonRiseAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _moonRiseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+
+    _moonRiseAnimation = CurvedAnimation(
+      parent: _moonRiseController,
+      curve: Curves.easeOutBack,
+    );
+
+    _moonRiseController.forward();
+  }
+
+  @override
+  void dispose() {
+    _moonRiseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final clay = ClayTheme.of(context);
+    final reduceMotion = MotionUtils.shouldReduceMotion(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Styled Celestial Logo Area
-            Container(
-              width: 100.r,
-              height: 100.r,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: AppColors.softShadow,
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  width: 2,
-                ),
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/images/MaatrivaFavicon.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.child_care_rounded,
-                    color: AppColors.primary,
-                    size: 48,
-                  ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Background celestial atmosphere
+          const CelestialBackground(),
+
+          // Centered branding & rising moon
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Rising 3D Plump Clay Moon
+                    AnimatedBuilder(
+                      animation: _moonRiseController,
+                      builder: (context, child) {
+                        final progress = reduceMotion
+                            ? 1.0
+                            : _moonRiseAnimation.value;
+                        final offset = reduceMotion
+                            ? 0.0
+                            : (1.0 - progress) * 60;
+                        return Transform.translate(
+                          offset: Offset(0, offset),
+                          child: Opacity(
+                            opacity: reduceMotion
+                                ? 1.0
+                                : _moonRiseController.value.clamp(0.0, 1.0),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Semantics(
+                        label: 'Maatriva Smiling Celestial Clay Moon',
+                        child: Container(
+                          width: 140.r,
+                          height: 140.r,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: clay.moonGold.withValues(alpha: 0.35),
+                                blurRadius: 40,
+                                spreadRadius: 8,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: const ClayMoon(size: 130),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 36.h),
+
+                    // App Title
+                    Text(
+                      'MAATRIVA',
+                      style: TextStyle(
+                        fontFamily: 'Fredoka',
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 3.0,
+                        color: clay.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+
+                    // Tagline
+                    Text(
+                      'GENTLE CELESTIAL NURSERY',
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2.2,
+                        color: clay.textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: 52.h),
+
+                    // Soft Clay Progress Indicator
+                    Semantics(
+                      label: 'Loading nursery status',
+                      child: SizedBox(
+                        width: 32.r,
+                        height: 32.r,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3.0,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            clay.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            SizedBox(height: 24.h),
-            Text(
-              'MAATRIVA',
-              style: GoogleFonts.outfit(
-                textStyle: TextStyle(
-                  fontSize: 28.sp,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.0,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'AI-POWERED SMART BABY MONITOR',
-              style: GoogleFonts.outfit(
-                textStyle: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-            SizedBox(height: 48.h),
-            SizedBox(
-              width: 24.r,
-              height: 24.r,
-              child: const CircularProgressIndicator(
-                color: AppColors.primary,
-                strokeWidth: 2.5,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

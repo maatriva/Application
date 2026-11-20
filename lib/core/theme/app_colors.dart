@@ -136,31 +136,19 @@ class AppColors {
   static const LinearGradient heroCardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFFFFFFFF),
-      Color(0xFFF3FBFC),
-      Color(0xFFEEF7FF),
-    ],
+    colors: [Color(0xFFFFFFFF), Color(0xFFF3FBFC), Color(0xFFEEF7FF)],
   );
 
   static const LinearGradient cradleCardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFFFFFFFF),
-      Color(0xFFF4FAFC),
-      Color(0xFFEDF4FE),
-    ],
+    colors: [Color(0xFFFFFFFF), Color(0xFFF4FAFC), Color(0xFFEDF4FE)],
   );
 
   static const LinearGradient aiInsightGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFFFFFDF8),
-      Color(0xFFF7F8FE),
-      Color(0xFFF0F6FF),
-    ],
+    colors: [Color(0xFFFFFDF8), Color(0xFFF7F8FE), Color(0xFFF0F6FF)],
   );
 
   static const LinearGradient backgroundGradient = LinearGradient(

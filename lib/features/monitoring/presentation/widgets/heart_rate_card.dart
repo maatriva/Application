@@ -11,7 +11,9 @@ class HeartRateCard extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final telemetryMap = dashboardState.latestTelemetry;
     final heartRateVal = telemetryMap?['heart_rate']?.value;
-    final heartRateText = heartRateVal != null ? heartRateVal.toInt().toString() : '115';
+    final heartRateText = heartRateVal != null
+        ? heartRateVal.toInt().toString()
+        : '115';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -40,7 +42,10 @@ class HeartRateCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  heartRateVal != null && (heartRateVal < 100 || heartRateVal > 150) ? 'ALERT' : 'STABLE',
+                  heartRateVal != null &&
+                          (heartRateVal < 100 || heartRateVal > 150)
+                      ? 'ALERT'
+                      : 'STABLE',
                   style: const TextStyle(
                     color: Color(0xFFC62828),
                     fontSize: 8,

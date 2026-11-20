@@ -31,14 +31,16 @@ class GenreCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: _shadowColor(genre.colorKey).withOpacity(isSelected ? 0.35 : 0.12),
+              color: _shadowColor(
+                genre.colorKey,
+              ).withValues(alpha: isSelected ? 0.35 : 0.12),
               blurRadius: isSelected ? 20 : 10,
               offset: const Offset(0, 6),
             ),
           ],
           border: isSelected
               ? null
-              : Border.all(color: AppColors.divider.withOpacity(0.5)),
+              : Border.all(color: AppColors.divider.withValues(alpha: 0.5)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -51,8 +53,8 @@ class GenreCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.25)
-                      : _shadowColor(genre.colorKey).withOpacity(0.1),
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : _shadowColor(genre.colorKey).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -80,7 +82,7 @@ class GenreCard extends StatelessWidget {
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                   color: isSelected
-                      ? Colors.white.withOpacity(0.8)
+                      ? Colors.white.withValues(alpha: 0.8)
                       : AppColors.textSecondary,
                 ),
               ),
@@ -94,7 +96,7 @@ class GenreCard extends StatelessWidget {
   LinearGradient _gradient(String colorKey, bool selected) {
     if (!selected) {
       return LinearGradient(
-        colors: [Colors.white, Colors.white.withOpacity(0.96)],
+        colors: [Colors.white, Colors.white.withValues(alpha: 0.96)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
@@ -142,12 +144,18 @@ class GenreCard extends StatelessWidget {
 
   Color _shadowColor(String colorKey) {
     switch (colorKey) {
-      case 'purple': return const Color(0xFF8E2DE2);
-      case 'emerald': return const Color(0xFF00b09b);
-      case 'teal': return const Color(0xFF11998e);
-      case 'indigo': return const Color(0xFF4776E6);
-      case 'rose': return const Color(0xFFFF416C);
-      default: return const Color(0xFF9d85fc);
+      case 'purple':
+        return const Color(0xFF8E2DE2);
+      case 'emerald':
+        return const Color(0xFF00b09b);
+      case 'teal':
+        return const Color(0xFF11998e);
+      case 'indigo':
+        return const Color(0xFF4776E6);
+      case 'rose':
+        return const Color(0xFFFF416C);
+      default:
+        return const Color(0xFF9d85fc);
     }
   }
 }

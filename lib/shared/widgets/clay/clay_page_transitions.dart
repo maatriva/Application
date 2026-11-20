@@ -19,10 +19,7 @@ class ClayPageTransitionBuilder extends PageTransitionsBuilder {
     final reduceMotion = MotionUtils.shouldReduceMotion(context);
 
     if (reduceMotion) {
-      return FadeTransition(
-        opacity: animation,
-        child: child,
-      );
+      return FadeTransition(opacity: animation, child: child);
     }
 
     final curved = CurvedAnimation(
@@ -34,7 +31,8 @@ class ClayPageTransitionBuilder extends PageTransitionsBuilder {
       animation: curved,
       builder: (context, child) {
         final scale = 0.94 + 0.06 * curved.value;
-        final rotateY = (1.0 - curved.value) * 0.06; // Subtle rotateY in radians
+        final rotateY =
+            (1.0 - curved.value) * 0.06; // Subtle rotateY in radians
 
         return Transform(
           alignment: Alignment.center,
@@ -42,10 +40,7 @@ class ClayPageTransitionBuilder extends PageTransitionsBuilder {
             ..setEntry(3, 2, 0.001)
             ..rotateY(rotateY)
             ..scaleByDouble(scale, scale, 1.0, 1.0),
-          child: Opacity(
-            opacity: curved.value.clamp(0.0, 1.0),
-            child: child,
-          ),
+          child: Opacity(opacity: curved.value.clamp(0.0, 1.0), child: child),
         );
       },
       child: child,
@@ -118,10 +113,7 @@ class _ClayStaggeredEntranceState extends State<ClayStaggeredEntrance>
 
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slideAnimation, child: widget.child),
     );
   }
 }

@@ -276,8 +276,8 @@ class NotificationService {
       final platform = defaultTargetPlatform == TargetPlatform.android
           ? 'android'
           : defaultTargetPlatform == TargetPlatform.iOS
-              ? 'ios'
-              : 'web';
+          ? 'ios'
+          : 'web';
 
       await apiClient.post(
         '/notifications/token',
@@ -345,7 +345,10 @@ class NotificationService {
 
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null) {
-        AppLog.w('rootNavigatorKey context not available for deep link', tag: 'FCM');
+        AppLog.w(
+          'rootNavigatorKey context not available for deep link',
+          tag: 'FCM',
+        );
         return;
       }
 
@@ -397,7 +400,7 @@ class NotificationService {
       presentSound: true,
     );
 
-    final details = NotificationDetails(
+    const details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );

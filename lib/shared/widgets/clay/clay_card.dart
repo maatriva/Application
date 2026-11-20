@@ -10,6 +10,8 @@ class ClayCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
   final Color? color;
+  final Color? surfaceColor;
+  final double? elevation;
   final Gradient? gradient;
   final double borderRadius;
   final bool enableHighlight;
@@ -25,6 +27,8 @@ class ClayCard extends StatelessWidget {
     this.margin,
     this.onTap,
     this.color,
+    this.surfaceColor,
+    this.elevation,
     this.gradient,
     this.borderRadius = ClayGeometry.cardRadius,
     this.enableHighlight = true,
@@ -41,7 +45,7 @@ class ClayCard extends StatelessWidget {
       padding: padding,
       margin: margin,
       onTap: onTap,
-      color: color,
+      color: color ?? surfaceColor,
       gradient: gradient,
       border: border,
       width: width,

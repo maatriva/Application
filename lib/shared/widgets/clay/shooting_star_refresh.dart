@@ -14,10 +14,12 @@ class ShootingStarRefreshIndicator extends StatefulWidget {
   });
 
   @override
-  State<ShootingStarRefreshIndicator> createState() => _ShootingStarRefreshIndicatorState();
+  State<ShootingStarRefreshIndicator> createState() =>
+      _ShootingStarRefreshIndicatorState();
 }
 
-class _ShootingStarRefreshIndicatorState extends State<ShootingStarRefreshIndicator> {
+class _ShootingStarRefreshIndicatorState
+    extends State<ShootingStarRefreshIndicator> {
   @override
   Widget build(BuildContext context) {
     final clay = ClayTheme.of(context);

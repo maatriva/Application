@@ -57,7 +57,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -122,7 +123,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                                 vertical: 4.h,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.08),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.08,
+                                ),
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Text(
@@ -156,8 +159,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                                   '(${_currentProduct.reviewsCount} reviews)',
                                   style: TextStyle(
                                     fontSize: 12.sp,
-                                    color: AppColors.textSecondary.withOpacity(
-                                      0.6,
+                                    color: AppColors.textSecondary.withValues(
+                                      alpha: 0.6,
                                     ),
                                   ),
                                 ),
@@ -437,7 +440,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                                         style: TextStyle(
                                           fontSize: 10.sp,
                                           color: AppColors.textSecondary
-                                              .withOpacity(0.5),
+                                              .withValues(alpha: 0.5),
                                         ),
                                       ),
                                     ],
@@ -560,7 +563,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
+                    color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 16,
                     offset: const Offset(0, -4),
                   ),
@@ -576,7 +579,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                         'Total Price',
                         style: TextStyle(
                           fontSize: 11.sp,
-                          color: AppColors.textSecondary.withOpacity(0.7),
+                          color: AppColors.textSecondary.withValues(alpha: 0.7),
                         ),
                       ),
                       SizedBox(height: 2.h),
@@ -617,7 +620,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                           borderRadius: BorderRadius.circular(16.r),
                         ),
                         elevation: 4,
-                        shadowColor: AppColors.primary.withOpacity(0.3),
+                        shadowColor: AppColors.primary.withValues(alpha: 0.3),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
