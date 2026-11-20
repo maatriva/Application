@@ -10,6 +10,7 @@ import 'core/config/api_config.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'core/utils/app_log.dart';
 import 'routes/app_routes.dart';
 
@@ -50,6 +51,8 @@ class MaatrivaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
     return ScreenUtilInit(
       designSize: const Size(
         390,
@@ -62,6 +65,8 @@ class MaatrivaApp extends ConsumerWidget {
           title: 'Maatriva Smart Baby Monitor',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeMode,
           routerConfig: router,
           scaffoldMessengerKey: scaffoldMessengerKey,
         );

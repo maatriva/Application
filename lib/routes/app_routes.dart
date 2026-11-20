@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/services/providers.dart';
+import '../features/debug/presentation/screens/clay_gallery_screen.dart';
 
 import '../features/dashboard/presentation/screens/home_screen.dart';
 import '../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
@@ -101,6 +103,7 @@ class AppRoutes {
   static const String settingsPrivacy = '/profile/privacy-security';
   static const String helpCenter = '/profile/help';
   static const String notifications = '/notifications';
+  static const String clayGallery = '/debug/clay-gallery';
 }
 
 /// A simple notifier to bridge state changes to GoRouter's refreshListenable.
@@ -138,7 +141,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final isGuestAllowedRoute = isLoggingInOrRegistering ||
           state.matchedLocation == AppRoutes.joinSharedBaby ||
           state.matchedLocation == AppRoutes.caregiverAcceptInvite ||
-          state.matchedLocation == AppRoutes.caregiverAccess;
+          state.matchedLocation == AppRoutes.caregiverAccess ||
+          (kDebugMode && state.matchedLocation == AppRoutes.clayGallery);
 
       // While verifying tokens on startup, hold user on splash
       if (auth.status == AuthStatus.initial ||
@@ -474,6 +478,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         builder: (context, state) => const NotificationsScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.clayGallery,
+          builder: (context, state) => const ClayGalleryScreen(),
+        ),
     ],
     errorBuilder: (context, state) {
       final loc = state.uri.path;
