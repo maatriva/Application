@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
-import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/ai_monitoring/providers/ai_subscription_provider.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:maatriva/shared/models/user_session.dart';

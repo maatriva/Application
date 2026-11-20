@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../utils/app_log.dart';
 
 /// Top-level background message handler for FCM
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: ${message.messageId}");
+  AppLog.d(
+    'Handling background FCM notification: ${message.messageId}',
+    tag: 'FCM_BG',
+  );
 }
 
 /// Service that coordinates incoming FCM push notification tokens and creates local notifications.
@@ -72,15 +76,19 @@ class NotificationService {
 
     // Foreground notifications handler
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print(
+      AppLog.d(
         'Received foreground notification message: ${message.notification?.title}',
+        tag: 'FCM',
       );
       _showLocalNotification(message);
     });
 
     // Deep linking handler when app is clicked from notification
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print('FCM notification clicked by caregiver: ${message.data}');
+      AppLog.d(
+        'FCM notification clicked by caregiver: ${message.data}',
+        tag: 'FCM',
+      );
     });
   }
 

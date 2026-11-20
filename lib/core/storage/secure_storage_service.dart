@@ -10,8 +10,26 @@ class SecureStorageService {
   static String? _cachedUserRole;
   static String? _cachedUserEmail;
 
+  static const AndroidOptions _defaultAndroidOptions = AndroidOptions(
+    encryptedSharedPreferences: true,
+  );
+
+  static const IOSOptions _defaultIOSOptions = IOSOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+  );
+
+  static FlutterSecureStorage createDefaultStorage() {
+    return const FlutterSecureStorage(
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
+  }
+
   const SecureStorageService({
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = const FlutterSecureStorage(
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    ),
   }) : _storage = storage;
 
   static const String _accessTokenKey = 'maatriva_access_token';
@@ -35,11 +53,37 @@ class SecureStorageService {
     if (userEmail != null) _cachedUserEmail = userEmail;
 
     await Future.wait([
-      _storage.write(key: _accessTokenKey, value: accessToken),
-      _storage.write(key: _refreshTokenKey, value: refreshToken),
-      _storage.write(key: _userIdKey, value: userId),
-      _storage.write(key: _userRoleKey, value: userRole),
-      if (userEmail != null) _storage.write(key: _userEmailKey, value: userEmail),
+      _storage.write(
+        key: _accessTokenKey,
+        value: accessToken,
+        aOptions: _defaultAndroidOptions,
+        iOptions: _defaultIOSOptions,
+      ),
+      _storage.write(
+        key: _refreshTokenKey,
+        value: refreshToken,
+        aOptions: _defaultAndroidOptions,
+        iOptions: _defaultIOSOptions,
+      ),
+      _storage.write(
+        key: _userIdKey,
+        value: userId,
+        aOptions: _defaultAndroidOptions,
+        iOptions: _defaultIOSOptions,
+      ),
+      _storage.write(
+        key: _userRoleKey,
+        value: userRole,
+        aOptions: _defaultAndroidOptions,
+        iOptions: _defaultIOSOptions,
+      ),
+      if (userEmail != null)
+        _storage.write(
+          key: _userEmailKey,
+          value: userEmail,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
     ]);
   }
 
@@ -48,7 +92,11 @@ class SecureStorageService {
     if (_cachedAccessToken != null && _cachedAccessToken!.isNotEmpty) {
       return _cachedAccessToken;
     }
-    final token = await _storage.read(key: _accessTokenKey);
+    final token = await _storage.read(
+      key: _accessTokenKey,
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
     _cachedAccessToken = token;
     return token;
   }
@@ -58,7 +106,11 @@ class SecureStorageService {
     if (_cachedRefreshToken != null && _cachedRefreshToken!.isNotEmpty) {
       return _cachedRefreshToken;
     }
-    final token = await _storage.read(key: _refreshTokenKey);
+    final token = await _storage.read(
+      key: _refreshTokenKey,
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
     _cachedRefreshToken = token;
     return token;
   }
@@ -68,7 +120,11 @@ class SecureStorageService {
     if (_cachedUserId != null && _cachedUserId!.isNotEmpty) {
       return _cachedUserId;
     }
-    final id = await _storage.read(key: _userIdKey);
+    final id = await _storage.read(
+      key: _userIdKey,
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
     _cachedUserId = id;
     return id;
   }
@@ -78,7 +134,11 @@ class SecureStorageService {
     if (_cachedUserRole != null && _cachedUserRole!.isNotEmpty) {
       return _cachedUserRole;
     }
-    final role = await _storage.read(key: _userRoleKey);
+    final role = await _storage.read(
+      key: _userRoleKey,
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
     _cachedUserRole = role;
     return role;
   }
@@ -88,28 +148,60 @@ class SecureStorageService {
     if (_cachedUserEmail != null && _cachedUserEmail!.isNotEmpty) {
       return _cachedUserEmail;
     }
-    final email = await _storage.read(key: _userEmailKey);
+    final email = await _storage.read(
+      key: _userEmailKey,
+      aOptions: _defaultAndroidOptions,
+      iOptions: _defaultIOSOptions,
+    );
     _cachedUserEmail = email;
     return email;
   }
 
-  /// Clears the token store on logout or session expiration.
-  Future<void> clearSession() async {
+  /// Clear all static in-memory caches.
+  static void clearStaticCaches() {
     _cachedAccessToken = null;
     _cachedRefreshToken = null;
     _cachedUserId = null;
     _cachedUserRole = null;
     _cachedUserEmail = null;
+  }
+
+  /// Clears the token store on logout or session expiration.
+  Future<void> clearSession() async {
+    clearStaticCaches();
 
     try {
-      await _storage.deleteAll();
+      await _storage.deleteAll(
+        aOptions: _defaultAndroidOptions,
+        iOptions: _defaultIOSOptions,
+      );
     } catch (_) {
       await Future.wait([
-        _storage.delete(key: _accessTokenKey),
-        _storage.delete(key: _refreshTokenKey),
-        _storage.delete(key: _userIdKey),
-        _storage.delete(key: _userRoleKey),
-        _storage.delete(key: _userEmailKey),
+        _storage.delete(
+          key: _accessTokenKey,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
+        _storage.delete(
+          key: _refreshTokenKey,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
+        _storage.delete(
+          key: _userIdKey,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
+        _storage.delete(
+          key: _userRoleKey,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
+        _storage.delete(
+          key: _userEmailKey,
+          aOptions: _defaultAndroidOptions,
+          iOptions: _defaultIOSOptions,
+        ),
       ]);
     }
   }

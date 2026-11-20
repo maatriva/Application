@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,16 +34,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _showServerConfigDialog(BuildContext context) {
+    if (!kDebugMode) return;
     final controller = TextEditingController(text: ApiConfig.baseUrl);
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
         title: Row(
           children: [
             Icon(Icons.dns_rounded, color: AppColors.primary, size: 24.r),
             SizedBox(width: 8.w),
-            Text('Server IP / URL', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18.sp)),
+            Text(
+              'Server IP / URL',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.bold,
+                fontSize: 18.sp,
+              ),
+            ),
           ],
         ),
         content: Column(
@@ -51,7 +61,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           children: [
             Text(
               'Active Base URL:\n${ApiConfig.baseUrl}',
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
             ),
             SizedBox(height: 12.h),
             Text(
@@ -63,8 +77,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               controller: controller,
               decoration: InputDecoration(
                 hintText: 'http://10.63.127.227:3000',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
-                contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12.w,
+                  vertical: 10.h,
+                ),
               ),
               keyboardType: TextInputType.url,
             ),
@@ -80,7 +99,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Navigator.pop(dialogCtx);
                 setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Server URL reset to default LAN IP.')),
+                  const SnackBar(
+                    content: Text('Server URL reset to default LAN IP.'),
+                  ),
                 );
               }
             },
@@ -89,7 +110,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
             ),
             onPressed: () async {
               final newUrl = controller.text.trim();
@@ -101,7 +124,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Navigator.pop(dialogCtx);
                   setState(() {});
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Server URL set to ${ApiConfig.baseUrl}')),
+                    SnackBar(
+                      content: Text('Server URL set to ${ApiConfig.baseUrl}'),
+                    ),
                   );
                 }
               }
@@ -114,7 +139,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _onLogin() async {
-    final isAuthLoading = ref.read(authNotifierProvider).status == AuthStatus.loading;
+    final isAuthLoading =
+        ref.read(authNotifierProvider).status == AuthStatus.loading;
     final isOnboardingLoading = ref.read(onboardingProvider).isLoading;
     if (_isSubmitting || isAuthLoading || isOnboardingLoading) return;
 
@@ -126,7 +152,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       FocusScope.of(context).unfocus();
 
       try {
-        await ref.read(authNotifierProvider.notifier).login(
+        await ref
+            .read(authNotifierProvider.notifier)
+            .login(
               email: _emailController.text.trim(),
               password: _passwordController.text,
             );
@@ -144,9 +172,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
     final onboardingState = ref.watch(onboardingProvider);
-    final isLoading = _isSubmitting ||
+    final isLoading =
+        _isSubmitting ||
         authState.status == AuthStatus.loading ||
-        (authState.status == AuthStatus.authenticated && onboardingState.isLoading);
+        (authState.status == AuthStatus.authenticated &&
+            onboardingState.isLoading);
 
     // Listen for authentication errors and display in SnackBar
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
@@ -155,7 +185,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           SnackBar(
             content: Row(
               children: [
-                Icon(Icons.error_outline_rounded, color: Colors.white, size: 24.r),
+                Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 24.r,
+                ),
                 SizedBox(width: 12.w),
                 Expanded(
                   child: Text(
@@ -182,46 +216,57 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.background, // Soft Light Aqua Canvas (0xFFEBF7F8)
+      backgroundColor:
+          AppColors.background, // Soft Light Aqua Canvas (0xFFEBF7F8)
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Server IP Config Button
-              Align(
-                alignment: Alignment.topRight,
-                child: InkWell(
-                  onTap: () => _showServerConfigDialog(context),
-                  borderRadius: BorderRadius.circular(20.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.dns_rounded, size: 14.r, color: AppColors.primary),
-                        SizedBox(width: 6.w),
-                        Text(
-                          'Server IP',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w600,
+              // Server IP Config Button (Debug builds only)
+              if (kDebugMode) ...[
+                Align(
+                  alignment: Alignment.topRight,
+                  child: InkWell(
+                    onTap: () => _showServerConfigDialog(context),
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.dns_rounded,
+                            size: 14.r,
                             color: AppColors.primary,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 6.w),
+                          Text(
+                            'Server IP',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-
-              SizedBox(height: 6.h),
+                SizedBox(height: 6.h),
+              ],
 
               // =================================================================
               // 1. BRANDING HEADER (Logo + Title)
@@ -245,6 +290,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Image.asset(
                         'assets/images/MaatrivaFavicon.png',
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.child_care_rounded,
+                          color: AppColors.primary,
+                          size: 28.r,
+                        ),
                       ),
                     ),
                   ),
@@ -379,7 +429,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               _obscurePassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
-                              color: AppColors.textSecondary.withValues(alpha: 0.7),
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.7,
+                              ),
                               size: 20.r,
                             ),
                           ),
@@ -393,12 +445,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Please contact your administrator to reset password.'),
+                                content: Text(
+                                  'Please contact your administrator to reset password.',
+                                ),
                               ),
                             );
                           },
                           style: TextButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 0),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 6.h,
+                              horizontal: 0,
+                            ),
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
@@ -422,13 +479,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         width: double.infinity,
                         height: 52.h,
                         decoration: BoxDecoration(
-                          gradient: isLoading ? null : AppColors.primaryGradient,
+                          gradient: isLoading
+                              ? null
+                              : AppColors.primaryGradient,
                           borderRadius: BorderRadius.circular(26.r),
                           boxShadow: isLoading
                               ? null
                               : [
                                   BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.3),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.3,
+                                    ),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -442,7 +503,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(26.r),
                             ),
-                            disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
+                            disabledBackgroundColor: AppColors.primary
+                                .withValues(alpha: 0.4),
                           ),
                           child: isLoading
                               ? Row(
@@ -506,7 +568,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label: 'Google',
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Google Sign-In is managed via your account email.')),
+                        const SnackBar(
+                          content: Text(
+                            'Google Sign-In is managed via your account email.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -517,7 +583,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label: 'Apple',
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Apple Sign-In is managed via your account email.')),
+                        const SnackBar(
+                          content: Text(
+                            'Apple Sign-In is managed via your account email.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -541,7 +611,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: isLoading ? null : () => context.go(AppRoutes.register),
+                    onTap: isLoading
+                        ? null
+                        : () => context.go(AppRoutes.register),
                     child: Text(
                       'Create Account',
                       style: GoogleFonts.plusJakartaSans(
@@ -579,10 +651,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }) {
     return InputDecoration(
       isDense: true,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 13.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
       hintText: hintText,
       hintStyle: GoogleFonts.plusJakartaSans(
         fontSize: 13.sp,
@@ -602,10 +671,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18.r),
-        borderSide: const BorderSide(
-          color: AppColors.primary,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorStyle: GoogleFonts.plusJakartaSans(
         fontSize: 11.sp,

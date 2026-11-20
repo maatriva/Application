@@ -31,6 +31,11 @@ class SplashScreen extends StatelessWidget {
                 child: Image.asset(
                   'assets/images/MaatrivaFavicon.png',
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.child_care_rounded,
+                    color: AppColors.primary,
+                    size: 48,
+                  ),
                 ),
               ),
             ),

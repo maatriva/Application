@@ -48,15 +48,19 @@ class _CameraCardState extends ConsumerState<CameraCard> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final canViewLiveVideo = !isCaregiver || (perms['live_video'] == true || perms['camera_snapshot'] == true);
+    final hasCameraAccess =
+        !isCaregiver ||
+        (perms['live_video'] == true ||
+            perms['camera_snapshot'] == true ||
+            perms['canViewCamera'] == true);
 
-    if (!canViewLiveVideo) {
+    if (!hasCameraAccess) {
       return Container(
         width: double.infinity,
         height: 230,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          color: const Color(0xFF173A70),
+          color: const Color(0xFF130924),
           boxShadow: AppColors.softShadow,
         ),
         padding: const EdgeInsets.all(20),
@@ -64,10 +68,14 @@ class _CameraCardState extends ConsumerState<CameraCard> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.videocam_off_outlined, color: Colors.orangeAccent, size: 36),
+              const Icon(
+                Icons.videocam_off_outlined,
+                color: Colors.orangeAccent,
+                size: 36,
+              ),
               const SizedBox(height: 10),
               Text(
-                'Access Restricted',
+                'Camera Access Required',
                 style: GoogleFonts.outfit(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -76,10 +84,10 @@ class _CameraCardState extends ConsumerState<CameraCard> {
               ),
               const SizedBox(height: 6),
               Text(
-                'You are not authorised to access this section.\nPlease ask the parent to enable access.',
+                'Ask the parent for camera access',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
+                  fontSize: 13,
                   color: Colors.white70,
                 ),
               ),
@@ -97,7 +105,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
     final babyId = baby?.id;
     final babyName = baby?.name ?? 'Baby';
 
-    // Auto-connect stream if disconnected and baby ID is available
+    // Auto-connect stream if disconnected, baby ID is available, and user has permission
     if (babyId != null && babyId.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -115,8 +123,12 @@ class _CameraCardState extends ConsumerState<CameraCard> {
     final humidityVal = telemetryMap?['humidity']?.value;
     final sleepStageStr = telemetryMap?['sleep_stage']?.unit ?? 'Asleep';
 
-    final tempText = roomTempVal != null ? '${roomTempVal.toStringAsFixed(1)}°C' : '22.4°C';
-    final humidityText = humidityVal != null ? '${humidityVal.toInt()}%' : '55%';
+    final tempText = roomTempVal != null
+        ? '${roomTempVal.toStringAsFixed(1)}°C'
+        : '22.4°C';
+    final humidityText = humidityVal != null
+        ? '${humidityVal.toInt()}%'
+        : '55%';
 
     return Container(
       width: double.infinity,
@@ -200,7 +212,10 @@ class _CameraCardState extends ConsumerState<CameraCard> {
               left: 14,
               top: 34,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFD32F2F),
                   borderRadius: BorderRadius.circular(12),
@@ -384,7 +399,11 @@ class _CameraCardState extends ConsumerState<CameraCard> {
     );
   }
 
-  Widget _buildVideoFeed(WebrtcState webrtcState, WebrtcNotifier webrtcNotifier, String? babyId) {
+  Widget _buildVideoFeed(
+    WebrtcState webrtcState,
+    WebrtcNotifier webrtcNotifier,
+    String? babyId,
+  ) {
     switch (webrtcState.status) {
       case WebrtcStatus.streaming:
         return RTCVideoView(
@@ -439,23 +458,29 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 const SizedBox(height: 4),
                 const Text(
                   'Auto-checking camera connection...',
-                  style: TextStyle(
-                    color: Colors.white30,
-                    fontSize: 10,
-                  ),
+                  style: TextStyle(color: Colors.white30, fontSize: 10),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
-                  onPressed: () => webrtcNotifier.reconnectStream(babyId: babyId),
+                  onPressed: () =>
+                      webrtcNotifier.reconnectStream(babyId: babyId),
                   icon: const Icon(Icons.refresh_rounded, size: 14),
-                  label: const Text('Reconnect Camera', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'Reconnect Camera',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                 ),
               ],
@@ -487,26 +512,32 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 const SizedBox(height: 4),
                 Text(
                   webrtcState.errorMessage ?? 'Reconnecting automatically...',
-                  style: const TextStyle(
-                    color: Colors.white38,
-                    fontSize: 10,
-                  ),
+                  style: const TextStyle(color: Colors.white38, fontSize: 10),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
-                  onPressed: () => webrtcNotifier.reconnectStream(babyId: babyId),
+                  onPressed: () =>
+                      webrtcNotifier.reconnectStream(babyId: babyId),
                   icon: const Icon(Icons.refresh_rounded, size: 14),
-                  label: const Text('Retry Connection', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'Retry Connection',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.redAccent,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                 ),
               ],
@@ -516,7 +547,6 @@ class _CameraCardState extends ConsumerState<CameraCard> {
       case WebrtcStatus.disconnected:
         // Mock placeholder display
         return Image.network(
-
           'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
@@ -555,14 +585,15 @@ class FullscreenVideoPage extends ConsumerWidget {
               child: webrtcState.status == WebrtcStatus.streaming
                   ? RTCVideoView(
                       webrtcNotifier.videoRenderer,
-                      objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
+                      objectFit:
+                          RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
                     )
                   : const Center(
                       child: CircularProgressIndicator(color: Colors.white),
                     ),
             ),
           ),
-          
+
           // HUD Close button
           Positioned(
             top: 40,
@@ -604,7 +635,10 @@ class FullscreenVideoPage extends ConsumerWidget {
                   backgroundColor: Colors.black54,
                   radius: 28,
                   child: IconButton(
-                    icon: const Icon(Icons.fullscreen_exit_rounded, color: Colors.white),
+                    icon: const Icon(
+                      Icons.fullscreen_exit_rounded,
+                      color: Colors.white,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),

@@ -1,4 +1,5 @@
-   import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,17 +12,17 @@ import 'routes/app_routes.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  
-  final savedCustomUrl = prefs.getString('custom_base_url');
-  if (savedCustomUrl != null && savedCustomUrl.isNotEmpty) {
-    ApiConfig.setCustomBaseUrl(savedCustomUrl);
+
+  if (kDebugMode) {
+    final savedCustomUrl = prefs.getString('custom_base_url');
+    if (savedCustomUrl != null && savedCustomUrl.isNotEmpty) {
+      ApiConfig.setCustomBaseUrl(savedCustomUrl);
+    }
   }
-  
+
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const MaatrivaApp(),
     ),
   );
