@@ -13,6 +13,7 @@ import '../../shared/models/user_session.dart';
 import 'iot_device_repository.dart';
 import 'websocket_service.dart';
 import 'webrtc_service.dart';
+import 'notification_service.dart';
 
 // Feature Providers
 import '../../features/music/providers/music_provider.dart';
@@ -119,6 +120,13 @@ final caregiverSessionExpiryProvider = StateProvider<DateTime?>((ref) {
 final apiClientProvider = Provider<ApiClient>((ref) {
   final secureStorage = ref.watch(secureStorageServiceProvider);
   return ApiClient(baseUrl: AppConfig.apiBaseUrl, secureStorage: secureStorage);
+});
+
+// NotificationService provider
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  final service = NotificationService();
+  service.initialize();
+  return service;
 });
 
 // WebSocketService provider

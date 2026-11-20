@@ -444,13 +444,20 @@ class ApiClient {
     }
   }
 
-  Future<dynamic> delete(String path, {bool requireAuth = true}) async {
+  Future<dynamic> delete(
+    String path, {
+    dynamic body,
+    Map<String, dynamic>? queryParameters,
+    bool requireAuth = true,
+  }) async {
     try {
       if (path != '/health') {
         await ensureBackendReady();
       }
       final response = await _dio.delete(
         path,
+        data: body,
+        queryParameters: queryParameters,
         options: Options(extra: {'requireAuth': requireAuth}),
       );
       return response.data;

@@ -17,10 +17,7 @@ class AppLog {
   );
 
   static final RegExp _passwordRegex = RegExp(
-    r'("?password"?\s*[:=]\s*)"([^"]+)"|("?password"?\s*[:=]\s*)'
-    '([^'
-    ']+)'
-    '|("?password"?\s*[:=]\s*)([^\s,;&]+)',
+    r'("?password"?\s*[:=]\s*)[^\s,;&]+',
     caseSensitive: false,
   );
 

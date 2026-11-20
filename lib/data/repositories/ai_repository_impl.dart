@@ -24,9 +24,11 @@ class AiRepositoryImpl implements AiRepository {
         return null;
       }
 
-      final score = responseMap['score'] as int? ?? 90;
-      final status = responseMap['status'] as String? ?? 'Excellent';
+      final score = responseMap['score'] as int? ?? 0;
+      final status = responseMap['status'] as String? ?? '';
       final aiSummary = responseMap['aiSummary'] as String? ?? '';
+      final disclaimer = responseMap['disclaimer'] as String? ??
+          'AI reports are informational and do not constitute medical advice. Parents should contact a pediatrician or emergency services if concerned.';
 
       // Parse Metrics
       final metricsList = responseMap['metrics'] as List? ?? [];
@@ -106,6 +108,7 @@ class AiRepositoryImpl implements AiRepository {
         score: score,
         status: status,
         aiSummary: aiSummary,
+        disclaimer: disclaimer,
         metrics: metrics,
         insights: insights,
         alerts: alerts,

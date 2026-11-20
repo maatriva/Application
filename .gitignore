@@ -31,6 +31,12 @@ backend/uploads/recordings/*
 *.jks
 local.properties
 
+# Firebase & Cloud Credentials
+*google-services.json
+*GoogleService-Info.plist
+*firebase-service-account*.json
+*service-account*.json
+
 # OS Caches
 .DS_Store
 Thumbs.db

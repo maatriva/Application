@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/models/models.dart';
+import '../../../../domain/repositories/alert_repository.dart';
 import '../../../../core/services/websocket_service.dart';
 import '../../../../core/services/providers.dart';
 
@@ -66,19 +67,59 @@ class NotificationsState {
 
 class NotificationsNotifier extends StateNotifier<NotificationsState> {
   final WebSocketService _wsService;
+  final AlertRepository? _alertRepo;
   StreamSubscription? _alertSubscription;
 
-  NotificationsNotifier({required WebSocketService wsService})
-    : _wsService = wsService,
-      super(
-        const NotificationsState(
-          notifications: [],
-          selectedCategory: 'All',
-          searchQuery: '',
-          isLoading: false,
-        ),
-      ) {
+  NotificationsNotifier({
+    required WebSocketService wsService,
+    AlertRepository? alertRepo,
+  })  : _wsService = wsService,
+        _alertRepo = alertRepo,
+        super(
+          const NotificationsState(
+            notifications: [],
+            selectedCategory: 'All',
+            searchQuery: '',
+            isLoading: false,
+          ),
+        ) {
     _subscribeToAlerts();
+    fetchAlerts();
+  }
+
+  Future<void> fetchAlerts() async {
+    if (_alertRepo == null) return;
+    try {
+      state = state.copyWith(isLoading: true);
+      final rawAlerts = await _alertRepo.getAlerts();
+      final mapped = rawAlerts.map((alert) {
+        return NotificationModel(
+          id: alert.id,
+          title: alert.type.toUpperCase() == 'CRY_DETECTED'
+              ? 'Baby Cry Detected'
+              : 'Alert: ${alert.type.toUpperCase().replaceAll('_', ' ')}',
+          description: alert.message,
+          timestamp: alert.timestamp,
+          isRead: alert.acknowledged,
+          category: _mapTypeToCategory(alert.type),
+          priority: _mapSeverityToPriority(alert.severity),
+          deviceResponsible: 'Smart Cradle',
+          sensorResponsible: alert.type,
+          detailedExplanation: alert.message,
+          recommendedAction: 'Please check the cradle and baby immediately.',
+          aiInsight: alert.value != null && alert.thresholdLimit != null
+              ? 'Alert metric for ${alert.type} reached ${alert.value}, breaching safe threshold ${alert.thresholdLimit}.'
+              : 'Immediate caregiver check-in is recommended.',
+        );
+      }).toList();
+
+      state = state.copyWith(
+        notifications: mapped,
+        isLoading: false,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   void _subscribeToAlerts() {
@@ -227,6 +268,9 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
         return n;
       }).toList(),
     );
+    try {
+      _alertRepo?.markAsRead(id);
+    } catch (_) {}
   }
 
   void markAsUnread(String id) {
@@ -252,6 +296,9 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     state = state.copyWith(
       notifications: state.notifications.where((n) => n.id != id).toList(),
     );
+    try {
+      _alertRepo?.deleteAlert(id);
+    } catch (_) {}
   }
 
   void setCategory(String category) {
@@ -276,5 +323,6 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
 final notificationsProvider =
     StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
       final wsService = ref.watch(webSocketServiceProvider);
-      return NotificationsNotifier(wsService: wsService);
+      final alertRepo = ref.watch(alertRepositoryProvider);
+      return NotificationsNotifier(wsService: wsService, alertRepo: alertRepo);
     });

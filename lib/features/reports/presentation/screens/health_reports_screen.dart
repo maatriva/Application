@@ -295,6 +295,56 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
             // Filter Tabs
             const ReportFilterTabs(),
 
+            // Prominent Medical Safety Disclaimer
+            if (report.disclaimer != null && report.disclaimer!.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0F4FF),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFD0DCFF)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.medical_information_outlined,
+                        color: Color(0xFF2962FF),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Medical Disclaimer',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1A237E),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              report.disclaimer!,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF283593),
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
             // Health Score Card
             HealthScoreCard(
               score: report.score,

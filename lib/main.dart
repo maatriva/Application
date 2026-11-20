@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +7,26 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/config/api_config.dart';
+import 'core/services/notification_service.dart';
 import 'core/services/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/app_log.dart';
 import 'routes/app_routes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase inside try/catch. The app must still run if Firebase is not configured.
+  try {
+    await Firebase.initializeApp();
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    AppLog.w(
+      'Firebase initialization skipped or unconfigured: $e',
+      tag: 'Firebase',
+    );
+  }
+
   final prefs = await SharedPreferences.getInstance();
 
   if (kDebugMode) {

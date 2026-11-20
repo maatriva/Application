@@ -107,6 +107,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         }
 
         _loadProfileInBackground();
+      _registerPushTokenInBackground();
+        _registerPushTokenInBackground();
       } else {
         debugPrint('[AUTH] No stored user session found. State -> unauthenticated.');
         if (mounted) {
@@ -185,6 +187,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
 
       _loadProfileInBackground();
+      _registerPushTokenInBackground();
+      _registerPushTokenInBackground();
     } on ApiException catch (e) {
       debugPrint('[AUTH] Login failed with ApiException: ${e.message} (status: ${e.statusCode})');
       if (mounted) {
@@ -273,6 +277,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } catch (_) {}
 
       _loadProfileInBackground();
+      _registerPushTokenInBackground();
     } on ApiException catch (e) {
       debugPrint('[AUTH] Registration failed with ApiException: ${e.message}');
       if (mounted) {
@@ -305,6 +310,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
         logout();
       }
     });
+  }
+
+  void _registerPushTokenInBackground() {
+    try {
+      final notifService = _ref.read(notificationServiceProvider);
+      final client = _ref.read(apiClientProvider);
+      unawaited(notifService.registerTokenWithBackend(client));
+    } catch (_) {}
   }
 
   DateTime? _lastCaregiverCheckTime;
@@ -449,6 +462,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     // 1. Immediately update auth state to unauthenticated so GoRouter redirects instantly
     state = AuthState.unauthenticated();
+
+    // Delete push notification registration token from backend
+    try {
+      final notifService = _ref.read(notificationServiceProvider);
+      final client = _ref.read(apiClientProvider);
+      unawaited(notifService.deleteTokenFromBackend(client));
+    } catch (_) {}
 
     // 2. Disconnect WebSocket and clear local cache & memory providers
     try {

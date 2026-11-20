@@ -53,80 +53,28 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
   }
 
-  void _showCheckoutDialog(double total) {
+  void _showCheckoutUnavailableNotice() {
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28.r),
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Row(
+          children: [
+            const Icon(Icons.info_outline_rounded, color: AppColors.primary),
+            SizedBox(width: 8.w),
+            const Text('Checkout Unavailable'),
+          ],
         ),
-        child: Padding(
-          padding: EdgeInsets.all(24.r),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72.w,
-                height: 72.h,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE3F5EE),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF109F6E),
-                    size: 40,
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              Text(
-                'Order Placed Successfully!',
-                style: GoogleFonts.playfairDisplay(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'Thank you for shopping with Maatriva. Your total of \$${total.toStringAsFixed(2)} has been processed. We will monitor your nursery setup and shipping detail.',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    ref.read(shopProvider.notifier).clearCart();
-                    Navigator.pop(context); // Close dialog
-                    context.pop(); // Go back to shop catalog
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                  ),
-                  child: const Text(
-                    'Back to Shop',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
+        content: const Text(
+          'In-app purchasing is currently disabled pending payment gateway certification. No orders or payments can be processed at this time.',
+          style: TextStyle(height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -393,7 +341,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () => _showCheckoutDialog(total),
+                            onPressed: _showCheckoutUnavailableNotice,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,

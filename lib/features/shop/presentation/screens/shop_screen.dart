@@ -14,6 +14,7 @@ import '../../provider/shop_provider.dart';
 import '../../domain/product.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:maatriva/core/config/app_config.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:maatriva/shared/models/user_session.dart';
@@ -43,6 +44,90 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       return CaretakerAccessRestrictedWidget.restricted(
         sectionName: 'Shop',
         tabIndex: 4,
+      );
+    }
+
+    if (!AppConfig.enableShop) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: const ShopHeader(),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32.w),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 80.w,
+                  height: 80.w,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF3EDFA),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.storefront_rounded,
+                      size: 40,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3EDFA),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'COMING SOON',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.0,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Text(
+                  'Maatriva Nursery Store',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.playfairDisplay(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  'We are currently curating certified smart cradle accessories, pediatric organic bedding, and replacement sensor modules.\n\nIn-app purchasing will be unlocked as soon as our authorized payment gateway is certified.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+                SizedBox(height: 28.h),
+                ElevatedButton.icon(
+                  onPressed: () => context.go('/'),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                  label: const Text('Back to Dashboard'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: const BottomNavigation(currentIndex: -1),
       );
     }
 
