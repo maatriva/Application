@@ -14,6 +14,7 @@ class CacheService {
   static const String _userProfileKey = 'maatriva_cache_user_profile';
   static const String _selectedBabyIdKey = 'maatriva_cache_selected_baby_id';
   static const String _themeModeKey = 'maatriva_cache_theme_mode';
+  static const String _reduceMotionKey = 'maatriva_cache_reduce_motion';
 
   /// Save latest telemetry payload map for a device.
   Future<void> cacheVitals(
@@ -91,6 +92,16 @@ class CacheService {
   /// Retrieve cached theme mode preference.
   String? getCachedThemeMode() {
     return _prefs.getString(_themeModeKey);
+  }
+
+  /// Cache reduce motion preference.
+  Future<void> cacheReduceMotion(bool reduceMotion) async {
+    await _prefs.setBool(_reduceMotionKey, reduceMotion);
+  }
+
+  /// Retrieve cached reduce motion preference. Returns null if not explicitly set.
+  bool? getCachedReduceMotion() {
+    return _prefs.getBool(_reduceMotionKey);
   }
 
   /// Cache list of alerts.

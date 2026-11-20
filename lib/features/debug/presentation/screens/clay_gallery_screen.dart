@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/clay_theme.dart';
 import '../../../../core/theme/clay_typography.dart';
 import '../../../../core/theme/theme_mode_provider.dart';
-import '../../../../shared/clay/clay_card.dart';
-import '../../../../shared/clay/clay_button.dart';
-import '../../../../shared/clay/clay_badge.dart';
-import '../../../../shared/clay/celestial_elements.dart';
+import '../../../../core/theme/motion_provider.dart';
+import '../../../../shared/widgets/clay/clay.dart';
+import '../../../../shared/models/baby_profile.dart';
+import '../../../../features/dashboard/presentation/widgets/baby_status_hero_card.dart';
 
 /// Debug-only widget gallery demonstrating all components, tokens, typography scales,
 /// accessibility pairings, and celestial nursery sculptures in both Dawn Clay and Moonlit Nursery themes.
@@ -20,12 +20,23 @@ class ClayGalleryScreen extends ConsumerStatefulWidget {
 class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
   double _textScale = 1.0;
   bool _isLoadingButton = false;
-  int _cardTapCount = 0;
+  bool _demoToggleValue = true;
+  double _demoSliderValue = 0.65;
+  int _selectedChipIndex = 0;
+  int _bottomNavIndex = 0;
+  final TextEditingController _textController = TextEditingController(text: 'Baby Arya');
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final clay = ClayTheme.of(context);
     final themeMode = ref.watch(themeModeProvider);
+    final reduceMotion = ref.watch(reduceMotionProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return MediaQuery(
@@ -34,10 +45,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: clay.backgroundGradient,
-          ),
+        body: CelestialBackground(
           child: SafeArea(
             child: CustomScrollView(
               slivers: [
@@ -70,40 +78,56 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   padding: const EdgeInsets.all(ClayGeometry.space16),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      // 1. Theme Mode Switcher
-                      _buildThemeSelector(clay, themeMode),
+                      // 1. Theme & Accessibility Settings
+                      _buildThemeAndMotionSettings(clay, themeMode, reduceMotion),
                       const SizedBox(height: ClayGeometry.space24),
 
-                      // 2. Celestial Nursery Sculpture Showcase
-                      _buildCelestialSculpturesSection(clay, isDark),
+                      // 2. Baby Moon Hero Card (3D Tilt)
+                      _buildHeroCardSection(clay),
                       const SizedBox(height: ClayGeometry.space24),
 
-                      // 3. Typography & Text Scaling
+                      // 3. Floating Clay & Celestial Sculptures
+                      _buildFloatingClaySection(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 4. Procedural Nursery Illustrations
+                      _buildProceduralIllustrationsSection(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 5. Typography & Text Scaling
                       _buildTypographySection(clay),
-                      const SizedBox(height: ClayGeometry.space24),
-
-                      // 4. Color Palette & WCAG Contrast Tokens
-                      _buildColorTokensSection(clay, isDark),
-                      const SizedBox(height: ClayGeometry.space24),
-
-                      // 5. Geometry & Spacing Rules
-                      _buildGeometrySection(clay),
                       const SizedBox(height: ClayGeometry.space24),
 
                       // 6. Clay Buttons
                       _buildButtonsSection(clay),
                       const SizedBox(height: ClayGeometry.space24),
 
-                      // 7. Clay Badges & Status Chips
-                      _buildBadgesSection(clay),
+                      // 7. Interactive Toggles, Sliders & Progress Rings
+                      _buildControlsSection(clay),
                       const SizedBox(height: ClayGeometry.space24),
 
-                      // 8. Clay Cards & Interactive Containers
-                      _buildCardsSection(clay),
+                      // 8. Clay Chips & Icon Bubbles
+                      _buildChipsAndBubblesSection(clay),
                       const SizedBox(height: ClayGeometry.space24),
 
-                      // 9. Modal Bottom Sheet (32dp)
+                      // 9. Clay Text Field
+                      _buildTextFieldSection(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 10. Clay Skeleton Loaders
+                      _buildSkeletonSection(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 11. Milestone Celebrations
+                      _buildMilestoneSection(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 12. Clay Bottom Sheet (32dp)
                       _buildBottomSheetDemo(clay),
+                      const SizedBox(height: ClayGeometry.space24),
+
+                      // 13. Clay Bottom Nav Bar
+                      _buildBottomNavSection(clay),
                       const SizedBox(height: ClayGeometry.space32),
                     ]),
                   ),
@@ -116,27 +140,24 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     );
   }
 
-  Widget _buildThemeSelector(ClayTheme clay, ThemeMode currentMode) {
+  Widget _buildThemeAndMotionSettings(ClayTheme clay, ThemeMode currentMode, bool reduceMotion) {
     return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const ClayMoon(size: 32, showFace: false, showGlow: false),
+              const ClayIconBubble(
+                icon: Icon(Icons.palette_outlined, size: 22),
+              ),
               const SizedBox(width: ClayGeometry.space12),
               Expanded(
                 child: Text(
-                  'Theme Mode Selection',
+                  'Theme & Motion Settings',
                   style: ClayTypography.titleLarge(color: clay.textPrimary),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: ClayGeometry.space12),
-          Text(
-            'Switch dynamically between Dawn Clay (Light), Moonlit Nursery (Dark), and System default.',
-            style: ClayTypography.bodyMedium(color: clay.textSecondary),
           ),
           const SizedBox(height: ClayGeometry.space16),
           Row(
@@ -147,7 +168,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   label: 'Light',
                   variant: currentMode == ThemeMode.light
                       ? ClayButtonVariant.primary
-                      : ClayButtonVariant.outline,
+                      : ClayButtonVariant.ghost,
                   onPressed: () {
                     ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
                   },
@@ -160,7 +181,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   label: 'Dark',
                   variant: currentMode == ThemeMode.dark
                       ? ClayButtonVariant.primary
-                      : ClayButtonVariant.outline,
+                      : ClayButtonVariant.ghost,
                   onPressed: () {
                     ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
                   },
@@ -173,11 +194,39 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                   label: 'System',
                   variant: currentMode == ThemeMode.system
                       ? ClayButtonVariant.primary
-                      : ClayButtonVariant.outline,
+                      : ClayButtonVariant.ghost,
                   onPressed: () {
                     ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
                   },
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Reduce Motion (Accessibility)',
+                      style: ClayTypography.titleMedium(color: clay.textPrimary),
+                    ),
+                    Text(
+                      'Suppresses float, pulse, and particle motion',
+                      style: ClayTypography.bodySmall(color: clay.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: ClayGeometry.space12),
+              ClayToggle(
+                value: reduceMotion,
+                onChanged: (val) {
+                  ref.read(reduceMotionProvider.notifier).setReduceMotion(val);
+                },
               ),
             ],
           ),
@@ -186,52 +235,93 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     );
   }
 
-  Widget _buildCelestialSculpturesSection(ClayTheme clay, bool isDark) {
+  Widget _buildHeroCardSection(ClayTheme clay) {
+    final sampleBaby = BabyProfile(
+      id: 'baby-sample',
+      parentId: 'parent-demo',
+      name: 'Arya',
+      birthDate: DateTime.now().subtract(const Duration(days: 120)),
+      gender: 'female',
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'Baby Moon Hero (Drag for 3D Tilt)',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+        ),
+        BabyStatusHeroCard(
+          baby: sampleBaby,
+          onTap: () {},
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFloatingClaySection(ClayTheme clay) {
     return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Celestial Nursery Sculptures',
+            'Floating Clay (Idle Sine Bobbing & Oscillation)',
             style: ClayTypography.titleLarge(color: clay.textPrimary),
           ),
           const SizedBox(height: ClayGeometry.space8),
           Text(
-            'Hand-sculpted tactile nursery motifs with gentle contours, glows, and soft specular highlights.',
+            'Gentle 4–6s sine bob with rotational movement. Pauses on background and disables in Reduce Motion.',
             style: ClayTypography.bodyMedium(color: clay.textSecondary),
           ),
           const SizedBox(height: ClayGeometry.space24),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Column(
-                children: [
-                  const ClayMoon(size: 80, showGlow: true, showFace: true),
-                  const SizedBox(height: ClayGeometry.space8),
-                  Text('Clay Moon', style: ClayTypography.labelMedium(color: clay.textPrimary)),
-                ],
+              FloatingClay(
+                duration: Duration(seconds: 4),
+                child: ClayMoon(size: 64, showFace: true),
               ),
-              Column(
-                children: [
-                  const ClayCloud(width: 100, height: 60),
-                  const SizedBox(height: ClayGeometry.space8),
-                  Text('Clay Cloud', style: ClayTypography.labelMedium(color: clay.textPrimary)),
-                ],
+              FloatingClay(
+                duration: Duration(seconds: 5),
+                verticalDistance: 6,
+                child: ClayPlanet(size: 48),
               ),
-              Column(
-                children: [
-                  const ClayStar(size: 40, showGlow: true),
-                  const SizedBox(height: ClayGeometry.space8),
-                  Text('Clay Star', style: ClayTypography.labelMedium(color: clay.textPrimary)),
-                ],
+              FloatingClay(
+                duration: Duration(seconds: 6),
+                child: ClayLunaMascotIllustration(size: 64),
               ),
-              Column(
-                children: [
-                  const ClayPlanet(size: 48),
-                  const SizedBox(height: ClayGeometry.space8),
-                  Text('Clay Planet', style: ClayTypography.labelMedium(color: clay.textPrimary)),
-                ],
-              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProceduralIllustrationsSection(ClayTheme clay) {
+    return ClayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Procedural Nursery Illustrations',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+          const SizedBox(height: ClayGeometry.space8),
+          Text(
+            'GPU-rendered CustomPainters (0 asset MB). Vector sharp at all resolutions.',
+            style: ClayTypography.bodyMedium(color: clay.textSecondary),
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              ClayCradleIllustration(size: 56),
+              ClayBottleIllustration(size: 56),
+              ClayHeartIllustration(size: 52),
+              ClayMusicNoteIllustration(size: 52),
             ],
           ),
         ],
@@ -251,15 +341,15 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                 'Typography & Scaling',
                 style: ClayTypography.titleLarge(color: clay.textPrimary),
               ),
-              ClayBadge(
-                label: 'Scale: ${_textScale.toStringAsFixed(1)}x',
-                variant: ClayBadgeVariant.celestial,
+              ClayChip(
+                label: '${_textScale.toStringAsFixed(1)}x',
+                isSelected: true,
               ),
             ],
           ),
           const SizedBox(height: ClayGeometry.space8),
           Text(
-            'Headings set in Fredoka. Body copy set in Nunito (minimum 16sp). Supports up to 1.3x scale without overflow.',
+            'Headings set in Fredoka. Body copy set in Nunito (minimum 16sp).',
             style: ClayTypography.bodyMedium(color: clay.textSecondary),
           ),
           const SizedBox(height: ClayGeometry.space12),
@@ -275,126 +365,11 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
           const Divider(height: 24),
           Text('displayLarge (32sp)', style: ClayTypography.displayLarge(color: clay.textPrimary)),
           const SizedBox(height: ClayGeometry.space4),
-          Text('displayMedium (28sp)', style: ClayTypography.displayMedium(color: clay.textPrimary)),
-          const SizedBox(height: ClayGeometry.space4),
-          Text('headlineLarge (24sp)', style: ClayTypography.headlineLarge(color: clay.textPrimary)),
-          const SizedBox(height: ClayGeometry.space4),
           Text('headlineMedium (20sp)', style: ClayTypography.headlineMedium(color: clay.textPrimary)),
           const SizedBox(height: ClayGeometry.space4),
-          Text('titleLarge (18sp)', style: ClayTypography.titleLarge(color: clay.textPrimary)),
-          const SizedBox(height: ClayGeometry.space8),
-          Text('bodyLarge (17sp) - Baby Arya is sleeping soundly.', style: ClayTypography.bodyLarge(color: clay.textPrimary)),
+          Text('bodyLarge (17sp) - Baby is safe.', style: ClayTypography.bodyLarge(color: clay.textPrimary)),
           const SizedBox(height: ClayGeometry.space4),
-          Text('bodyMedium (16sp) - Room temperature 22.5°C, humidity 48%.', style: ClayTypography.bodyMedium(color: clay.textSecondary)),
-          const SizedBox(height: ClayGeometry.space4),
-          Text('bodySmall (16sp) - Last synchronized 2 minutes ago.', style: ClayTypography.bodySmall(color: clay.textSecondary)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildColorTokensSection(ClayTheme clay, bool isDark) {
-    return ClayCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'WCAG 2.1 AA Color & Contrast Tokens',
-            style: ClayTypography.titleLarge(color: clay.textPrimary),
-          ),
-          const SizedBox(height: ClayGeometry.space8),
-          Text(
-            'All text and surface combinations guarantee >= 4.5:1 for standard text and >= 3.0:1 for large elements.',
-            style: ClayTypography.bodyMedium(color: clay.textSecondary),
-          ),
-          const SizedBox(height: ClayGeometry.space16),
-          Wrap(
-            spacing: ClayGeometry.space8,
-            runSpacing: ClayGeometry.space8,
-            children: [
-              _buildColorSwatch('Primary', clay.primary, isDark ? '10.2:1' : '6.1:1', true),
-              _buildColorSwatch('Secondary', clay.secondary, 'AA Pass', true),
-              _buildColorSwatch('Moon Gold', clay.moonGold, 'AA Pass', true),
-              _buildColorSwatch('Success', clay.textSuccess, '5.2:1', true),
-              _buildColorSwatch('Warning', clay.textWarning, '5.4:1', true),
-              _buildColorSwatch('Danger', clay.textDanger, '4.8:1', true),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildColorSwatch(String name, Color color, String ratio, bool passes) {
-    return Container(
-      width: 105,
-      padding: const EdgeInsets.all(ClayGeometry.space8),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.35),
-            offset: const Offset(1, 3),
-            blurRadius: 6,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            name,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF14112B),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            ratio,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF2E2A5C),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGeometrySection(ClayTheme clay) {
-    return ClayCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Geometry & Accessibility Specs',
-            style: ClayTypography.titleLarge(color: clay.textPrimary),
-          ),
-          const SizedBox(height: ClayGeometry.space12),
-          _buildSpecRow('Card Radius', '28 dp', clay),
-          _buildSpecRow('Button Radius', '24 dp', clay),
-          _buildSpecRow('Chip / Badge Radius', '999 dp (Stadium)', clay),
-          _buildSpecRow('Bottom Sheet Top Radius', '32 dp', clay),
-          _buildSpecRow('Min Touch Target', '>= 48 x 48 dp', clay),
-          _buildSpecRow('Spacing Scale', '4, 8, 12, 16, 24, 32 dp', clay),
-          _buildSpecRow('Body Font Minimum', '16 sp (WCAG AA)', clay),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSpecRow(String label, String value, ClayTheme clay) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: ClayTypography.bodyMedium(color: clay.textSecondary)),
-          ClayBadge(label: value, variant: ClayBadgeVariant.neutral),
+          Text('bodyMedium (16sp) - Room temp 22°C.', style: ClayTypography.bodyMedium(color: clay.textSecondary)),
         ],
       ),
     );
@@ -416,7 +391,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 label: _isLoadingButton ? 'Stop' : 'Toggle Load',
-                variant: ClayButtonVariant.outline,
+                variant: ClayButtonVariant.ghost,
                 onPressed: () => setState(() => _isLoadingButton = !_isLoadingButton),
               ),
             ],
@@ -425,7 +400,7 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
           ClayButton(
             width: double.infinity,
             label: 'Primary Button',
-            icon: const Icon(Icons.favorite, size: 20),
+            icon: const Icon(Icons.favorite_rounded, size: 20),
             isLoading: _isLoadingButton,
             onPressed: () {},
           ),
@@ -442,8 +417,8 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
               const SizedBox(width: ClayGeometry.space12),
               Expanded(
                 child: ClayButton(
-                  label: 'Outline',
-                  variant: ClayButtonVariant.outline,
+                  label: 'Danger',
+                  variant: ClayButtonVariant.danger,
                   onPressed: () {},
                 ),
               ),
@@ -454,8 +429,8 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
             children: [
               Expanded(
                 child: ClayButton(
-                  label: 'Danger Action',
-                  variant: ClayButtonVariant.danger,
+                  label: 'Ghost Button',
+                  variant: ClayButtonVariant.ghost,
                   onPressed: () {},
                 ),
               ),
@@ -473,43 +448,47 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     );
   }
 
-  Widget _buildBadgesSection(ClayTheme clay) {
+  Widget _buildControlsSection(ClayTheme clay) {
     return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Clay Badges & Status Chips',
+            'Clay Controls (Toggle, Slider, Ring)',
             style: ClayTypography.titleLarge(color: clay.textPrimary),
           ),
           const SizedBox(height: ClayGeometry.space16),
-          Wrap(
-            spacing: ClayGeometry.space8,
-            runSpacing: ClayGeometry.space8,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ClayBadge(
-                label: 'Cradle Connected',
-                icon: Icon(Icons.check_circle_outline, size: 16, color: clay.textSuccess),
-                variant: ClayBadgeVariant.success,
+              Text('Smart Cradle Auto-Soothe', style: ClayTypography.bodyMedium(color: clay.textPrimary)),
+              ClayToggle(
+                value: _demoToggleValue,
+                onChanged: (val) => setState(() => _demoToggleValue = val),
               ),
-              ClayBadge(
-                label: 'High Humidity',
-                icon: Icon(Icons.warning_amber_rounded, size: 16, color: clay.textWarning),
-                variant: ClayBadgeVariant.warning,
+            ],
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          Text('White Noise Volume: ${(_demoSliderValue * 100).toInt()}%',
+              style: ClayTypography.bodyMedium(color: clay.textPrimary)),
+          const SizedBox(height: ClayGeometry.space8),
+          ClaySlider(
+            value: _demoSliderValue,
+            onChanged: (val) => setState(() => _demoSliderValue = val),
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              ClayProgressRing(
+                value: 0.82,
+                size: 72,
+                child: Text('82%', style: ClayTypography.labelMedium(color: clay.textPrimary)),
               ),
-              ClayBadge(
-                label: 'Cry Detected',
-                icon: Icon(Icons.error_outline, size: 16, color: clay.textDanger),
-                variant: ClayBadgeVariant.danger,
-              ),
-              const ClayBadge(
-                label: 'Moonlit Mode',
-                icon: Icon(Icons.nightlight_round, size: 16),
-                variant: ClayBadgeVariant.celestial,
-              ),
-              const ClayBadge(
-                label: 'Offline Cache',
-                variant: ClayBadgeVariant.neutral,
+              ClayProgressRing(
+                value: 0.54,
+                size: 72,
+                child: Text('54%', style: ClayTypography.labelMedium(color: clay.textPrimary)),
               ),
             ],
           ),
@@ -518,89 +497,239 @@ class _ClayGalleryScreenState extends ConsumerState<ClayGalleryScreen> {
     );
   }
 
-  Widget _buildCardsSection(ClayTheme clay) {
-    return Column(
-      children: [
-        ClayCard(
-          onTap: () => setState(() => _cardTapCount++),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildChipsAndBubblesSection(ClayTheme clay) {
+    return ClayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Clay Chips & Icon Bubbles',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          Wrap(
+            spacing: ClayGeometry.space8,
+            runSpacing: ClayGeometry.space8,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Interactive Clay Card (Tap me)',
-                    style: ClayTypography.titleLarge(color: clay.textPrimary),
-                  ),
-                  const ClayStar(size: 20),
-                ],
+              ClayChip(
+                label: 'All Vitals',
+                icon: const Icon(Icons.child_care_rounded, size: 16),
+                isSelected: _selectedChipIndex == 0,
+                onSelected: (_) => setState(() => _selectedChipIndex = 0),
               ),
-              const SizedBox(height: ClayGeometry.space8),
-              Text(
-                'Features tactile press elevation damping and soft bounce on release. Tap count: $_cardTapCount',
-                style: ClayTypography.bodyMedium(color: clay.textSecondary),
+              ClayChip(
+                label: 'Heart Rate',
+                icon: const Icon(Icons.favorite_rounded, size: 16),
+                isSelected: _selectedChipIndex == 1,
+                onSelected: (_) => setState(() => _selectedChipIndex = 1),
+              ),
+              ClayChip(
+                label: 'Sleep Stage',
+                icon: const Icon(Icons.nightlight_round, size: 16),
+                isSelected: _selectedChipIndex == 2,
+                onSelected: (_) => setState(() => _selectedChipIndex = 2),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: ClayGeometry.space16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              ClayIconBubble(
+                icon: Icon(Icons.videocam_rounded, color: clay.textPrimary),
+                onTap: () {},
+                tooltip: 'Live Video',
+              ),
+              ClayIconBubble(
+                icon: Icon(Icons.mic_rounded, color: clay.textPrimary),
+                onTap: () {},
+                tooltip: 'Talk to Baby',
+              ),
+              ClayIconBubble(
+                icon: Icon(Icons.music_note_rounded, color: clay.textPrimary),
+                hasGlow: true,
+                onTap: () {},
+                tooltip: 'Lullaby Player',
+              ),
+              ClayIconBubble(
+                icon: Icon(Icons.bedtime_rounded, color: clay.textPrimary),
+                onTap: () {},
+                tooltip: 'Night Light',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextFieldSection(ClayTheme clay) {
+    return ClayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Clay Text Field',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          ClayTextField(
+            controller: _textController,
+            label: 'Baby Name',
+            hintText: 'Enter name',
+            prefixIcon: Icon(Icons.face_rounded, color: clay.primary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonSection(ClayTheme clay) {
+    return ClayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Clay Skeletons (Blob Loaders)',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+          const SizedBox(height: ClayGeometry.space16),
+          const Row(
+            children: [
+              ClaySkeleton.circle(size: 48),
+              SizedBox(width: ClayGeometry.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClaySkeleton.line(height: 14),
+                    SizedBox(height: 6),
+                    ClaySkeleton.line(width: 140, height: 12),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMilestoneSection(ClayTheme clay) {
+    return ClayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Milestone Confetti Micro-interaction',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+          const SizedBox(height: ClayGeometry.space12),
+          Row(
+            children: [
+              Expanded(
+                child: ClayButton(
+                  height: 42,
+                  label: 'Pairing 🎉',
+                  onPressed: () => StarBurstConfetti.show(
+                    context: context,
+                    milestone: MilestoneType.firstPairing,
+                  ),
+                ),
+              ),
+              const SizedBox(width: ClayGeometry.space8),
+              Expanded(
+                child: ClayButton(
+                  height: 42,
+                  label: '7-Night 🌟',
+                  variant: ClayButtonVariant.secondary,
+                  onPressed: () => StarBurstConfetti.show(
+                    context: context,
+                    milestone: MilestoneType.sevenNightStreak,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildBottomSheetDemo(ClayTheme clay) {
     return ClayButton(
       width: double.infinity,
-      label: 'Open Clay Bottom Sheet (32dp)',
-      icon: const Icon(Icons.keyboard_arrow_up, size: 20),
+      label: 'Open Clay Sheet (32dp)',
+      icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 20),
       onPressed: () {
-        showModalBottomSheet(
+        ClaySheet.show(
           context: context,
-          backgroundColor: clay.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(ClayGeometry.sheetRadius),
-            ),
-          ),
-          builder: (sheetContext) {
-            return Padding(
-              padding: const EdgeInsets.all(ClayGeometry.space24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: clay.textSecondary.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  const SizedBox(height: ClayGeometry.space16),
-                  const ClayMoon(size: 48, showFace: true),
-                  const SizedBox(height: ClayGeometry.space12),
-                  Text(
-                    'Pillowy Bottom Sheet',
-                    style: ClayTypography.headlineMedium(color: clay.textPrimary),
-                  ),
-                  const SizedBox(height: ClayGeometry.space8),
-                  Text(
-                    'Crafted with top radius 32dp and generous touch targets.',
-                    style: ClayTypography.bodyMedium(color: clay.textSecondary),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: ClayGeometry.space24),
-                  ClayButton(
-                    width: double.infinity,
-                    label: 'Close Sheet',
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                  ),
-                ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ClayMoon(size: 56, showFace: true),
+              const SizedBox(height: ClayGeometry.space12),
+              Text(
+                'Pillowy Clay Sheet',
+                style: ClayTypography.headlineMedium(color: clay.textPrimary),
               ),
-            );
-          },
+              const SizedBox(height: ClayGeometry.space8),
+              Text(
+                'Crafted with 32dp top radius and clay surface styling.',
+                style: ClayTypography.bodyMedium(color: clay.textSecondary),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: ClayGeometry.space24),
+              ClayButton(
+                width: double.infinity,
+                label: 'Close Sheet',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
         );
       },
+    );
+  }
+
+  Widget _buildBottomNavSection(ClayTheme clay) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'Clay Bottom Nav Bar',
+            style: ClayTypography.titleLarge(color: clay.textPrimary),
+          ),
+        ),
+        ClayBottomNav(
+          currentIndex: _bottomNavIndex,
+          onTap: (i) => setState(() => _bottomNavIndex = i),
+          items: const [
+            ClayBottomNavItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home_rounded),
+              label: 'Nursery',
+            ),
+            ClayBottomNavItem(
+              icon: Icon(Icons.bar_chart_outlined),
+              activeIcon: Icon(Icons.bar_chart_rounded),
+              label: 'Reports',
+            ),
+            ClayBottomNavItem(
+              icon: Icon(Icons.music_note_outlined),
+              activeIcon: Icon(Icons.music_note_rounded),
+              label: 'Lullabies',
+            ),
+            ClayBottomNavItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

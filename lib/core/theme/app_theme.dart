@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'clay_theme.dart';
 import 'clay_typography.dart';
+import '../../shared/widgets/clay/clay_page_transitions.dart';
 
 /// Central theme definition connecting Material 3 to the Maatriva Celestial Clay Design System.
 class AppTheme {
@@ -69,6 +70,12 @@ class AppTheme {
         backgroundColor: clay.surfaceAlt,
         labelStyle: ClayTypography.labelMedium(color: clay.textPrimary),
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ClayPageTransitionBuilder(),
+          TargetPlatform.iOS: ClayPageTransitionBuilder(),
+        },
+      ),
     );
   }
 
@@ -134,6 +141,12 @@ class AppTheme {
         shape: const StadiumBorder(),
         backgroundColor: clay.surfaceAlt,
         labelStyle: ClayTypography.labelMedium(color: clay.textPrimary),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ClayPageTransitionBuilder(),
+          TargetPlatform.iOS: ClayPageTransitionBuilder(),
+        },
       ),
     );
   }

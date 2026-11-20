@@ -232,10 +232,11 @@ void main() {
         ),
       );
 
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Celestial Clay Gallery'), findsOneWidget);
-      expect(find.text('Theme Mode Selection'), findsOneWidget);
-      expect(find.text('Celestial Nursery Sculptures'), findsOneWidget);
+      expect(find.text('Theme & Motion Settings'), findsOneWidget);
+      expect(find.text('Baby Moon Hero (Drag for 3D Tilt)'), findsOneWidget);
     });
   });
 }
