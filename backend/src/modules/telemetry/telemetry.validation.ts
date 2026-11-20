@@ -75,6 +75,13 @@ export const TelemetryPayloadSchema = z.object({
     .refine(isFiniteNumber, { message: 'batteryLevel must be between 0 and 100.' })
     .nullable()
     .optional(),
+  sequenceNumber: z
+    .number()
+    .int()
+    .min(0)
+    .refine(isFiniteNumber, { message: 'sequenceNumber must be a finite number.' })
+    .nullable()
+    .optional(),
 });
 
 export const IngestTelemetrySchema = z.object({

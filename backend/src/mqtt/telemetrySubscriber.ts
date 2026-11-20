@@ -88,24 +88,26 @@ export class TelemetrySubscriber {
 
       // 8. Route sensor metrics to the Alert Engine to trigger safety alerts
       const timestampStr = telemetryData.timestamp;
+      const actualBattery = telemetryData.batteryLevel ?? undefined;
+      const actualSequence = (telemetryData as any).sequenceNumber ?? (telemetryData as any).seq ?? undefined;
 
       if (telemetryData.heartRate !== undefined && telemetryData.heartRate !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'heart_rate', telemetryData.heartRate, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'heart_rate', telemetryData.heartRate, timestampStr, actualBattery, actualSequence);
       }
       if (telemetryData.respirationRate !== undefined && telemetryData.respirationRate !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'breathing_rate', telemetryData.respirationRate, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'breathing_rate', telemetryData.respirationRate, timestampStr, actualBattery, actualSequence);
       }
       if (telemetryData.bodyTemperature !== undefined && telemetryData.bodyTemperature !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'body_temperature', telemetryData.bodyTemperature, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'body_temperature', telemetryData.bodyTemperature, timestampStr, actualBattery, actualSequence);
       }
       if (telemetryData.roomTemperature !== undefined && telemetryData.roomTemperature !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'room_temperature', telemetryData.roomTemperature, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'room_temperature', telemetryData.roomTemperature, timestampStr, actualBattery, actualSequence);
       }
       if (telemetryData.humidity !== undefined && telemetryData.humidity !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'humidity', telemetryData.humidity, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'humidity', telemetryData.humidity, timestampStr, actualBattery, actualSequence);
       }
       if (telemetryData.cryDetected !== undefined && telemetryData.cryDetected !== null) {
-        await this.evaluateMetric(cleanTopicDeviceId, 'cry_detection', telemetryData.cryDetected ? 1.0 : 0.0, timestampStr);
+        await this.evaluateMetric(cleanTopicDeviceId, 'cry_detection', telemetryData.cryDetected ? 1.0 : 0.0, timestampStr, actualBattery, actualSequence);
       }
 
     } catch (e) {
@@ -115,12 +117,15 @@ export class TelemetrySubscriber {
 
   /**
    * Helper to map a metric and evaluate it in the AlertEngine
+   * Uses real telemetry device data; never fabricates dummy defaults.
    */
   private async evaluateMetric(
     deviceId: string,
     type: string,
     value: number,
-    timestamp: string
+    timestamp: string,
+    battery?: number,
+    sequenceNumber?: number
   ): Promise<void> {
     const packet: TelemetryPacket = {
       deviceId,
@@ -130,11 +135,11 @@ export class TelemetrySubscriber {
       unit: type === 'body_temperature' || type === 'room_temperature' ? '°C' : type === 'humidity' ? '%' : '',
       timestamp,
       quality: 'good',
-      battery: 100,
+      ...(battery !== undefined && battery !== null && { battery }),
       signalStrength: 100,
       status: 'online',
       cradleId: deviceId,
-      sequenceNumber: 0,
+      ...(sequenceNumber !== undefined && sequenceNumber !== null && { sequenceNumber }),
     };
 
     try {

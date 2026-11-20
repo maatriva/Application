@@ -2,6 +2,9 @@ import { GoogleGenAI } from '@google/genai';
 import { env } from '../../config/env';
 import { prisma } from '../../config/database';
 
+export const AI_MEDICAL_DISCLAIMER =
+  'Notice: Maatriva AI reports and insights are informational only. They are not medical advice, clinical diagnoses, or treatment plans. If you are concerned about your baby’s breathing, temperature, movement, or general well-being, immediately consult a qualified pediatrician or contact emergency medical services.';
+
 export class AiService {
   private ai: GoogleGenAI | null = null;
 
@@ -78,21 +81,31 @@ export class AiService {
     });
 
     if (lastReport && latestTelemetry && latestTelemetry.timestamp.getTime() <= lastReport.generatedAt.getTime()) {
-      console.log(`[AiService] Returning cached AI report for baby: ${babyId}, type: ${type}`);
       try {
         const findings = typeof lastReport.keyFindings === 'string'
           ? JSON.parse(lastReport.keyFindings)
           : lastReport.keyFindings;
-        return {
-          score: findings?.score ?? 90,
-          status: findings?.status ?? 'Excellent',
-          aiSummary: lastReport.summary,
-          metrics: findings?.metrics ?? [],
-          insights: findings?.insights ?? [],
-          alerts: findings?.alerts ?? [],
-          timeline: findings?.timeline ?? [],
-          history: findings?.history ?? [],
-        };
+
+        // A10 AI Safety: If cached report has missing score or status, NEVER fabricate defaults (e.g. 90 or "Excellent")! Regenerate it.
+        const hasValidScore = findings && typeof findings.score === 'number' && !isNaN(findings.score);
+        const hasValidStatus = findings && typeof findings.status === 'string' && findings.status.trim().length > 0;
+
+        if (hasValidScore && hasValidStatus) {
+          console.log(`[AiService] Returning valid cached AI report for baby: ${babyId}, type: ${type}`);
+          return {
+            score: findings.score,
+            status: findings.status,
+            aiSummary: lastReport.summary,
+            metrics: findings.metrics ?? [],
+            insights: findings.insights ?? [],
+            alerts: findings.alerts ?? [],
+            timeline: findings.timeline ?? [],
+            history: findings.history ?? [],
+            disclaimer: AI_MEDICAL_DISCLAIMER,
+          };
+        } else {
+          console.warn(`[AiService] Cached AI report for baby ${babyId} has missing/invalid score or status. Discarding cache and regenerating report.`);
+        }
       } catch (e) {
         console.error('[AiService] Failed to parse cached report keyFindings JSON. Regenerating...', e);
       }
@@ -117,6 +130,7 @@ export class AiService {
       return {
         insufficientData: true,
         message: 'Not enough data yet. Continue monitoring to receive insights.',
+        disclaimer: AI_MEDICAL_DISCLAIMER,
       };
     }
 
@@ -656,6 +670,7 @@ JSON Response format:
       alerts: formattedAlerts,
       timeline: finalTimeline,
       history: historyItems,
+      disclaimer: AI_MEDICAL_DISCLAIMER,
     };
   }
 

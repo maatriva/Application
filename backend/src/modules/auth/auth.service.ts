@@ -6,6 +6,7 @@ import { env } from '../../config/env';
 import { UserRole } from '@prisma/client';
 import { TokenPayload } from './auth.types';
 import { EmailService } from '../../services/emailService';
+import { AuditService } from '../../services/auditService';
 
 function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -87,6 +88,14 @@ export class AuthService {
       },
     });
 
+    await AuditService.log({
+      userId: user.id,
+      action: 'USER_REGISTERED',
+      targetTable: 'users',
+      targetId: user.id,
+      details: { role: user.role, email: cleanEmail },
+    });
+
     return {
       accessToken,
       refreshToken,
@@ -111,6 +120,13 @@ export class AuthService {
     const isValid = await bcrypt.compare(passwordPlain || '', hashToCompare);
 
     if (!user || !isValid) {
+      await AuditService.log({
+        userId: user ? user.id : null,
+        action: 'FAILED_LOGIN',
+        targetTable: 'users',
+        targetId: user ? user.id : undefined,
+        details: { attemptedEmail: cleanEmail },
+      });
       throw { statusCode: 401, message: 'Invalid email or password.' };
     }
 
@@ -139,6 +155,14 @@ export class AuthService {
         familyId,
         expiresAt,
       },
+    });
+
+    await AuditService.log({
+      userId: user.id,
+      action: 'USER_REGISTERED',
+      targetTable: 'users',
+      targetId: user.id,
+      details: { role: user.role, email: cleanEmail },
     });
 
     return {

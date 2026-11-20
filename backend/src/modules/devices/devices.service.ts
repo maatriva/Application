@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database';
 import { env } from '../../config/env';
 import crypto from 'crypto';
+import { AuditService } from '../../services/auditService';
 
 export class DevicesService {
   /**
@@ -209,6 +210,14 @@ export class DevicesService {
         status: 'PAIRED',
         lastSeen: new Date(),
       },
+    });
+
+    await AuditService.log({
+      userId: data.userId,
+      action: 'DEVICE_PAIRED',
+      targetTable: 'devices',
+      targetId: updatedDevice.deviceId,
+      details: { babyId: data.babyId, deviceName: updatedDevice.deviceName },
     });
 
     return {

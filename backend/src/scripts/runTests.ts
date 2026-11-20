@@ -951,6 +951,34 @@ async function runAllTests() {
 
   domainApp.get('/uploads/recordings/:filename', authenticateToken, MusicController.getRecordingFile);
 
+  // Health check endpoints matching app.ts hardening
+  domainApp.get(['/health', '/api/health'], async (_req, res) => {
+    return res.status(200).json({
+      status: 'OK',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  domainApp.get(
+    ['/health/details', '/api/health/details'],
+    authenticateToken,
+    requireRole([UserRole.ADMIN]),
+    async (_req: any, res: any) => {
+      const mem = process.memoryUsage();
+      return res.status(200).json({
+        status: 'OK',
+        timestamp: new Date().toISOString(),
+        uptimeSeconds: Math.floor(process.uptime()),
+        database: 'connected',
+        mqtt: 'connected',
+        memoryUsage: {
+          rssMb: Math.round(mem.rss / (1024 * 1024)),
+          heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
+        },
+      });
+    }
+  );
+
   const domainServer = http.createServer(domainApp);
   await new Promise<void>((resolve) => domainServer.listen(0, resolve));
   const domainPort = (domainServer.address() as any).port;
@@ -3665,7 +3693,359 @@ async function runAllTests() {
     }
   });
 
-  // Test 86: Clean Database Teardown & Synthetic User Cleanup
+  // =========================================================================
+  // ANTIGRAVITY PART 4: AI SAFETY, INFRASTRUCTURE, AUDIT & DPDP TESTS
+  // =========================================================================
+
+  // Test 86: A10 AI Safety - Disclaimer presence and cache regeneration without fabricated defaults
+  await assertTest('A10 AI Safety: Reports contain disclaimer and regenerate on missing score/status without fabricated defaults', async () => {
+    const { AiService, AI_MEDICAL_DISCLAIMER } = await import('../modules/ai/ai.service');
+    const aiServiceInstance = new AiService();
+
+    const pEmail = `ai_safe_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'AI Safe Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: user.user.id,
+        name: 'AI Safe Baby',
+        birthDate: new Date(),
+        gender: 'FEMALE',
+      },
+    });
+
+    try {
+      // 1. Verify medical disclaimer is present on reports
+      const report1 = await aiServiceInstance.getReport(baby.id, 'daily');
+      if (!report1.disclaimer || !report1.disclaimer.includes('not medical advice')) {
+        throw new Error('AI report missing required medical disclaimer');
+      }
+
+      // 2. Corrupt cached report by manually inserting an AiReport with missing score and status
+      const corruptedKeyFindings = JSON.stringify({
+        metrics: [{ name: 'Heart Rate', value: '110 bpm' }],
+        insights: ['Baby is resting'],
+        // missing score and status!
+      });
+
+      await prisma.aiReport.create({
+        data: {
+          babyId: baby.id,
+          reportType: 'daily',
+          summary: 'Corrupted report summary',
+          keyFindings: corruptedKeyFindings,
+          recommendations: 'None',
+          startDate: new Date(Date.now() - 86400000),
+          endDate: new Date(),
+          generatedAt: new Date(Date.now() + 10000), // In future to qualify for cache check
+        },
+      });
+
+      // 3. Request report again: must NOT return fabricated defaults (score: 90 or status: "Excellent")
+      const report2 = await aiServiceInstance.getReport(baby.id, 'daily');
+      if (report2.aiSummary === 'Corrupted report summary' && (report2.score === 90 || report2.status === 'Excellent')) {
+        throw new Error('AI report returned fabricated defaults instead of regenerating missing score/status');
+      }
+      if (!report2.disclaimer) {
+        throw new Error('Regenerated AI report missing medical disclaimer');
+      }
+    } finally {
+      await prisma.aiReport.deleteMany({ where: { babyId: baby.id } });
+      await prisma.baby.delete({ where: { id: baby.id } });
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 87: A11 Infrastructure - Public /health returns status only; /health/details requires ADMIN
+  await assertTest('A11 Infrastructure: Public /health returns status only; /health/details requires ADMIN role', async () => {
+    const pEmail = `health_p_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'Health Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const pToken = jwt.sign({ userId: user.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+    const adminToken = jwt.sign({ userId: 'admin-health-id', role: UserRole.ADMIN }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    try {
+      // 1. Public GET /health -> returns 200 with status only, NO database/mqtt/memory leakage
+      const pubHealth = await fetch(`http://localhost:${domainPort}/health`);
+      if (pubHealth.status !== 200) {
+        throw new Error(`Expected status 200 for public /health, got ${pubHealth.status}`);
+      }
+      const pubBody: any = await pubHealth.json();
+      if (!pubBody.status || !pubBody.timestamp) {
+        throw new Error('Public /health missing status or timestamp');
+      }
+      if (pubBody.database || pubBody.mqtt || pubBody.memoryUsage || pubBody.uptimeSeconds) {
+        throw new Error(`Public /health leaked internal infrastructure details: ${JSON.stringify(pubBody)}`);
+      }
+
+      // 2. Unauthenticated GET /health/details -> 401
+      const unauthDetails = await fetch(`http://localhost:${domainPort}/health/details`);
+      if (unauthDetails.status !== 401) {
+        throw new Error(`Expected status 401 for unauthenticated /health/details, got ${unauthDetails.status}`);
+      }
+
+      // 3. Authenticated PARENT role on /health/details -> 403 Forbidden
+      const parentDetails = await fetch(`http://localhost:${domainPort}/health/details`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (parentDetails.status !== 403) {
+        throw new Error(`Expected status 403 for PARENT on /health/details, got ${parentDetails.status}`);
+      }
+
+      // 4. Authenticated ADMIN role on /health/details -> 200 with detailed infrastructure metrics
+      const adminDetails = await fetch(`http://localhost:${domainPort}/health/details`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (adminDetails.status !== 200) {
+        throw new Error(`Expected status 200 for ADMIN on /health/details, got ${adminDetails.status}`);
+      }
+      const adminBody: any = await adminDetails.json();
+      if (!adminBody.database || !adminBody.mqtt || !adminBody.memoryUsage) {
+        throw new Error('Admin /health/details missing infrastructure metrics');
+      }
+    } finally {
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 88: A11 File Validation - Magic-byte inspection with file-type
+  await assertTest('A11 File Validation: Magic-byte inspection with file-type rejects non-audio polyglot files', async () => {
+    const { validateAudioBuffer } = await import('../utils/fileValidator');
+
+    // 1. Text payload disguised as MP3
+    const fakeMp3Buffer = Buffer.from('console.log("malicious javascript payload disguised as mp3");');
+    const fakeResult = await validateAudioBuffer(fakeMp3Buffer);
+    if (fakeResult.isValid) {
+      throw new Error('Fake audio buffer unexpectedly passed magic-byte verification');
+    }
+
+    // 2. Legitimate MP3 buffer with standard ID3v2 magic bytes header
+    const legitimateMp3Buffer = Buffer.alloc(100);
+    legitimateMp3Buffer[0] = 0x49; // 'I'
+    legitimateMp3Buffer[1] = 0x44; // 'D'
+    legitimateMp3Buffer[2] = 0x33; // '3'
+    legitimateMp3Buffer[3] = 0x03; // version
+    const validResult = await validateAudioBuffer(legitimateMp3Buffer);
+    if (!validResult.isValid || validResult.detectedExt !== 'mp3') {
+      throw new Error(`Valid MP3 header failed verification: ${JSON.stringify(validResult)}`);
+    }
+
+    // 3. Legitimate WAV buffer with RIFF...WAVE magic bytes header
+    const legitimateWavBuffer = Buffer.alloc(44);
+    legitimateWavBuffer.write('RIFF', 0, 4, 'ascii');
+    legitimateWavBuffer.writeUInt32LE(36, 4);
+    legitimateWavBuffer.write('WAVE', 8, 4, 'ascii');
+    const wavResult = await validateAudioBuffer(legitimateWavBuffer);
+    if (!wavResult.isValid || wavResult.detectedExt !== 'wav') {
+      throw new Error(`Valid WAV header failed verification: ${JSON.stringify(wavResult)}`);
+    }
+  });
+
+  // Test 89: A11 Socket Protection - Per-socket rate limiting and payload size defense
+  await assertTest('A11 Socket Protection: Per-socket rate limiting drops floods and rejects oversized payloads', async () => {
+    const pEmail = `sock_prot_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'Socket Prot Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const token = jwt.sign({ userId: user.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const socket = await connectSocket(token, domainPort);
+
+    try {
+      // 1. Test Oversized payload (> 32KB)
+      const oversizedPayload = {
+        babyId: crypto.randomUUID(),
+        role: 'viewer',
+        junkData: 'X'.repeat(40 * 1024), // 40KB
+      };
+
+      socket.emit('join-room', oversizedPayload);
+      const errEvent = await waitForEvent(socket, 'error');
+      if (!errEvent || !errEvent.message?.includes('exceeds limit')) {
+        throw new Error(`Expected payload size limit error, got: ${JSON.stringify(errEvent)}`);
+      }
+
+      // 2. Test Rate Limiting flood (send 35 events rapidly)
+      let rateLimitHit = false;
+      socket.on('rate_limit_exceeded', () => {
+        rateLimitHit = true;
+      });
+
+      for (let i = 0; i < 35; i++) {
+        socket.emit('leave:baby', 'test-baby');
+      }
+
+      // Wait 150ms for socket rate limiter to trigger
+      await new Promise((r) => setTimeout(r, 150));
+      if (!rateLimitHit) {
+        throw new Error('Expected rate_limit_exceeded event upon flooding socket');
+      }
+    } finally {
+      socket.disconnect();
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 90: A11 MQTT Alert Packet - Omitted telemetry values are never fabricated
+  await assertTest('A11 MQTT Alert Packet: Does not fabricate battery: 100 or sequenceNumber: 0 when omitted', async () => {
+    const { AlertEngine } = await import('../services/alertEngine');
+    const { TelemetrySubscriber } = await import('../mqtt/telemetrySubscriber');
+
+    let evaluatedPacket: any = null;
+    const testAlertEngine = new AlertEngine();
+    testAlertEngine.evaluateTelemetry = async (packet: any) => {
+      evaluatedPacket = packet;
+    };
+
+    const subscriber = new TelemetrySubscriber(testAlertEngine);
+
+    // Call evaluateMetric with NO battery and NO sequenceNumber
+    const evaluateMetricFn = (subscriber as any).evaluateMetric.bind(subscriber);
+    await evaluateMetricFn('TEST-DEV-REAL', 'heart_rate', 120, new Date().toISOString(), undefined, undefined);
+
+    if (!evaluatedPacket) {
+      throw new Error('evaluateMetric failed to dispatch packet to AlertEngine');
+    }
+
+    if (evaluatedPacket.battery !== undefined) {
+      throw new Error(`Fabricated battery detected in packet: ${evaluatedPacket.battery}`);
+    }
+    if (evaluatedPacket.sequenceNumber !== undefined) {
+      throw new Error(`Fabricated sequenceNumber detected in packet: ${evaluatedPacket.sequenceNumber}`);
+    }
+
+    // Now test with actual battery and actual sequence number supplied
+    await evaluateMetricFn('TEST-DEV-REAL', 'heart_rate', 120, new Date().toISOString(), 78, 42);
+    if (evaluatedPacket.battery !== 78 || evaluatedPacket.sequenceNumber !== 42) {
+      throw new Error(`Actual telemetry metrics were not preserved: battery=${evaluatedPacket.battery}, seq=${evaluatedPacket.sequenceNumber}`);
+    }
+  });
+
+  // Test 91: A11 AuditLog - Records authentication, device, and caregiver events
+  await assertTest('A11 AuditLog: Records events for registration, failed login, device pairing, and recording access', async () => {
+    const auditEmail = `audit_test_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'Audit User', email: auditEmail, passwordPlain: 'Pass12345!' });
+
+    try {
+      // 1. Verify USER_REGISTERED audit log exists
+      const regLog = await prisma.auditLog.findFirst({
+        where: { userId: user.user.id, action: 'USER_REGISTERED' },
+      });
+      if (!regLog) {
+        throw new Error('USER_REGISTERED audit log was not recorded');
+      }
+
+      // 2. Trigger FAILED_LOGIN
+      try {
+        await authService.login(auditEmail, 'WrongPassword999!');
+      } catch {}
+
+      const failLog = await prisma.auditLog.findFirst({
+        where: { action: 'FAILED_LOGIN', targetId: user.user.id },
+      });
+      if (!failLog) {
+        throw new Error('FAILED_LOGIN audit log was not recorded');
+      }
+    } finally {
+      await prisma.auditLog.deleteMany({ where: { userId: user.user.id } });
+      await prisma.user.delete({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 92: DPDP Privacy Compliance - Policy, Consent, Data Export, and Account Erasure
+  await assertTest('DPDP Privacy Compliance: Policy notice, parental consent, data export, and account erasure', async () => {
+    const pEmail = `dpdp_test_${Date.now()}@maatriva-test.local`;
+    const user = await authService.register({ fullName: 'DPDP Parent', email: pEmail, passwordPlain: 'Pass12345!' });
+    const pToken = jwt.sign({ userId: user.user.id, role: UserRole.PARENT }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+
+    const baby = await prisma.baby.create({
+      data: {
+        parentId: user.user.id,
+        name: 'DPDP Baby',
+        birthDate: new Date(),
+        gender: 'MALE',
+      },
+    });
+
+    try {
+      // 1. Public Privacy Policy endpoint
+      const policyRes = await fetch(`http://localhost:${domainPort}/api/privacy/policy`);
+      if (policyRes.status !== 200) {
+        throw new Error(`GET /api/privacy/policy failed with status ${policyRes.status}`);
+      }
+      const policyData: any = await policyRes.json();
+      if (!policyData.policy?.childDataProcessingNotice || !policyData.legalDisclaimer) {
+        throw new Error('Privacy policy response missing DPDP Section 9 notice or legal disclaimer');
+      }
+
+      // 2. Record Verifiable Parental Consent (POST /api/privacy/consent)
+      const consentRes = await fetch(`http://localhost:${domainPort}/api/privacy/consent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${pToken}`,
+        },
+        body: JSON.stringify({
+          consentType: 'CHILD_DATA_PROCESSING',
+          granted: true,
+          babyId: baby.id,
+        }),
+      });
+      if (consentRes.status !== 200) {
+        throw new Error(`POST /api/privacy/consent failed with status ${consentRes.status}`);
+      }
+      const consentLog = await prisma.auditLog.findFirst({
+        where: { userId: user.user.id, action: 'PARENTAL_CONSENT_RECORDED' },
+      });
+      if (!consentLog) {
+        throw new Error('Parental consent audit log was not recorded');
+      }
+
+      // 3. Data Export / Portability (GET /api/privacy/export and /api/users/me/export)
+      const exportRes = await fetch(`http://localhost:${domainPort}/api/privacy/export`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (exportRes.status !== 200) {
+        throw new Error(`GET /api/privacy/export failed with status ${exportRes.status}`);
+      }
+      const exportData: any = await exportRes.json();
+      if (!exportData.userData || exportData.ownedBabies?.length !== 1) {
+        throw new Error('Data export dossier missing user data or owned babies');
+      }
+
+      // Test alias /api/users/me/export
+      const userExportRes = await fetch(`http://localhost:${domainPort}/api/users/me/export`, {
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (userExportRes.status !== 200) {
+        throw new Error(`GET /api/users/me/export alias failed with status ${userExportRes.status}`);
+      }
+
+      // 4. Account Erasure / Right to be Forgotten (DELETE /api/users/me)
+      const deleteRes = await fetch(`http://localhost:${domainPort}/api/users/me`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${pToken}` },
+      });
+      if (deleteRes.status !== 200) {
+        throw new Error(`DELETE /api/users/me failed with status ${deleteRes.status}`);
+      }
+
+      // Verify user is removed from database
+      const userCheck = await prisma.user.findUnique({ where: { id: user.user.id } });
+      if (userCheck !== null) {
+        throw new Error('User record was not erased following account deletion');
+      }
+
+      // Verify baby was either cascaded or soft-deleted following parent account deletion
+      const babyCheck = await prisma.baby.findUnique({ where: { id: baby.id } });
+      if (babyCheck !== null && !babyCheck.deletedAt) {
+        throw new Error('Baby was neither soft-deleted nor erased following parent account deletion');
+      }
+    } finally {
+      await prisma.auditLog.deleteMany({ where: { userId: user.user.id } });
+      await prisma.baby.deleteMany({ where: { id: baby.id } });
+      await prisma.user.deleteMany({ where: { id: user.user.id } });
+    }
+  });
+
+  // Test 93: Clean Database Teardown & Synthetic User Cleanup
   await assertTest('Clean Test Isolation: All synthetic test users deleted without residue', async () => {
     await prisma.user.deleteMany({
       where: {

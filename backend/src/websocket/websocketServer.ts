@@ -25,6 +25,7 @@ export class WebsocketServerManager {
    */
   public initialize(server: http.Server): void {
     this.io = new SocketIOServer(server, {
+      maxHttpBufferSize: 64 * 1024, // 64KB max packet buffer to prevent buffer-exhaustion DoS
       cors: {
         origin: (requestOrigin, callback) => {
           if (!requestOrigin) return callback(null, true);
@@ -116,6 +117,46 @@ export class WebsocketServerManager {
         socket.join(userRoom);
         console.log(`[Socket.IO] Socket ${socket.id} joined personal room ${userRoom}`);
       }
+
+      // Per-socket event rate limiting & oversized payload protection
+      const socketMessageTimestamps: number[] = [];
+      const MAX_EVENTS_PER_WINDOW = 30; // Max 30 events per 3-second window
+      const WINDOW_MS = 3000;
+      const MAX_PAYLOAD_BYTES = 32 * 1024; // 32KB per event payload
+
+      socket.use(([event, ...args], next) => {
+        const now = Date.now();
+        while (socketMessageTimestamps.length > 0 && socketMessageTimestamps[0] <= now - WINDOW_MS) {
+          socketMessageTimestamps.shift();
+        }
+
+        if (socketMessageTimestamps.length >= MAX_EVENTS_PER_WINDOW) {
+          console.warn(`[Socket.IO] Event rate limit exceeded for socket ${socket.id} (User: ${userId}). Dropping event '${event}'.`);
+          socket.emit('rate_limit_exceeded', { message: 'Too many messages sent. Please slow down.' });
+          return;
+        }
+        socketMessageTimestamps.push(now);
+
+        // Reject oversized string or object payloads
+        for (const arg of args) {
+          if (typeof arg === 'string' && arg.length > MAX_PAYLOAD_BYTES) {
+            console.warn(`[Socket.IO] Oversized string payload rejected on event '${event}' from socket ${socket.id}`);
+            socket.emit('error', { message: 'Payload size exceeds limit.' });
+            return;
+          }
+          if (arg && typeof arg === 'object') {
+            try {
+              if (JSON.stringify(arg).length > MAX_PAYLOAD_BYTES) {
+                console.warn(`[Socket.IO] Oversized JSON payload rejected on event '${event}' from socket ${socket.id}`);
+                socket.emit('error', { message: 'Payload size exceeds limit.' });
+                return;
+              }
+            } catch {}
+          }
+        }
+
+        next();
+      });
 
 
 
@@ -585,6 +626,18 @@ export class WebsocketServerManager {
 
     if (timer.unref) {
       timer.unref();
+    }
+  }
+
+  /**
+   * Gracefully close Socket.IO server and clean up resources
+   */
+  public async close(): Promise<void> {
+    if (this.io) {
+      await new Promise<void>((resolve) => {
+        this.io?.close(() => resolve());
+      });
+      console.log('[Socket.IO] WebSocket server closed gracefully.');
     }
   }
 }

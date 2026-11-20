@@ -16,7 +16,8 @@ import { errorHandler } from './middleware/error.middleware';
 import { requestIdMiddleware, RequestWithId } from './middleware/requestId.middleware';
 import { Logger } from './utils/logger';
 import apiRouter from './routes';
-import { authenticateToken, AuthenticatedRequest } from './middleware/auth.middleware';
+import { authenticateToken, requireRole, AuthenticatedRequest } from './middleware/auth.middleware';
+import { UserRole } from '@prisma/client';
 
 import helmet from 'helmet';
 import { corsMiddleware } from './middleware/cors.middleware';
@@ -163,34 +164,61 @@ async function startServer() {
     });
   });
 
-  // GET /health & /api/health endpoints (Unified Operational Health Check - bypasses rate limiter & authentication)
+  // GET /health & /api/health (Public operational health probe: status only)
   app.get(['/health', '/api/health'], async (_req, res) => {
-    let dbStatus = 'disconnected';
     let isHealthy = false;
     try {
       await prisma.$queryRaw`SELECT 1`;
-      dbStatus = 'connected';
       isHealthy = true;
     } catch {
-      dbStatus = 'error';
       isHealthy = false;
     }
 
     const statusCode = isHealthy ? 200 : 503;
-    const mem = process.memoryUsage();
-
     return res.status(statusCode).json({
       status: isHealthy ? 'OK' : 'DEGRADED',
       timestamp: new Date().toISOString(),
-      uptimeSeconds: Math.floor(process.uptime()),
-      database: dbStatus,
-      mqtt: mqttManager.getStatus(),
-      memoryUsage: {
-        rssMb: Math.round(mem.rss / (1024 * 1024)),
-        heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
-      },
     });
   });
+
+  // GET /health/details & /api/health/details (Detailed infrastructure health - strictly restricted to ADMIN)
+  app.get(
+    ['/health/details', '/api/health/details'],
+    authenticateToken,
+    requireRole([UserRole.ADMIN]),
+    async (_req: AuthenticatedRequest, res: Response) => {
+      let dbStatus = 'disconnected';
+      let isHealthy = false;
+      try {
+        await prisma.$queryRaw`SELECT 1`;
+        dbStatus = 'connected';
+        isHealthy = true;
+      } catch {
+        dbStatus = 'error';
+        isHealthy = false;
+      }
+
+      const statusCode = isHealthy ? 200 : 503;
+      const mem = process.memoryUsage();
+
+      return res.status(statusCode).json({
+        status: isHealthy ? 'OK' : 'DEGRADED',
+        timestamp: new Date().toISOString(),
+        uptimeSeconds: Math.floor(process.uptime()),
+        database: dbStatus,
+        mqtt: mqttManager.getStatus(),
+        memoryUsage: {
+          rssMb: Math.round(mem.rss / (1024 * 1024)),
+          heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
+        },
+        infrastructure: {
+          nodeVersion: process.version,
+          platform: process.platform,
+          pid: process.pid,
+        },
+      });
+    }
+  );
 
   // 404 Handler for unmatched routes
   app.use((req, res) => {
@@ -207,18 +235,31 @@ async function startServer() {
     Logger.info(`✓ Express running on port ${env.PORT} (bound to ${env.HOST})`);
     Logger.info(`MAATRIVA Backend Server running at http://${env.HOST}:${env.PORT}`);
   });
+
+  // Graceful shutdown handler: HTTP server, WebSocket, MQTT, Watchdog, and Prisma
+  const gracefulShutdown = async (signal: string) => {
+    Logger.info(`${signal} signal received. Closing servers and persistent connections...`);
+    try {
+      watchdog.stop();
+      mqttManager.disconnect();
+      await wsManager.close();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+      await prisma.$disconnect();
+      Logger.info('✓ Graceful shutdown completed cleanly.');
+      process.exit(0);
+    } catch (shutdownErr) {
+      Logger.error('Error during graceful shutdown:', { error: shutdownErr });
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
-
-// Handle unexpected shutdowns
-const gracefulShutdown = (signal: string) => {
-  Logger.info(`${signal} signal received. Cleaning resources and shutting down...`);
-  prisma.$disconnect();
-  process.exit(0);
-};
-
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 startServer().catch((err) => {
   Logger.error('Server startup crash:', { error: err });
+  process.exit(1);
 });

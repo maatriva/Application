@@ -13,6 +13,7 @@ import doctorsRoutes from '../modules/doctors/doctors.routes';
 import notificationsRoutes from '../modules/notifications/notifications.routes';
 import musicRoutes from '../modules/music/music.routes';
 import telemetryRoutes from '../modules/telemetry/telemetry.routes';
+import privacyRoutes from '../modules/privacy/privacy.routes';
 import debugRoutes from '../modules/debug/debug.routes';
 
 import { env } from '../config/env';
@@ -35,6 +36,7 @@ router.use('/doctors', doctorsRoutes);
 router.use('/notifications', notificationsRoutes);
 router.use('/music', musicRoutes);
 router.use('/telemetry', telemetryRoutes);
+router.use('/privacy', privacyRoutes);
 
 // Debug routes are ONLY mounted when NOT in production AND DEBUG_MODE is explicitly enabled
 if (env.isDebugEnabled) {

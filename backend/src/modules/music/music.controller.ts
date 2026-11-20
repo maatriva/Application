@@ -6,6 +6,8 @@ import { getRecordingsUploadsDirectory } from '../../config/uploads.config';
 import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { MusicService } from './music.service';
 import { MusicFilterQuery, BatchOperationPayload } from './music.types';
+import { validateAudioBuffer, validateAudioFile } from '../../utils/fileValidator';
+import { AuditService } from '../../services/auditService';
 
 const musicService = new MusicService();
 
@@ -120,6 +122,18 @@ export class MusicController {
           error: 'No audio files provided. Please upload between 1 and 500 audio/zip files.',
         });
         return;
+      }
+
+      // Magic-byte validation: verify actual audio bytes using file-type
+      for (const fileItem of filesToProcess) {
+        const val = await validateAudioBuffer(fileItem.buffer);
+        if (!val.isValid) {
+          res.status(400).json({
+            success: false,
+            error: `File '${fileItem.originalname}' rejected: ${val.error || 'Invalid audio magic bytes.'}`,
+          });
+          return;
+        }
       }
 
       const jobStatus = await musicService.processBulkUpload(filesToProcess, category, language, userId);
@@ -244,6 +258,19 @@ export class MusicController {
       }
 
       if (req.file) {
+        // Magic-byte verification using file-type
+        const validation = await validateAudioFile(req.file.path);
+        if (!validation.isValid) {
+          try {
+            fs.unlinkSync(req.file.path);
+          } catch {}
+          res.status(400).json({
+            success: false,
+            error: `File upload rejected: ${validation.error || 'File failed audio magic bytes verification.'}`,
+          });
+          return;
+        }
+
         const savedFilename = req.file.filename;
         console.log(`[Music] Saving File: ${savedFilename} (destination: ${prefix})`);
         storageUrl = `${prefix}${savedFilename}`;
@@ -450,6 +477,16 @@ export class MusicController {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
     res.setHeader('Content-Type', 'audio/mpeg');
+
+    await AuditService.log({
+      userId,
+      action: 'RECORDING_ACCESSED',
+      targetTable: 'music_tracks',
+      targetId: track.id,
+      details: { filename, trackTitle: track.title, ownerId: trackOwnerId },
+      ipAddress: req.ip || undefined,
+    });
+
     res.sendFile(resolvedFilePath);
   }
 }
