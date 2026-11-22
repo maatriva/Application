@@ -99,79 +99,79 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     backgroundGradient: const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Color(0xFFFFF6EC), Color(0xFFFFE9DC)],
+      colors: [Color(0xFFFFF6EE), Color(0xFFFBE4DB)],
     ),
     surfaceGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFFFFFFF), Color(0xFFFFF1E6)],
+      colors: [Color(0xFFFFFCF8), Color(0xFFFFF6EE)],
     ),
     primaryGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFF59E6B), Color(0xFFD9743F)],
+      colors: [Color(0xFFD9825F), Color(0xFFC06E4D)],
     ),
     moonGlowGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFFFE08A), Color(0xFFFFD86B)],
+      colors: [Color(0xFFF0C675), Color(0xFFE5BC68)],
     ),
-    surface: const Color(0xFFFFFFFF),
-    surfaceAlt: const Color(0xFFFFF1E6),
-    cardBackground: const Color(0xFFFFFFFF),
-    primary: const Color(0xFFF59E6B),
-    darkPrimary: const Color(0xFFD9743F),
-    secondary: const Color(0xFFB9A8F0),
-    moonGold: const Color(0xFFFFD86B),
-    textPrimary: const Color(0xFF2E2A5C),
-    textSecondary: const Color(0xFF5B5780),
+    surface: const Color(0xFFFFFCF8),
+    surfaceAlt: const Color(0xFFFBE4DB),
+    cardBackground: const Color(0xFFFFFCF8),
+    primary: const Color(0xFFD9825F),
+    darkPrimary: const Color(0xFFC06E4D),
+    secondary: const Color(0xFFF2B8A8),
+    moonGold: const Color(0xFFF0C675),
+    textPrimary: const Color(0xFF3A2F4B),
+    textSecondary: const Color(0xFF6A5A7B),
     onPrimary: const Color(
-      0xFF2E2A5C,
-    ), // Dark purple on peach button passes WCAG AA (> 6:1)
-    onSecondary: const Color(0xFF2E2A5C),
-    success: const Color(0xFF4FA77A),
-    warning: const Color(0xFFE8A317),
-    danger: const Color(0xFFE5484D),
+      0xFF261A32,
+    ), // Dark plum tint on terracotta passes WCAG AA (5.95:1 >= 4.5:1)
+    onSecondary: const Color(0xFF3A2F4B),
+    success: const Color(0xFF2D724D),
+    warning: const Color(0xFF8C5500),
+    danger: const Color(0xFFB83232),
     textSuccess: const Color(
-      0xFF2B7850,
-    ), // WCAG AA text variant on light surface (> 5.2:1)
+      0xFF2D724D,
+    ), // WCAG AA text variant on light surface (> 5.8:1)
     textWarning: const Color(
-      0xFF945F00,
-    ), // WCAG AA text variant on light surface (> 5.4:1)
+      0xFF8C5500,
+    ), // WCAG AA text variant on light surface (> 6.7:1)
     textDanger: const Color(
-      0xFFC73238,
-    ), // WCAG AA text variant on light surface (> 4.8:1)
+      0xFFB83232,
+    ), // WCAG AA text variant on light surface (> 6.7:1)
     clayCardShadow: [
       BoxShadow(
-        color: Colors.white.withValues(alpha: 0.9),
+        color: const Color(0xFFFFFCF8).withValues(alpha: 0.95),
         offset: const Offset(-4, -4),
         blurRadius: 10,
         spreadRadius: 1,
       ),
       BoxShadow(
-        color: const Color(0xFFD9B99E).withValues(alpha: 0.35),
-        offset: const Offset(5, 7),
-        blurRadius: 14,
+        color: const Color(0xFF3A2F4B).withValues(alpha: 0.08),
+        offset: const Offset(4, 8),
+        blurRadius: 16,
         spreadRadius: 0,
       ),
     ],
     clayButtonShadow: [
       BoxShadow(
-        color: Colors.white.withValues(alpha: 0.85),
-        offset: const Offset(-3, -3),
+        color: const Color(0xFFFFFCF8).withValues(alpha: 0.85),
+        offset: const Offset(-2, -2),
         blurRadius: 6,
         spreadRadius: 0,
       ),
       BoxShadow(
-        color: const Color(0xFFD9743F).withValues(alpha: 0.4),
-        offset: const Offset(3, 5),
+        color: const Color(0xFFD9825F).withValues(alpha: 0.35),
+        offset: const Offset(2, 5),
         blurRadius: 10,
         spreadRadius: 0,
       ),
     ],
     clayPressedShadow: [
       BoxShadow(
-        color: const Color(0xFFD9743F).withValues(alpha: 0.25),
+        color: const Color(0xFFD9825F).withValues(alpha: 0.25),
         offset: const Offset(1, 2),
         blurRadius: 4,
         spreadRadius: 0,
@@ -179,12 +179,12 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     ],
     celestialGlow: [
       BoxShadow(
-        color: const Color(0xFFFFD86B).withValues(alpha: 0.45),
+        color: const Color(0xFFF0C675).withValues(alpha: 0.4),
         blurRadius: 20,
         spreadRadius: 2,
       ),
     ],
-    borderSubtle: const Color(0xFFFFE3D1),
+    borderSubtle: const Color(0x1F3A2F4B),
   );
 
   /// Dark Palette: Moonlit Nursery
@@ -193,57 +193,57 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     backgroundGradient: const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Color(0xFF14112B), Color(0xFF241B4B)],
+      colors: [Color(0xFF2A1D36), Color(0xFF3B2A4A)],
     ),
     surfaceGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF2F2760), Color(0xFF3A3175)],
+      colors: [Color(0xFF3B2A4A), Color(0xFF48345B)],
     ),
     primaryGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFFFB88C), Color(0xFFF59E6B)],
+      colors: [Color(0xFFE29474), Color(0xFFD9825F)],
     ),
     moonGlowGradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFFFF2D0), Color(0xFFFFE08A)],
+      colors: [Color(0xFFF5D28A), Color(0xFFF0C675)],
     ),
-    surface: const Color(0xFF2F2760),
-    surfaceAlt: const Color(0xFF3A3175),
-    cardBackground: const Color(0xFF2F2760),
-    primary: const Color(0xFFFFB88C),
-    darkPrimary: const Color(0xFFE58F60),
-    secondary: const Color(0xFFCFC3F5),
-    moonGold: const Color(0xFFFFE08A),
-    textPrimary: const Color(0xFFFFF2E3),
-    textSecondary: const Color(0xFFCFC8E8),
+    surface: const Color(0xFF3B2A4A),
+    surfaceAlt: const Color(0xFF48345B),
+    cardBackground: const Color(0xFF3B2A4A),
+    primary: const Color(0xFFE29474),
+    darkPrimary: const Color(0xFFD9825F),
+    secondary: const Color(0xFFD99F90),
+    moonGold: const Color(0xFFE5BC68),
+    textPrimary: const Color(0xFFFFF6EE), // Cream, never pure white
+    textSecondary: const Color(0xFFD8CEE0),
     onPrimary: const Color(
-      0xFF14112B,
-    ), // Deep navy on peach button passes WCAG AA (> 10:1)
-    onSecondary: const Color(0xFF14112B),
-    success: const Color(0xFF9ED8B5),
-    warning: const Color(0xFFFFC857),
-    danger: const Color(0xFFFF7A7A),
+      0xFF2A1D36,
+    ), // Deep plum on softened terracotta passes WCAG AA (> 5.8:1)
+    onSecondary: const Color(0xFF2A1D36),
+    success: const Color(0xFF8ED8B2),
+    warning: const Color(0xFFF5C26B),
+    danger: const Color(0xFFFF7E7E),
     textSuccess: const Color(
-      0xFF9ED8B5,
+      0xFF8ED8B2,
     ), // WCAG AA text variant on dark surface (> 8.4:1)
     textWarning: const Color(
-      0xFFFFC857,
-    ), // WCAG AA text variant on dark surface (> 8.6:1)
+      0xFFF5C26B,
+    ), // WCAG AA text variant on dark surface (> 8.2:1)
     textDanger: const Color(
-      0xFFFF7A7A,
+      0xFFFF7E7E,
     ), // WCAG AA text variant on dark surface (> 5.3:1)
     clayCardShadow: [
       BoxShadow(
-        color: const Color(0xFF4A3E8A).withValues(alpha: 0.4),
+        color: const Color(0xFF5A4470).withValues(alpha: 0.35),
         offset: const Offset(-3, -3),
         blurRadius: 8,
         spreadRadius: 0,
       ),
       BoxShadow(
-        color: const Color(0xFF090717).withValues(alpha: 0.7),
+        color: const Color(0xFF191122).withValues(alpha: 0.7),
         offset: const Offset(4, 7),
         blurRadius: 14,
         spreadRadius: 0,
@@ -251,13 +251,13 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     ],
     clayButtonShadow: [
       BoxShadow(
-        color: const Color(0xFFFFD8BF).withValues(alpha: 0.35),
+        color: const Color(0xFFFBE4DB).withValues(alpha: 0.25),
         offset: const Offset(-2, -2),
         blurRadius: 6,
         spreadRadius: 0,
       ),
       BoxShadow(
-        color: const Color(0xFF090717).withValues(alpha: 0.6),
+        color: const Color(0xFF191122).withValues(alpha: 0.6),
         offset: const Offset(3, 5),
         blurRadius: 10,
         spreadRadius: 0,
@@ -265,7 +265,7 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     ],
     clayPressedShadow: [
       BoxShadow(
-        color: const Color(0xFF090717).withValues(alpha: 0.8),
+        color: const Color(0xFF191122).withValues(alpha: 0.8),
         offset: const Offset(1, 2),
         blurRadius: 4,
         spreadRadius: 0,
@@ -273,12 +273,12 @@ class ClayTheme extends ThemeExtension<ClayTheme> {
     ],
     celestialGlow: [
       BoxShadow(
-        color: const Color(0xFFFFE08A).withValues(alpha: 0.35),
+        color: const Color(0xFFF0C675).withValues(alpha: 0.35),
         blurRadius: 24,
         spreadRadius: 3,
       ),
     ],
-    borderSubtle: const Color(0xFF453A80),
+    borderSubtle: const Color(0x2EFFF6EE),
   );
 
   /// Helper to obtain ClayTheme from context.

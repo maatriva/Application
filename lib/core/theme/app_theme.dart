@@ -18,16 +18,20 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFFFF6EC),
+      scaffoldBackgroundColor: const Color(0xFFFFF6EE), // Cream
       extensions: [clay],
       colorScheme: ColorScheme.light(
-        primary: clay.primary,
-        onPrimary: clay.onPrimary,
-        secondary: clay.secondary,
+        primary: clay.primary, // Terracotta #D9825F
+        onPrimary: clay.onPrimary, // Deep plum-cocoa #3A2F4B
+        secondary: clay.secondary, // Rose clay #F2B8A8
         onSecondary: clay.onSecondary,
-        surface: clay.surface,
-        onSurface: clay.textPrimary,
-        error: clay.danger,
+        tertiary: clay.moonGold, // Honey gold #F0C675
+        onTertiary: clay.textPrimary,
+        surface: clay.surface, // Warm white #FFFCF8
+        onSurface: clay.textPrimary, // Deep plum-cocoa #3A2F4B
+        surfaceContainerHighest: clay.surfaceAlt, // Blush #FBE4DB
+        outline: clay.borderSubtle, // Deep plum at 12%
+        error: clay.danger, // Clear coral-red #B83232
         onError: Colors.white,
       ),
       textTheme: textTheme,
@@ -87,17 +91,21 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF14112B),
+      scaffoldBackgroundColor: const Color(0xFF2A1D36), // Deep Plum Dusk scaffold
       extensions: [clay],
       colorScheme: ColorScheme.dark(
-        primary: clay.primary,
-        onPrimary: clay.onPrimary,
-        secondary: clay.secondary,
+        primary: clay.primary, // Softened Terracotta #E29474
+        onPrimary: clay.onPrimary, // Deep Plum #2A1D36
+        secondary: clay.secondary, // Softened Rose clay #D99F90
         onSecondary: clay.onSecondary,
-        surface: clay.surface,
-        onSurface: clay.textPrimary,
-        error: clay.danger,
-        onError: const Color(0xFF14112B),
+        tertiary: clay.moonGold, // Softened Honey gold #E5BC68
+        onTertiary: clay.onPrimary,
+        surface: clay.surface, // Plum dusk surface #3B2A4A
+        onSurface: clay.textPrimary, // Cream #FFF6EE (never pure white!)
+        surfaceContainerHighest: clay.surfaceAlt, // Lighter plum dusk #48345B
+        outline: clay.borderSubtle, // Cream at 12%
+        error: clay.danger, // Coral-red #FF7E7E
+        onError: const Color(0xFF2A1D36),
       ),
       textTheme: textTheme,
       cardTheme: CardThemeData(
