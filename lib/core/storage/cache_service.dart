@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class CacheService {
   final SharedPreferences _prefs;
 
-  const CacheService(this._prefs);
+  CacheService(this._prefs);
 
   SharedPreferences get sharedPreferences => _prefs;
 
