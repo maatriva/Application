@@ -19,14 +19,13 @@ class ClayMaterial {
     bool isPressed = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final clay = ClayTheme.of(context);
 
     if (isPressed) {
       return [
         BoxShadow(
           color: isDark
-              ? const Color(0xFF0C091A).withValues(alpha: 0.8)
-              : clay.primary.withValues(alpha: 0.2),
+              ? const Color(0xFF191122).withValues(alpha: 0.8)
+              : const Color(0xFFD9825F).withValues(alpha: 0.25),
           offset: const Offset(0, 3),
           blurRadius: 8,
           spreadRadius: 0,
@@ -37,16 +36,16 @@ class ClayMaterial {
     return [
       BoxShadow(
         color: isDark
-            ? const Color(0xFF0A0717).withValues(alpha: 0.65)
-            : const Color(0xFFD9B99E).withValues(alpha: 0.38),
-        offset: const Offset(0, 10),
-        blurRadius: 24,
+            ? const Color(0xFF191122).withValues(alpha: 0.7)
+            : const Color(0xFF3A2F4B).withValues(alpha: 0.08),
+        offset: const Offset(0, 8),
+        blurRadius: 18,
         spreadRadius: 0,
       ),
       BoxShadow(
         color: isDark
-            ? const Color(0xFF433678).withValues(alpha: 0.25)
-            : Colors.white.withValues(alpha: 0.75),
+            ? const Color(0xFF5A4470).withValues(alpha: 0.3)
+            : const Color(0xFFFFFCF8).withValues(alpha: 0.95),
         offset: const Offset(-2, -3),
         blurRadius: 8,
         spreadRadius: 0,
@@ -60,8 +59,8 @@ class ClayMaterial {
     final rimColor =
         customColor ??
         (isDark
-            ? const Color(0xFF5D4E9E).withValues(alpha: 0.45)
-            : Colors.white.withValues(alpha: 0.65));
+            ? const Color(0x2EFFF6EE)
+            : const Color(0x1F3A2F4B));
 
     return Border.all(color: rimColor, width: 1.5);
   }

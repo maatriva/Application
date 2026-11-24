@@ -53,12 +53,13 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isRevoked = title.toLowerCase().contains('removed');
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
@@ -66,11 +67,14 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
           style: GoogleFonts.outfit(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: AppColors.navyDeep,
+            color: isDark ? AppColors.cream : AppColors.deepPlum,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.navyDeep),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: isDark ? AppColors.cream : AppColors.deepPlum,
+          ),
           onPressed: () {
             if (onGoBack != null) {
               onGoBack!();
@@ -89,19 +93,19 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: isRevoked
-                      ? const Color(0xFFFFCDD2)
-                      : AppColors.royalBlue.withValues(alpha: 0.2),
+                      ? AppColors.statusCritical.withValues(alpha: 0.3)
+                      : (isDark
+                          ? AppColors.plumDuskLight
+                          : AppColors.roseClay.withValues(alpha: 0.3)),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: isRevoked
-                        ? const Color(0xFFE53935).withValues(alpha: 0.08)
-                        : AppColors.royalBlue.withValues(alpha: 0.08),
+                    color: AppColors.plumShadow,
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -117,8 +121,12 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                     height: 72,
                     decoration: BoxDecoration(
                       color: isRevoked
-                          ? const Color(0xFFFFEBEE)
-                          : const Color(0xFFFFF3E0),
+                          ? (isDark
+                              ? AppColors.statusCritical.withValues(alpha: 0.2)
+                              : const Color(0xFFFFEBEE))
+                          : (isDark
+                              ? AppColors.statusCaution.withValues(alpha: 0.2)
+                              : AppColors.blush),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -127,8 +135,8 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                           : Icons.lock_person_outlined,
                       size: 38,
                       color: isRevoked
-                          ? const Color(0xFFE53935)
-                          : const Color(0xFFF57C00),
+                          ? AppColors.statusCritical
+                          : AppColors.statusCaution,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -140,7 +148,7 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                     style: GoogleFonts.outfit(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.navyDeep,
+                      color: isDark ? AppColors.cream : AppColors.deepPlum,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -152,7 +160,9 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       height: 1.5,
-                      color: AppColors.textSecondary,
+                      color: isDark
+                          ? AppColors.cream.withValues(alpha: 0.75)
+                          : AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -173,19 +183,19 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                       icon: const Icon(
                         Icons.arrow_back_rounded,
                         size: 20,
-                        color: Colors.white,
+                        color: AppColors.buttonTextLight,
                       ),
                       label: Text(
                         'Go Back',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.buttonTextLight,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.terracotta,
+                        foregroundColor: AppColors.buttonTextLight,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

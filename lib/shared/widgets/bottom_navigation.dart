@@ -127,6 +127,7 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
   @override
   Widget build(BuildContext context) {
     final activeIndex = _getEffectiveIndex(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isNarrow = screenWidth < 360;
 
@@ -141,11 +142,15 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
         height: 68,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96),
+            color: isDark
+                ? AppColors.plumDusk.withValues(alpha: 0.96)
+                : AppColors.warmWhite.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(30),
             boxShadow: AppColors.clayShadow,
             border: Border.all(
-              color: AppColors.softTeal.withValues(alpha: 0.4),
+              color: isDark
+                  ? AppColors.plumDuskLight.withValues(alpha: 0.6)
+                  : AppColors.blush.withValues(alpha: 0.8),
               width: 1.5,
             ),
           ),
@@ -202,6 +207,7 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
     IconData icon,
     String label,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = activeIndex == index;
 
     return Expanded(
@@ -223,17 +229,28 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
                 height: isSelected ? 48 : 36,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: isSelected ? AppColors.primaryGradient : null,
+                  gradient: isSelected
+                      ? (isDark
+                          ? const LinearGradient(
+                              colors: [
+                                AppColors.terracottaSoft,
+                                AppColors.terracotta,
+                              ],
+                            )
+                          : AppColors.primaryGradient)
+                      : null,
                   color: isSelected ? null : Colors.transparent,
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppColors.royalBlue.withValues(alpha: 0.35),
+                            color: AppColors.terracotta.withValues(alpha: 0.35),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
                           BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: isDark
+                                ? AppColors.plumDuskLight
+                                : Colors.white.withValues(alpha: 0.8),
                             blurRadius: 4,
                             spreadRadius: -1,
                             offset: const Offset(-2, -2),
@@ -241,15 +258,22 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
                         ]
                       : null,
                   border: isSelected
-                      ? Border.all(color: Colors.white, width: 2.2)
+                      ? Border.all(
+                          color: isDark ? AppColors.plumDuskDark : Colors.white,
+                          width: 2.2,
+                        )
                       : null,
                 ),
                 child: Center(
                   child: Icon(
                     icon,
                     color: isSelected
-                        ? Colors.white
-                        : AppColors.navyDeep.withValues(alpha: 0.55),
+                        ? (isDark
+                            ? AppColors.buttonTextDark
+                            : AppColors.buttonTextLight)
+                        : (isDark
+                            ? AppColors.cream.withValues(alpha: 0.55)
+                            : AppColors.deepPlum.withValues(alpha: 0.55)),
                     size: isSelected ? 24 : 20,
                   ),
                 ),
@@ -262,8 +286,12 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
                   fontSize: isSelected ? 10 : 9.5,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                   color: isSelected
-                      ? AppColors.royalBlue
-                      : AppColors.textSecondary,
+                      ? (isDark
+                          ? AppColors.terracottaSoft
+                          : AppColors.terracotta)
+                      : (isDark
+                          ? AppColors.cream.withValues(alpha: 0.7)
+                          : AppColors.deepPlum.withValues(alpha: 0.7)),
                 ),
                 child: Text(
                   label,

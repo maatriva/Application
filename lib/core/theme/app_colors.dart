@@ -27,14 +27,22 @@ class AppColors {
   static const Color warmWhite = Color(0xFFFFFCF8);
   static const Color terracotta = Color(0xFFD9825F);
   static const Color terracottaDark = Color(0xFFC06E4D);
+  static const Color terracottaSoft = Color(0xFFE29474);
   static const Color roseClay = Color(0xFFF2B8A8);
+  static const Color roseClayDark = Color(0xFFD99080);
   static const Color honeyGold = Color(0xFFF0C675);
+  static const Color honeyGoldDark = Color(0xFFD4A855);
   static const Color deepPlum = Color(0xFF3A2F4B);
   static const Color mutedPlum = Color(0xFF6A5A7B);
   static const Color subtlePlum = Color(0xFF8E7E9E);
   static const Color plumDusk = Color(0xFF3B2A4A);
   static const Color plumDuskDark = Color(0xFF2A1D36);
   static const Color plumDuskLight = Color(0xFF48345B);
+
+  // High-Contrast Button & Interactive Label Tokens (WCAG AA Compliant)
+  static const Color buttonTextLight = Color(0xFF261A32);
+  static const Color buttonTextDark = Color(0xFF2A1D36);
+  static const Color plumShadow = Color(0x1F3A2F4B);
 
   // --- 2. CANONICAL APP COLOR TOKENS ---
   static const Color background = cream;
@@ -53,6 +61,7 @@ class AppColors {
   // Typography
   static const Color textPrimary = deepPlum;
   static const Color textSecondary = mutedPlum;
+  static const Color textTertiary = subtlePlum;
   static const Color textMuted = subtlePlum;
 
   // Semantic Health & Status (Strictly paired with icon & label)

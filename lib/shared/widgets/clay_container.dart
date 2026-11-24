@@ -80,11 +80,13 @@ class _ClayContainerState extends State<ClayContainer>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveShadows = widget.shadows ?? AppColors.clayShadow;
     final effectiveBorder =
         widget.border ??
         Border.all(
-          color: AppColors.softTeal.withValues(alpha: 0.35),
+          color: (isDark ? AppColors.plumDuskLight : AppColors.roseClay)
+              .withValues(alpha: 0.3),
           width: 1.2,
         );
 
