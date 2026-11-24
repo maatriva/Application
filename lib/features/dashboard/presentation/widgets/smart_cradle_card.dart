@@ -76,13 +76,13 @@ class SmartCradleCard extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isConnected
-                      ? AppColors.softMint
+                      ? AppColors.blush
                       : const Color(0xFFFFEBEE),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isConnected
-                        ? const Color(0xFF80DFCA)
-                        : const Color(0xFFFFCDD2),
+                        ? AppColors.statusNormal.withValues(alpha: 0.3)
+                        : AppColors.statusCritical.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -95,8 +95,8 @@ class SmartCradleCard extends ConsumerWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isConnected
-                            ? const Color(0xFF10B981)
-                            : Colors.redAccent,
+                            ? AppColors.statusNormal
+                            : AppColors.statusCritical,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -106,8 +106,8 @@ class SmartCradleCard extends ConsumerWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: isConnected
-                            ? const Color(0xFF047857)
-                            : Colors.red.shade800,
+                            ? AppColors.statusNormal
+                            : AppColors.statusCritical,
                       ),
                     ),
                   ],
@@ -254,10 +254,10 @@ class SmartCradleCard extends ConsumerWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.royalBlue,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
                 elevation: 2,
-                shadowColor: AppColors.royalBlue.withValues(alpha: 0.3),
+                shadowColor: AppColors.terracotta.withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -271,14 +271,14 @@ class SmartCradleCard extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.buttonTextLight,
                     ),
                   ),
                   const SizedBox(width: 6),
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: AppColors.buttonTextLight,
                   ),
                 ],
               ),

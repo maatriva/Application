@@ -273,7 +273,7 @@ class _BabyStatusHeroCardState extends State<BabyStatusHeroCard>
                   _buildDivider(clay),
                   _buildVitalItem(
                     icon: Icons.water_drop_rounded,
-                    iconColor: const Color(0xFF38BDF8),
+                    iconColor: clay.secondary,
                     value: humidity == '--' ? '--' : '$humidity%',
                     unit: 'Hum',
                     clay: clay,
@@ -467,7 +467,7 @@ class _ChunkyBabyMoonState extends State<_ChunkyBabyMoon>
       case BabyStatusVisualState.sleeping:
         glowShadows = [
           BoxShadow(
-            color: const Color(0xFF8EC5FC).withValues(alpha: 0.45),
+            color: widget.clay.secondary.withValues(alpha: 0.35),
             blurRadius: 20,
             spreadRadius: 2,
           ),
@@ -477,7 +477,7 @@ class _ChunkyBabyMoonState extends State<_ChunkyBabyMoon>
       case BabyStatusVisualState.awake:
         glowShadows = [
           BoxShadow(
-            color: const Color(0xFFFFD89B).withValues(alpha: 0.55),
+            color: widget.clay.moonGold.withValues(alpha: 0.5),
             blurRadius: 20,
             spreadRadius: 2,
           ),
@@ -487,7 +487,7 @@ class _ChunkyBabyMoonState extends State<_ChunkyBabyMoon>
       case BabyStatusVisualState.fussing:
         glowShadows = [
           BoxShadow(
-            color: widget.clay.danger.withValues(alpha: 0.5),
+            color: widget.clay.danger.withValues(alpha: 0.45),
             blurRadius: 22,
             spreadRadius: 3,
           ),
@@ -497,7 +497,7 @@ class _ChunkyBabyMoonState extends State<_ChunkyBabyMoon>
       case BabyStatusVisualState.offline:
         glowShadows = [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 10,
           ),
         ];
@@ -543,28 +543,28 @@ class _ChunkyMoonPainter extends CustomPainter {
         bodyGradient = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE2EBFC), Color(0xFFC7D7F9)],
+          colors: [Color(0xFFFFFCF8), Color(0xFFFBE4DB)],
         );
         break;
       case BabyStatusVisualState.awake:
         bodyGradient = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFF3D6), Color(0xFFFFD580)],
+          colors: [Color(0xFFFFFCF8), Color(0xFFF0C675)],
         );
         break;
       case BabyStatusVisualState.fussing:
         bodyGradient = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFD3D5), Color(0xFFFF9EA2)],
+          colors: [Color(0xFFFFF0EE), Color(0xFFFFB4AE)],
         );
         break;
       case BabyStatusVisualState.offline:
         bodyGradient = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE0DFE8), Color(0xFFC5C3D4)],
+          colors: [Color(0xFFF0EAE1), Color(0xFFD8D0C5)],
         );
         break;
     }
@@ -595,8 +595,8 @@ class _ChunkyMoonPainter extends CustomPainter {
 
     // Face features
     final faceColor = state == BabyStatusVisualState.offline
-        ? const Color(0xFF757288)
-        : const Color(0xFF3E3364);
+        ? const Color(0xFF8E7E9E)
+        : const Color(0xFF3A2F4B);
 
     final facePaint = Paint()
       ..color = faceColor

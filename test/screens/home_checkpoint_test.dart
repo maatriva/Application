@@ -8,6 +8,7 @@ import 'package:maatriva/core/services/iot_device_repository.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/core/services/websocket_service.dart';
 import 'package:maatriva/core/storage/cache_service.dart';
+import 'package:maatriva/core/theme/app_colors.dart';
 import 'package:maatriva/core/theme/app_theme.dart';
 import 'package:maatriva/domain/repositories/baby_repository.dart';
 import 'package:maatriva/domain/repositories/device_repository.dart';
@@ -510,9 +511,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 200));
 
-        // OLED dark background
+        // Deep plum dusk background (Night Nursery)
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(scaffold.backgroundColor, const Color(0xFF030305));
+        expect(scaffold.backgroundColor, AppColors.plumDuskDark);
 
         // Large baby status text
         expect(find.text('Aarav is sleeping'), findsOneWidget);

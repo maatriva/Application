@@ -12,10 +12,10 @@ class LiveCameraCard extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          color: const Color(0xFF173A70),
+          color: AppColors.plumDusk,
           boxShadow: AppColors.clayShadow,
           border: Border.all(
-            color: AppColors.softTeal.withValues(alpha: 0.35),
+            color: AppColors.roseClay.withValues(alpha: 0.25),
             width: 1.5,
           ),
         ),
@@ -29,7 +29,7 @@ class LiveCameraCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF2C1B4D), Color(0xFF1E112C)],
+                    colors: [AppColors.plumDuskDark, Color(0xFF1E1428)],
                   ),
                 ),
                 child: Opacity(
@@ -137,7 +137,7 @@ class LiveCameraCard extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
+                  color: AppColors.cameraScrim,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.15),
@@ -150,7 +150,7 @@ class LiveCameraCard extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: Colors.red,
+                        color: AppColors.statusCritical,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -158,7 +158,7 @@ class LiveCameraCard extends StatelessWidget {
                     const Text(
                       'Live Camera Feed',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.cream,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -172,7 +172,7 @@ class LiveCameraCard extends StatelessWidget {
             Center(
               child: Icon(
                 Icons.nights_stay,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: AppColors.honeyGold.withValues(alpha: 0.4),
                 size: 40,
               ),
             ),

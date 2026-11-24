@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/clay_theme.dart';
 import '../../../../core/theme/motion_provider.dart';
 import '../../../../shared/models/vitals_telemetry.dart';
@@ -67,7 +68,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
         Navigator.of(context).pop();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF030305),
+        backgroundColor: AppColors.plumDuskDark,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -85,7 +86,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                           height: 8,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF4A4465),
+                            color: AppColors.terracottaSoft,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -96,7 +97,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 2.0,
-                            color: Color(0xFF635C80),
+                            color: AppColors.terracottaSoft,
                           ),
                         ),
                       ],
@@ -106,7 +107,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                       style: TextStyle(
                         fontFamily: 'Nunito',
                         fontSize: 12,
-                        color: Color(0xFF4A4465),
+                        color: AppColors.subtlePlum,
                       ),
                     ),
                   ],
@@ -131,7 +132,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: clay.moonGold.withValues(alpha: 0.2),
+                              color: clay.moonGold.withValues(alpha: 0.25),
                               blurRadius: 40,
                               spreadRadius: 4,
                             ),
@@ -152,7 +153,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                         fontFamily: 'Fredoka',
                         fontSize: 26,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF9E97C2),
+                        color: AppColors.cream,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -162,7 +163,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                       style: TextStyle(
                         fontFamily: 'Nunito',
                         fontSize: 15,
-                        color: Color(0xFF5A537A),
+                        color: AppColors.subtlePlum,
                       ),
                     ),
                   ],
@@ -207,7 +208,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: const Color(0xFF4A4465), size: 18),
+        Icon(icon, color: AppColors.subtlePlum, size: 18),
         const SizedBox(height: 4),
         Text(
           value,
@@ -215,7 +216,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
             fontFamily: 'Fredoka',
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF7D75A3),
+            color: AppColors.cream,
           ),
         ),
         const SizedBox(height: 2),
@@ -225,7 +226,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
             fontFamily: 'Nunito',
             fontSize: 10,
             letterSpacing: 1.2,
-            color: Color(0xFF4A4465),
+            color: AppColors.subtlePlum,
           ),
         ),
       ],

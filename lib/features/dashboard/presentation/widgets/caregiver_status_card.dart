@@ -178,12 +178,12 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: AppColors.softMint,
+              color: AppColors.blush,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.supervisor_account_rounded,
-              color: Color(0xFF047857),
+              color: AppColors.statusNormal,
               size: 20,
             ),
           ),
@@ -199,7 +199,7 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
                       height: 7,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF10B981),
+                        color: AppColors.statusNormal,
                       ),
                     ),
                     const SizedBox(width: 6),

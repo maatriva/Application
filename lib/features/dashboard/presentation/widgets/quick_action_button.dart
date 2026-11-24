@@ -16,6 +16,8 @@ class QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -33,11 +35,14 @@ class QuickActionButton extends StatelessWidget {
                 width: iconContainerSize,
                 height: iconContainerSize,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
                   shape: BoxShape.circle,
                   boxShadow: AppColors.clayShadow,
                   border: Border.all(
-                    color: AppColors.softTeal.withValues(alpha: 0.35),
+                    color: (isDark
+                            ? AppColors.plumDuskLight
+                            : AppColors.roseClay)
+                        .withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
