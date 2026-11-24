@@ -77,14 +77,15 @@ class _PredictiveHealthScreenState
     final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '--';
     final cryDetected = telemetry?['cry_detection']?.value == 1.0;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallPhone = screenWidth < 360;
     final gridChildAspectRatio = isSmallPhone ? 1.15 : 1.25;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
@@ -92,7 +93,7 @@ class _PredictiveHealthScreenState
           style: GoogleFonts.outfit(
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.navyDeep,
+            color: isDark ? AppColors.cream : AppColors.navyDeep,
           ),
         ),
         actions: [
@@ -218,8 +219,8 @@ class _PredictiveHealthScreenState
                             : '$breathingRate /min',
                         status: 'Normal',
                         icon: Icons.air_rounded,
-                        iconBgColor: const Color(0xFFEBF3FF),
-                        iconColor: const Color(0xFF3B82F6),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.terracotta,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -238,8 +239,8 @@ class _PredictiveHealthScreenState
                         value: humidity == '--' ? '--' : '$humidity%',
                         status: 'Ideal',
                         icon: Icons.water_drop_rounded,
-                        iconBgColor: const Color(0xFFE0F7FA),
-                        iconColor: const Color(0xFF00ACC1),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.roseClay,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -248,8 +249,8 @@ class _PredictiveHealthScreenState
                         value: cryDetected ? 'Crying' : 'Peaceful',
                         status: cryDetected ? 'Alert' : 'Quiet',
                         icon: Icons.face_retouching_natural_rounded,
-                        iconBgColor: const Color(0xFFFFF3E0),
-                        iconColor: const Color(0xFFFF9F43),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.statusCaution,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -258,8 +259,8 @@ class _PredictiveHealthScreenState
                         value: '< 45 dB',
                         status: 'Quiet',
                         icon: Icons.graphic_eq_rounded,
-                        iconBgColor: const Color(0xFFEDEBFD),
-                        iconColor: const Color(0xFF7060E6),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.honeyGold,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -268,8 +269,8 @@ class _PredictiveHealthScreenState
                         value: 'AQI 22',
                         status: 'Safe',
                         icon: Icons.eco_rounded,
-                        iconBgColor: const Color(0xFFE3F7F5),
-                        iconColor: const Color(0xFF19A394),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.statusNormal,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -278,8 +279,8 @@ class _PredictiveHealthScreenState
                         value: 'Dry Surface',
                         status: 'Dry',
                         icon: Icons.invert_colors_rounded,
-                        iconBgColor: const Color(0xFFE8F4FF),
-                        iconColor: const Color(0xFF4A89F3),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.deepPlum,
                         isRestricted: !permsHealth,
                       ),
                       _buildGridSensorTile(
@@ -288,8 +289,8 @@ class _PredictiveHealthScreenState
                         value: 'Sway L1',
                         status: 'Gentle',
                         icon: Icons.bedroom_baby_rounded,
-                        iconBgColor: const Color(0xFFF3E5F5),
-                        iconColor: const Color(0xFFAB47BC),
+                        iconBgColor: AppColors.blush,
+                        iconColor: AppColors.terracotta,
                         isRestricted: !permsHealth,
                       ),
                     ],
@@ -403,7 +404,7 @@ class _PredictiveHealthScreenState
                     width: 8.r,
                     height: 8.r,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2E7D32),
+                      color: AppColors.statusNormal,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -413,7 +414,7 @@ class _PredictiveHealthScreenState
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2E7D32),
+                      color: AppColors.statusNormal,
                     ),
                   ),
                 ],
@@ -421,7 +422,7 @@ class _PredictiveHealthScreenState
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: AppColors.royalBlue.withValues(alpha: 0.08),
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
@@ -429,7 +430,7 @@ class _PredictiveHealthScreenState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.royalBlue,
+                    color: AppColors.terracotta,
                   ),
                 ),
               ),
@@ -449,14 +450,14 @@ class _PredictiveHealthScreenState
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: const Color(0xFFFF9800).withValues(alpha: 0.08),
+              color: AppColors.blush,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.lightbulb_rounded,
-                  color: const Color(0xFFE65100),
+                  color: AppColors.honeyGoldDark,
                   size: 15.r,
                 ),
                 SizedBox(width: 8.w),
@@ -468,7 +469,7 @@ class _PredictiveHealthScreenState
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFFE65100),
+                      color: AppColors.deepPlum,
                     ),
                   ),
                 ),

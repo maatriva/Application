@@ -60,7 +60,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         height: 230,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          color: const Color(0xFF130924),
+          color: AppColors.plumDuskDark,
           boxShadow: AppColors.softShadow,
         ),
         padding: const EdgeInsets.all(20),
@@ -70,7 +70,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
             children: [
               const Icon(
                 Icons.videocam_off_outlined,
-                color: Colors.orangeAccent,
+                color: AppColors.statusCaution,
                 size: 36,
               ),
               const SizedBox(height: 10),
@@ -79,7 +79,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 style: GoogleFonts.outfit(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.cream,
                 ),
               ),
               const SizedBox(height: 6),
@@ -217,7 +217,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD32F2F),
+                  color: AppColors.statusCritical,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -227,7 +227,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                       width: 5,
                       height: 5,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.cream,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -235,7 +235,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                     const Text(
                       'LIVE MONITORING',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.cream,
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -376,15 +376,15 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                         height: 32,
                         decoration: BoxDecoration(
                           color: webrtcState.status == WebrtcStatus.streaming
-                              ? const Color(0xFFD32F2F)
-                              : AppColors.primary,
+                              ? AppColors.statusCritical
+                              : AppColors.terracotta,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           webrtcState.status == WebrtcStatus.streaming
                               ? Icons.stop_rounded
                               : Icons.play_arrow_rounded,
-                          color: Colors.white,
+                          color: AppColors.buttonTextLight,
                           size: 18,
                         ),
                       ),
@@ -412,20 +412,20 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         );
       case WebrtcStatus.connecting:
         return Container(
-          color: const Color(0xFF130924),
-          child: const Center(
+          color: AppColors.plumDuskDark,
+          child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(
-                  color: AppColors.primary,
+                const CircularProgressIndicator(
+                  color: AppColors.terracotta,
                   strokeWidth: 3,
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
                   'Establishing secure cradle stream...',
                   style: TextStyle(
-                    color: Colors.white60,
+                    color: AppColors.cream.withValues(alpha: 0.7),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -436,7 +436,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         );
       case WebrtcStatus.offline:
         return Container(
-          color: const Color(0xFF1A1125),
+          color: AppColors.plumDuskDark,
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -489,7 +489,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         );
       case WebrtcStatus.error:
         return Container(
-          color: const Color(0xFF220D16),
+          color: AppColors.plumDuskDark,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Center(
             child: Column(
@@ -497,14 +497,14 @@ class _CameraCardState extends ConsumerState<CameraCard> {
               children: [
                 const Icon(
                   Icons.error_outline_rounded,
-                  color: Colors.redAccent,
+                  color: AppColors.statusCritical,
                   size: 36,
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Stream Connection Lost',
                   style: TextStyle(
-                    color: Colors.redAccent,
+                    color: AppColors.statusCritical,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -512,7 +512,10 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 const SizedBox(height: 4),
                 Text(
                   webrtcState.errorMessage ?? 'Reconnecting automatically...',
-                  style: const TextStyle(color: Colors.white38, fontSize: 10),
+                  style: TextStyle(
+                    color: AppColors.cream.withValues(alpha: 0.5),
+                    fontSize: 10,
+                  ),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -527,7 +530,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                     style: TextStyle(fontSize: 11),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
+                    backgroundColor: AppColors.statusCritical,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -551,7 +554,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Container(
-              color: const Color(0xFF1E112C),
+              color: AppColors.plumDuskDark,
               child: const Center(
                 child: Icon(
                   Icons.child_care_rounded,

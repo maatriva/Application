@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/app_colors.dart';
 
 import '../../provider/predictive_health_provider.dart';
 
@@ -31,15 +32,16 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final insight = widget.insight;
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF8F9),
+        color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF183B70).withValues(alpha: 0.12),
+            color: AppColors.plumShadow,
             blurRadius: 24,
             offset: const Offset(0, -6),
           ),
@@ -59,7 +61,8 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                   width: 44.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF94A3B8).withValues(alpha: 0.4),
+                    color: (isDark ? AppColors.plumDuskLight : AppColors.roseClay)
+                        .withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),
@@ -93,14 +96,14 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF183B70),
+                              color: isDark ? AppColors.cream : AppColors.deepPlum,
                             ),
                           ),
                           Text(
                             'AI Monitored Pattern',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12.sp,
-                              color: const Color(0xFF64748B),
+                              color: isDark ? AppColors.subtlePlum : AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -152,16 +155,20 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 width: double.infinity,
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? AppColors.plumDuskLight : AppColors.cream,
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+                  border: Border.all(
+                    color: (isDark ? AppColors.plumDuskDark : AppColors.roseClay)
+                        .withValues(alpha: 0.25),
+                    width: 1,
+                  ),
                 ),
                 child: Text(
                   insight.summary,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF334155),
+                    color: isDark ? AppColors.cream : AppColors.deepPlum,
                     height: 1.4,
                   ),
                 ),
@@ -174,7 +181,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF183B70),
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
                 ),
               ),
               SizedBox(height: 10.h),
@@ -203,8 +210,8 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFF6E3DE0)
-                                  : Colors.white,
+                                  ? AppColors.terracotta
+                                  : (isDark ? AppColors.plumDuskLight : AppColors.blush),
                               borderRadius: BorderRadius.circular(16.r),
                             ),
                             child: Text(
@@ -215,8 +222,8 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                                     ? FontWeight.bold
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? Colors.white
-                                    : const Color(0xFF64748B),
+                                    ? AppColors.buttonTextLight
+                                    : AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -233,11 +240,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(12.w, 16.h, 16.w, 8.h),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? AppColors.plumDuskLight : AppColors.warmWhite,
                   borderRadius: BorderRadius.circular(20.r),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF183B70).withValues(alpha: 0.04),
+                      color: AppColors.plumShadow,
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -299,33 +306,36 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF183B70),
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
                 ),
               ),
               SizedBox(height: 10.h),
 
               _buildExplanationCard(
+                isDark: isDark,
                 icon: Icons.search_rounded,
-                iconColor: const Color(0xFF0284C7),
-                bgColor: const Color(0xFFE0F2FE),
+                iconColor: AppColors.terracotta,
+                bgColor: isDark ? AppColors.plumDuskLight : AppColors.blush,
                 title: 'WHAT DID MAATRIVA NOTICE?',
                 content: insight.whatNoticed,
               ),
               SizedBox(height: 10.h),
 
               _buildExplanationCard(
+                isDark: isDark,
                 icon: Icons.lightbulb_outline_rounded,
-                iconColor: const Color(0xFFD97706),
-                bgColor: const Color(0xFFFEF3C7),
+                iconColor: AppColors.honeyGoldDark,
+                bgColor: isDark ? AppColors.plumDuskLight : AppColors.blush,
                 title: 'WHY DOES IT MATTER?',
                 content: insight.whyItMatters,
               ),
               SizedBox(height: 10.h),
 
               _buildExplanationCard(
+                isDark: isDark,
                 icon: Icons.check_circle_outline_rounded,
-                iconColor: const Color(0xFF059669),
-                bgColor: const Color(0xFFD1FAE5),
+                iconColor: isDark ? AppColors.statusNormalDark : AppColors.statusNormal,
+                bgColor: isDark ? AppColors.plumDuskLight : AppColors.blush,
                 title: 'WHAT CAN YOU DO?',
                 content: insight.whatYouCanDo,
               ),
@@ -337,7 +347,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF183B70),
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
                 ),
               ),
               SizedBox(height: 8.h),
@@ -351,9 +361,12 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                       vertical: 6.h,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isDark ? AppColors.plumDuskLight : AppColors.warmWhite,
                       borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                      border: Border.all(
+                        color: (isDark ? AppColors.plumDuskDark : AppColors.roseClay)
+                            .withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -361,7 +374,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                         Icon(
                           Icons.sensors_rounded,
                           size: 14.r,
-                          color: const Color(0xFF6E3DE0),
+                          color: AppColors.terracotta,
                         ),
                         SizedBox(width: 6.w),
                         Text(
@@ -369,7 +382,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
+                            color: isDark ? AppColors.cream : AppColors.deepPlum,
                           ),
                         ),
                       ],
@@ -383,15 +396,20 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
               Container(
                 padding: EdgeInsets.all(12.r),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: isDark
+                      ? AppColors.plumDuskLight
+                      : AppColors.blush.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                  border: Border.all(
+                    color: (isDark ? AppColors.plumDuskDark : AppColors.roseClay)
+                        .withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.shield_outlined,
-                      color: const Color(0xFF64748B),
+                      color: isDark ? AppColors.subtlePlum : AppColors.terracotta,
                       size: 20.r,
                     ),
                     SizedBox(width: 10.w),
@@ -400,7 +418,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                         'AI-generated insight — not a medical diagnosis. Always consult a qualified pediatrician for health concerns.',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.sp,
-                          color: const Color(0xFF64748B),
+                          color: isDark ? AppColors.subtlePlum : AppColors.textSecondary,
                           height: 1.3,
                         ),
                       ),
@@ -416,8 +434,8 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6E3DE0),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.terracotta,
+                    foregroundColor: AppColors.buttonTextLight,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20.r),
                     ),
@@ -441,6 +459,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
   }
 
   Widget _buildExplanationCard({
+    required bool isDark,
     required IconData icon,
     required Color iconColor,
     required Color bgColor,
@@ -451,11 +470,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
       width: double.infinity,
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.plumDuskLight : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF183B70).withValues(alpha: 0.03),
+            color: AppColors.plumShadow,
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -491,7 +510,7 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                   content,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.sp,
-                    color: const Color(0xFF334155),
+                    color: isDark ? AppColors.cream : AppColors.textPrimary,
                     height: 1.35,
                   ),
                 ),

@@ -228,7 +228,7 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                       ] else if (_isSuccess) ...[
                         const Icon(
                           Icons.check_circle_outline_rounded,
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.statusNormal,
                           size: 64,
                         ),
                         const SizedBox(height: 20),
@@ -253,8 +253,8 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                         ElevatedButton(
                           onPressed: () => context.go('/'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.terracotta,
+                            foregroundColor: AppColors.buttonTextLight,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 32,
                               vertical: 14,
@@ -274,7 +274,7 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                       ] else if (_errorMessage != null) ...[
                         const Icon(
                           Icons.error_outline_rounded,
-                          color: Color(0xFFEF5350),
+                          color: AppColors.statusCritical,
                           size: 64,
                         ),
                         const SizedBox(height: 20),
@@ -381,7 +381,7 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                                 onPressed: _handleReject,
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(
-                                    color: Color(0xFFEF5350),
+                                    color: AppColors.statusCritical,
                                     width: 1.5,
                                   ),
                                   padding: const EdgeInsets.symmetric(
@@ -394,7 +394,7 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                                 child: Text(
                                   'Decline',
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFFEF5350),
+                                    color: AppColors.statusCritical,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -405,8 +405,8 @@ class _AcceptInviteScreenState extends ConsumerState<AcceptInviteScreen> {
                               child: ElevatedButton(
                                 onPressed: _handleAccept,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.terracotta,
+                                  foregroundColor: AppColors.buttonTextLight,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),

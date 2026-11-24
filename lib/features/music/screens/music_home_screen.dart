@@ -61,12 +61,12 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEDE7F6),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
                     Icons.auto_awesome_rounded,
-                    color: Color(0xFF6B4EE6),
+                    color: AppColors.terracotta,
                     size: 26,
                   ),
                 ),
@@ -91,7 +91,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: state.isAutoSleepModeEnabled
-                              ? const Color(0xFF2E7D32)
+                              ? AppColors.statusNormal
                               : AppColors.textSecondary,
                         ),
                       ),
@@ -146,10 +146,10 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: state.isAutoSleepModeEnabled
                       ? Colors.grey.shade300
-                      : const Color(0xFF6B4EE6),
+                      : AppColors.terracotta,
                   foregroundColor: state.isAutoSleepModeEnabled
                       ? AppColors.textPrimary
-                      : Colors.white,
+                      : AppColors.buttonTextLight,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
@@ -179,7 +179,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF6B4EE6)),
+          Icon(icon, size: 18, color: AppColors.terracotta),
           const SizedBox(width: 10),
           Expanded(
             child: RichText(
@@ -226,7 +226,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () => notifier.refreshLibrary(),
-                    color: const Color(0xFF6B4EE6),
+                    color: AppColors.terracotta,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.only(bottom: 110),
@@ -328,15 +328,17 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0F7FA),
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFB2EBF2)),
+                  border: Border.all(
+                    color: AppColors.roseClay.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.add_photo_alternate_rounded,
-                      color: Color(0xFF00838F),
+                      color: AppColors.terracotta,
                       size: 16,
                     ),
                     const SizedBox(width: 4),
@@ -345,7 +347,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       style: GoogleFonts.outfit(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF00838F),
+                        color: AppColors.terracotta,
                       ),
                     ),
                   ],
@@ -382,7 +384,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF6B4EE6).withValues(alpha: 0.4),
+          color: AppColors.roseClay.withValues(alpha: 0.5),
         ),
       ),
       child: TextField(
@@ -396,7 +398,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
           prefixIcon: const Icon(
             Icons.search_rounded,
             size: 18,
-            color: Color(0xFF6B4EE6),
+            color: AppColors.terracotta,
           ),
           suffixIcon: IconButton(
             icon: const Icon(
@@ -432,20 +434,20 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFEDE7F6), Color(0xFFF3E5F5)],
+                colors: [AppColors.blush, AppColors.cream],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: musicState.isAutoSleepModeEnabled
-                    ? const Color(0xFF6B4EE6)
+                    ? AppColors.terracotta
                     : Colors.white.withValues(alpha: 0.8),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6B4EE6).withValues(alpha: 0.08),
+                  color: AppColors.plumShadow,
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -468,7 +470,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             ),
                             child: const Icon(
                               Icons.auto_awesome_rounded,
-                              color: Color(0xFF6B4EE6),
+                              color: AppColors.terracotta,
                               size: 22,
                             ),
                           ),
@@ -539,7 +541,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                     IconButton(
                       icon: const Icon(
                         Icons.info_outline_rounded,
-                        color: Color(0xFF6B4EE6),
+                        color: AppColors.terracotta,
                         size: 20,
                       ),
                       onPressed: () =>
@@ -571,7 +573,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                     : 'Auto Sleep Mode Paused',
                               ),
                               duration: const Duration(seconds: 2),
-                              backgroundColor: const Color(0xFF6B4EE6),
+                              backgroundColor: AppColors.terracotta,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -596,9 +598,9 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: musicState.isAutoSleepModeEnabled
-                              ? const Color(0xFF2E7D32)
-                              : const Color(0xFF6B4EE6),
-                          foregroundColor: Colors.white,
+                              ? AppColors.statusNormal
+                              : AppColors.terracotta,
+                          foregroundColor: AppColors.buttonTextLight,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -623,15 +625,15 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF0F5),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(26),
                     border: Border.all(
-                      color: const Color(0xFFFFD1DC),
+                      color: AppColors.roseClay.withValues(alpha: 0.5),
                       width: 1.0,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.pink.withValues(alpha: 0.04),
+                        color: AppColors.plumShadow,
                         blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
@@ -650,7 +652,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             ),
                             child: const Icon(
                               Icons.mic_rounded,
-                              color: Color(0xFFD81B60),
+                              color: AppColors.terracotta,
                               size: 20,
                             ),
                           ),
@@ -691,8 +693,8 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD81B60),
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.terracotta,
+                            foregroundColor: AppColors.buttonTextLight,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -713,15 +715,15 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0F7FA),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(26),
                     border: Border.all(
-                      color: const Color(0xFFB2EBF2),
+                      color: AppColors.roseClay.withValues(alpha: 0.5),
                       width: 1.0,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.teal.withValues(alpha: 0.04),
+                        color: AppColors.plumShadow,
                         blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
@@ -741,7 +743,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             ),
                             child: const Icon(
                               Icons.folder_special_rounded,
-                              color: Color(0xFF00838F),
+                              color: AppColors.terracotta,
                               size: 20,
                             ),
                           ),
@@ -759,7 +761,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                               style: const TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00838F),
+                                color: AppColors.terracotta,
                               ),
                             ),
                           ),
@@ -804,8 +806,8 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF00838F),
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.terracotta,
+                                foregroundColor: AppColors.buttonTextLight,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 9,
                                 ),
@@ -824,7 +826,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                 const SnackBar(
                                   content: Text("Opened Parent's Melody Vault"),
                                   duration: Duration(seconds: 2),
-                                  backgroundColor: Color(0xFF00838F),
+                                  backgroundColor: AppColors.terracotta,
                                 ),
                               );
                             },
@@ -835,12 +837,12 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: const Color(0xFFB2EBF2),
+                                  color: AppColors.roseClay.withValues(alpha: 0.5),
                                 ),
                               ),
                               child: const Icon(
                                 Icons.folder_open_rounded,
-                                color: Color(0xFF00838F),
+                                color: AppColors.terracotta,
                                 size: 16,
                               ),
                             ),
@@ -889,7 +891,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEDE7F6),
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -897,7 +899,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF6B4EE6),
+                    color: AppColors.terracotta,
                   ),
                 ),
               ),
@@ -928,20 +930,18 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFF6B4EE6)
+                          ? AppColors.terracotta
                           : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
-                            ? const Color(0xFF6B4EE6)
-                            : Colors.grey.shade300,
+                            ? AppColors.terracotta
+                            : AppColors.roseClay.withValues(alpha: 0.4),
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: const Color(
-                                  0xFF6B4EE6,
-                                ).withValues(alpha: 0.25),
+                                color: AppColors.plumShadow,
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -954,7 +954,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                         color: isSelected
-                            ? Colors.white
+                            ? AppColors.buttonTextLight
                             : AppColors.textSecondary,
                       ),
                     ),
@@ -994,7 +994,7 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                     notifier.setActiveFilterTab('AI Recommendation'),
                 child: const Text(
                   'Show AI Recommendations',
-                  style: TextStyle(color: Color(0xFF6B4EE6)),
+                  style: TextStyle(color: AppColors.terracotta),
                 ),
               ),
             ],

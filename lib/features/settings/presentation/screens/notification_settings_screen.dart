@@ -73,8 +73,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       description:
                           'Alert me instantly if the camera detects crying sounds above 65dB.',
                       icon: Icons.face_retouching_natural_rounded,
-                      iconBg: const Color(0xFFFDE8E8),
-                      iconColor: const Color(0xFFE02424),
+                      iconBg: AppColors.blush,
+                      iconColor: AppColors.statusCritical,
                       onChanged: (val) {
                         ref
                             .read(profileProvider.notifier)
@@ -88,8 +88,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       description:
                           'High-priority notifications if the smart sock reports heart rates out of bound.',
                       icon: Icons.favorite_rounded,
-                      iconBg: const Color(0xFFFCE8F3),
-                      iconColor: const Color(0xFFE11D48),
+                      iconBg: AppColors.blush,
+                      iconColor: AppColors.statusCritical,
                       onChanged: (val) {
                         ref
                             .read(profileProvider.notifier)
@@ -105,8 +105,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       description:
                           'Alert me if baby skin temperature exceeds 38°C or if nursery is colder than 18°C.',
                       icon: Icons.thermostat_rounded,
-                      iconBg: const Color(0xFFE1EFFE),
-                      iconColor: const Color(0xFF1C64F2),
+                      iconBg: AppColors.blush,
+                      iconColor: AppColors.terracotta,
                       onChanged: (val) {
                         ref
                             .read(profileProvider.notifier)
@@ -151,8 +151,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       description:
                           'Receive custom prompt guidelines every 3 hours to balance feeding schedules.',
                       icon: Icons.restaurant_rounded,
-                      iconBg: const Color(0xFFEDFDF6),
-                      iconColor: const Color(0xFF047857),
+                      iconBg: AppColors.blush,
+                      iconColor: AppColors.statusNormal,
                       onChanged: (val) {
                         ref
                             .read(profileProvider.notifier)
@@ -166,8 +166,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       description:
                           'Deliver comprehensive sleep rhythm analyses and AI optimization diagnostics.',
                       icon: Icons.nights_stay_rounded,
-                      iconBg: const Color(0xFFF3E8FF),
-                      iconColor: const Color(0xFF7E3AF2),
+                      iconBg: AppColors.blush,
+                      iconColor: AppColors.terracotta,
                       onChanged: (val) {
                         ref
                             .read(profileProvider.notifier)

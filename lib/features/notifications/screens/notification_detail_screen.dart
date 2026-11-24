@@ -11,39 +11,24 @@ class NotificationDetailScreen extends StatelessWidget {
   Color _getCategoryColor() {
     switch (notification.category.toLowerCase()) {
       case 'critical':
-        return const Color(0xFFE02424);
+        return AppColors.statusCritical;
       case 'health':
-        return const Color(0xFFD97706);
+        return AppColors.statusCaution;
       case 'sleep':
-        return const Color(0xFF7E3AF2);
+        return AppColors.terracotta;
       case 'activity':
-        return const Color(0xFF0E9F6E);
+        return AppColors.statusNormal;
       case 'caregiver':
-        return AppColors.primary;
+        return AppColors.terracotta;
       case 'reports':
-        return const Color(0xFF1A73E8);
+        return AppColors.honeyGoldDark;
       default:
         return AppColors.textPrimary;
     }
   }
 
   Color _getCategoryBg() {
-    switch (notification.category.toLowerCase()) {
-      case 'critical':
-        return const Color(0xFFFDE8E8);
-      case 'health':
-        return const Color(0xFFFFF3CD);
-      case 'sleep':
-        return const Color(0xFFF3E8FF);
-      case 'activity':
-        return const Color(0xFFE1F8F5);
-      case 'caregiver':
-        return const Color(0xFFEBE3FC);
-      case 'reports':
-        return const Color(0xFFE8F0FE);
-      default:
-        return const Color(0xFFF3F4F6);
-    }
+    return AppColors.blush;
   }
 
   IconData _getIcon() {

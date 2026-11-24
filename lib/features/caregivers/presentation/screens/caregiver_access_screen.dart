@@ -99,7 +99,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 18,
-              color: const Color(0xFFEF4444),
+              color: AppColors.statusCritical,
             ),
           ),
           content: Text(
@@ -130,13 +130,13 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       content: Text(
                         '✓ Access for ${session.name} has been revoked.',
                       ),
-                      backgroundColor: const Color(0xFFEF4444),
+                      backgroundColor: AppColors.statusCritical,
                     ),
                   );
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
+                backgroundColor: AppColors.statusCritical,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -462,9 +462,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E1),
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFFE082)),
+                  border: Border.all(
+                    color: AppColors.roseClay.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -472,7 +474,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                     const Icon(
                       Icons.hourglass_empty_rounded,
                       size: 16,
-                      color: Color(0xFFF57F17),
+                      color: AppColors.honeyGoldDark,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -480,7 +482,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFF57F17),
+                        color: AppColors.honeyGoldDark,
                       ),
                     ),
                   ],
@@ -560,9 +562,11 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
+            color: AppColors.blush,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFA5D6A7)),
+            border: Border.all(
+              color: AppColors.statusNormal.withValues(alpha: 0.4),
+            ),
           ),
           child: Row(
             children: [
@@ -570,7 +574,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                 width: 10,
                 height: 10,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF2E7D32),
+                  color: AppColors.statusNormal,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -580,7 +584,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2E7D32),
+                  color: AppColors.statusNormal,
                   letterSpacing: 1.1,
                 ),
               ),
@@ -635,7 +639,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
+                      color: AppColors.blush,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -643,7 +647,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF2E7D32),
+                        color: AppColors.statusNormal,
                       ),
                     ),
                   ),
@@ -690,8 +694,8 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.terracotta,
+                        foregroundColor: AppColors.buttonTextLight,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -713,10 +717,10 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                       onPressed: () => _confirmRevoke(context, session),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
-                          color: Color(0xFFEF4444),
+                          color: AppColors.statusCritical,
                           width: 1.5,
                         ),
-                        foregroundColor: const Color(0xFFEF4444),
+                        foregroundColor: AppColors.statusCritical,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

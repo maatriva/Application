@@ -62,14 +62,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   width: 80.w,
                   height: 80.w,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF3EDFA),
+                    color: AppColors.blush,
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: Icon(
                       Icons.storefront_rounded,
                       size: 40,
-                      color: AppColors.primary,
+                      color: AppColors.terracotta,
                     ),
                   ),
                 ),
@@ -80,7 +80,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     vertical: 5.h,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3EDFA),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -89,7 +89,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.0,
-                      color: AppColors.primary,
+                      color: AppColors.terracotta,
                     ),
                   ),
                 ),
@@ -460,19 +460,19 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         content: Text('${product.name} added to cart!'),
                         duration: const Duration(seconds: 1),
                         behavior: SnackBarBehavior.floating,
-                        backgroundColor: const Color(0xFF109F6E),
+                        backgroundColor: AppColors.statusNormal,
                       ),
                     );
                   },
                   child: Container(
                     padding: EdgeInsets.all(6.r),
                     decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                      color: AppColors.terracotta,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.add_shopping_cart_rounded,
-                      color: Colors.white,
+                      color: AppColors.buttonTextLight,
                       size: 14,
                     ),
                   ),

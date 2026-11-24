@@ -123,16 +123,14 @@ class ProfileScreen extends ConsumerWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isParentSubscribed
-                        ? const Color(0xFFD4AF37)
+                        ? AppColors.honeyGold
                         : AppColors.primary.withValues(alpha: 0.2),
                     width: isParentSubscribed ? 3.5.r : 3.r,
                   ),
                   boxShadow: isParentSubscribed
                       ? [
                           BoxShadow(
-                            color: const Color(
-                              0xFFD4AF37,
-                            ).withValues(alpha: 0.4),
+                            color: AppColors.honeyGold.withValues(alpha: 0.4),
                             blurRadius: 10.r,
                             spreadRadius: 1.r,
                           ),
@@ -190,7 +188,10 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
+                                colors: [
+                                  AppColors.honeyGold,
+                                  AppColors.honeyGoldDark,
+                                ],
                               ),
                               borderRadius: BorderRadius.circular(12.r),
                             ),
@@ -199,7 +200,7 @@ class ProfileScreen extends ConsumerWidget {
                               children: [
                                 Icon(
                                   Icons.auto_awesome_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.buttonTextLight,
                                   size: 10.r,
                                 ),
                                 SizedBox(width: 3.w),
@@ -207,7 +208,7 @@ class ProfileScreen extends ConsumerWidget {
                                   'AI+ Member',
                                   style: TextStyle(
                                     fontSize: 10.sp,
-                                    color: Colors.white,
+                                    color: AppColors.buttonTextLight,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -223,7 +224,10 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           SizedBox(height: 20.h),
-          const Divider(height: 1, color: Color(0xFFF5F3FB)),
+          Divider(
+            height: 1,
+            color: AppColors.roseClay.withValues(alpha: 0.3),
+          ),
           SizedBox(height: 16.h),
           _buildInfoRow(
             Icons.email_outlined,
@@ -458,7 +462,10 @@ class ProfileScreen extends ConsumerWidget {
               itemCount: cradles.length,
               separatorBuilder: (_, __) => Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: const Divider(height: 1, color: Color(0xFFF5F3FB)),
+                child: Divider(
+                  height: 1,
+                  color: AppColors.roseClay.withValues(alpha: 0.3),
+                ),
               ),
               itemBuilder: (context, index) {
                 final cradle = cradles[index];
@@ -492,9 +499,7 @@ class ProfileScreen extends ConsumerWidget {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: isConnected
-                                ? const Color(0xFFE8F5E9)
-                                : const Color(0xFFFFEBEE),
+                            color: AppColors.blush,
                             borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: Text(
@@ -503,8 +508,8 @@ class ProfileScreen extends ConsumerWidget {
                               fontSize: 11.sp,
                               fontWeight: FontWeight.bold,
                               color: isConnected
-                                  ? const Color(0xFF2E7D32)
-                                  : const Color(0xFFC62828),
+                                  ? AppColors.statusNormal
+                                  : AppColors.statusCritical,
                             ),
                           ),
                         ),
@@ -580,19 +585,22 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           SizedBox(height: 20.h),
-          const Divider(height: 1, color: Color(0xFFF5F3FB)),
+          Divider(
+            height: 1,
+            color: AppColors.roseClay.withValues(alpha: 0.3),
+          ),
           SizedBox(height: 16.h),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Container(
               padding: EdgeInsets.all(8.r),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: AppColors.blush,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.logout_rounded,
-                color: Colors.redAccent,
+                color: AppColors.statusCritical,
                 size: 20,
               ),
             ),

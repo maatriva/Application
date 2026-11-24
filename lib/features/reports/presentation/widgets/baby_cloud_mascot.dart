@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// A custom baby-friendly illustration of a sleeping baby resting peacefully
 /// on a cloud under starry skies with a subtle Maatriva AI mascot.
@@ -27,16 +28,15 @@ class _BabyCloudPainter extends CustomPainter {
 
     // 1. Draw soft starry background glow
     final glowPaint = Paint()
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(0xFFC084FC).withValues(alpha: 0.25),
-              const Color(0xFF818CF8).withValues(alpha: 0.15),
-              Colors.transparent,
-            ],
-          ).createShader(
-            Rect.fromCircle(center: center, radius: size.width * 0.45),
-          );
+      ..shader = RadialGradient(
+        colors: [
+          AppColors.honeyGold.withValues(alpha: 0.25),
+          AppColors.roseClay.withValues(alpha: 0.15),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(center: center, radius: size.width * 0.45),
+      );
     canvas.drawCircle(center, size.width * 0.45, glowPaint);
 
     // 2. Draw Stars & Moon
@@ -44,11 +44,11 @@ class _BabyCloudPainter extends CustomPainter {
 
     // 3. Draw Fluffy Base Cloud
     final cloudPaint = Paint()
-      ..color = Colors.white
+      ..color = AppColors.warmWhite
       ..style = PaintingStyle.fill;
 
     final cloudShadowPaint = Paint()
-      ..color = const Color(0xFF93C5FD).withValues(alpha: 0.25)
+      ..color = AppColors.plumShadow
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
 
     // Cloud base path using circles
@@ -99,10 +99,10 @@ class _BabyCloudPainter extends CustomPainter {
     final headCenter = Offset(size.width * 0.52, size.height * 0.42);
     final headRadius = 22.r;
 
-    // Baby body/onesie (soft cyan/mint gradient)
+    // Baby body/onesie (soft rose clay / blush gradient)
     final bodyPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF38BDF8), Color(0xFF818CF8)],
+        colors: [AppColors.roseClay, AppColors.blush],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -124,7 +124,7 @@ class _BabyCloudPainter extends CustomPainter {
 
     // Cute rosy cheeks
     final cheekPaint = Paint()
-      ..color = const Color(0xFFFDA4AF).withValues(alpha: 0.6);
+      ..color = AppColors.roseClay.withValues(alpha: 0.6);
     canvas.drawCircle(
       Offset(headCenter.dx - 8.w, headCenter.dy + 4.h),
       4.r,
@@ -138,7 +138,7 @@ class _BabyCloudPainter extends CustomPainter {
 
     // Closed sleeping eyes (arc)
     final eyePaint = Paint()
-      ..color = const Color(0xFF475569)
+      ..color = AppColors.deepPlum
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.w
       ..strokeCap = StrokeCap.round;
@@ -165,10 +165,10 @@ class _BabyCloudPainter extends CustomPainter {
     canvas.drawPath(leftEyePath, eyePaint);
     canvas.drawPath(rightEyePath, eyePaint);
 
-    // Baby sleep cap (cute lavender nightcap)
+    // Baby sleep cap (cute terracotta / rose clay nightcap)
     final capPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFFA855F7), Color(0xFFC084FC)],
+        colors: [AppColors.terracotta, AppColors.roseClay],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     final capPath = Path()
@@ -185,7 +185,7 @@ class _BabyCloudPainter extends CustomPainter {
     canvas.drawPath(capPath, capPaint);
 
     // Cap pom-pom
-    final pomPomPaint = Paint()..color = Colors.white;
+    final pomPomPaint = Paint()..color = AppColors.warmWhite;
     canvas.drawCircle(
       Offset(headCenter.dx + 18.w, headCenter.dy - headRadius - 12.h),
       5.r,
@@ -198,7 +198,7 @@ class _BabyCloudPainter extends CustomPainter {
 
   void _drawStarsAndMoon(Canvas canvas, Size size) {
     // Crescent Moon on top right
-    final moonPaint = Paint()..color = const Color(0xFFFDE047);
+    final moonPaint = Paint()..color = AppColors.honeyGold;
     final moonCenter = Offset(size.width * 0.82, size.height * 0.22);
     final moonPath = Path()
       ..addOval(Rect.fromCircle(center: moonCenter, radius: 10.r));
@@ -214,7 +214,7 @@ class _BabyCloudPainter extends CustomPainter {
 
     // Small stars
     final starPaint = Paint()
-      ..color = const Color(0xFFFACC15).withValues(alpha: 0.8);
+      ..color = AppColors.honeyGold.withValues(alpha: 0.85);
     _drawStar(
       canvas,
       Offset(size.width * 0.18, size.height * 0.22),
@@ -262,10 +262,10 @@ class _BabyCloudPainter extends CustomPainter {
   void _drawAiSparkleMascot(Canvas canvas, Size size) {
     final robotCenter = Offset(size.width * 0.2, size.height * 0.42);
 
-    // Robot body (Soft purple AI mascot pill)
+    // Robot body (Soft terracotta / rose clay AI mascot pill)
     final botPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF818CF8), Color(0xFFC084FC)],
+        colors: [AppColors.terracotta, AppColors.roseClay],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     canvas.drawRRect(
@@ -277,7 +277,7 @@ class _BabyCloudPainter extends CustomPainter {
     );
 
     // Robot face visor
-    final visorPaint = Paint()..color = const Color(0xFF1E1B4B);
+    final visorPaint = Paint()..color = AppColors.deepPlum;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(
@@ -290,8 +290,8 @@ class _BabyCloudPainter extends CustomPainter {
       visorPaint,
     );
 
-    // Robot cyan eyes
-    final eyePaint = Paint()..color = const Color(0xFF38BDF8);
+    // Robot honey gold eyes
+    final eyePaint = Paint()..color = AppColors.honeyGold;
     canvas.drawCircle(
       Offset(robotCenter.dx - 3.w, robotCenter.dy - 1.h),
       1.5.r,
@@ -305,7 +305,7 @@ class _BabyCloudPainter extends CustomPainter {
 
     // Robot antenna
     final antennaPaint = Paint()
-      ..color = const Color(0xFFC084FC)
+      ..color = AppColors.roseClay
       ..strokeWidth = 1.5.w;
     canvas.drawLine(
       Offset(robotCenter.dx, robotCenter.dy - 9.h),
@@ -315,7 +315,7 @@ class _BabyCloudPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(robotCenter.dx, robotCenter.dy - 14.h),
       2.r,
-      Paint()..color = const Color(0xFFFDE047),
+      Paint()..color = AppColors.honeyGold,
     );
   }
 

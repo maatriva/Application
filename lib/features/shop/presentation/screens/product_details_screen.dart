@@ -218,12 +218,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                                       width: 32.w,
                                       height: 32.h,
                                       decoration: const BoxDecoration(
-                                        color: Color(0xFFF3EDFA),
+                                        color: AppColors.blush,
                                         shape: BoxShape.circle,
                                       ),
                                       child: const Icon(
                                         Icons.remove,
-                                        color: AppColors.primary,
+                                        color: AppColors.terracotta,
                                         size: 16,
                                       ),
                                     ),
@@ -294,16 +294,16 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                         Container(
                           height: 48.h,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3EDFA),
+                            color: AppColors.blush,
                             borderRadius: BorderRadius.circular(16.r),
                           ),
                           child: TabBar(
                             controller: _tabController,
                             indicator: BoxDecoration(
-                              color: AppColors.primary,
+                              color: AppColors.terracotta,
                               borderRadius: BorderRadius.circular(14.r),
                             ),
-                            labelColor: Colors.white,
+                            labelColor: AppColors.buttonTextLight,
                             unselectedLabelColor: AppColors.textSecondary,
                             labelStyle: TextStyle(
                               fontSize: 12.sp,
@@ -339,7 +339,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                                         ),
                                         child: const Icon(
                                           Icons.check_circle_rounded,
-                                          color: Color(0xFF109F6E),
+                                          color: AppColors.statusNormal,
                                           size: 14,
                                         ),
                                       ),
@@ -605,7 +605,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                             content: Text(
                               'Added $_quantity of ${_currentProduct.name} to cart!',
                             ),
-                            backgroundColor: const Color(0xFF109F6E),
+                            backgroundColor: AppColors.statusNormal,
                             behavior: SnackBarBehavior.floating,
                             duration: const Duration(seconds: 2),
                           ),
@@ -613,8 +613,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen>
                         context.pop();
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.terracotta,
+                        foregroundColor: AppColors.buttonTextLight,
                         padding: EdgeInsets.symmetric(vertical: 16.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.r),

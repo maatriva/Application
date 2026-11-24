@@ -74,7 +74,7 @@ class _ConnectedDevicesScreenState
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCD6E5),
+                  color: AppColors.roseClay.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -94,11 +94,14 @@ class _ConnectedDevicesScreenState
                   fontSize: 11.sp,
                 ),
               ),
-              const Divider(height: 24, color: Color(0xFFEFEAF5)),
+              Divider(
+                height: 24,
+                color: AppColors.roseClay.withValues(alpha: 0.3),
+              ),
               ListTile(
                 leading: const Icon(
                   Icons.info_outline_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.terracotta,
                 ),
                 title: const Text(
                   'View Details',
@@ -214,12 +217,12 @@ class _ConnectedDevicesScreenState
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
               ),
               child: const Text(
                 'Rename',
                 style: TextStyle(
-                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -291,12 +294,12 @@ class _ConnectedDevicesScreenState
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
               ),
               child: const Text(
                 'Reassign',
                 style: TextStyle(
-                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -560,8 +563,8 @@ class _ConnectedDevicesScreenState
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _navigateToPairing,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.terracotta,
+        foregroundColor: AppColors.buttonTextLight,
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(30.r),

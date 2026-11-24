@@ -448,11 +448,11 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                               width: 64,
                               height: 64,
                               decoration: const BoxDecoration(
-                                color: AppColors.primary,
+                                color: AppColors.terracotta,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0xFF6E3DE0),
+                                    color: AppColors.plumShadow,
                                     blurRadius: 16,
                                     offset: Offset(0, 6),
                                   ),
@@ -462,7 +462,7 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                 musicState.isPlaying
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded,
-                                color: Colors.white,
+                                color: AppColors.buttonTextLight,
                                 size: 36,
                               ),
                             ),

@@ -36,7 +36,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Promo code applied: 20% discount!'),
-          backgroundColor: Color(0xFF109F6E),
+          backgroundColor: AppColors.statusNormal,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -252,8 +252,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             ElevatedButton(
                               onPressed: _isPromoApplied ? null : _applyPromo,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.terracotta,
+                                foregroundColor: AppColors.buttonTextLight,
                                 disabledBackgroundColor: Colors.grey[200],
                                 disabledForegroundColor: Colors.grey[400],
                                 padding: EdgeInsets.symmetric(
@@ -351,23 +351,21 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           child: ElevatedButton(
                             onPressed: _showCheckoutUnavailableNotice,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.terracotta,
+                              foregroundColor: AppColors.buttonTextLight,
                               padding: EdgeInsets.symmetric(vertical: 16.h),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               elevation: 4,
-                              shadowColor: AppColors.primary.withValues(
-                                alpha: 0.3,
-                              ),
+                              shadowColor: AppColors.plumShadow,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const Icon(
                                   Icons.payment_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.buttonTextLight,
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
@@ -406,7 +404,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           val,
           style: TextStyle(
             fontSize: 13.sp,
-            color: isGreen ? const Color(0xFF109F6E) : AppColors.textPrimary,
+            color: isGreen ? AppColors.statusNormal : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -518,12 +516,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         width: 24.w,
                         height: 24.h,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFF3EDFA),
+                          color: AppColors.blush,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.remove,
-                          color: AppColors.primary,
+                          color: AppColors.terracotta,
                           size: 12,
                         ),
                       ),

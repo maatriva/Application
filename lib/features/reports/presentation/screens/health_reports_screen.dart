@@ -253,43 +253,43 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
       report.metrics,
       'Body Temp',
       defaultIcon: Icons.thermostat_outlined,
-      defaultColor: const Color(0xFFFF9800),
-      defaultBgColor: const Color(0xFFFFF3CD),
+      defaultColor: AppColors.terracotta,
+      defaultBgColor: AppColors.blush,
     );
     final heartRate = _findMetric(
       report.metrics,
       'Heart Rate',
       defaultIcon: Icons.favorite_border_rounded,
-      defaultColor: const Color(0xFF8855EC),
-      defaultBgColor: const Color(0xFFF3EDFA),
+      defaultColor: AppColors.statusCritical,
+      defaultBgColor: AppColors.blush,
     );
     final roomTemp = _findMetric(
       report.metrics,
       'Room Temp',
       defaultIcon: Icons.home_outlined,
-      defaultColor: const Color(0xFF2196F3),
-      defaultBgColor: const Color(0xFFE3F2FD),
+      defaultColor: AppColors.honeyGold,
+      defaultBgColor: AppColors.blush,
     );
     final sleepDuration = _findMetric(
       report.metrics,
       'Sleep Duration',
       defaultIcon: Icons.nights_stay_outlined,
-      defaultColor: const Color(0xFF673AB7),
-      defaultBgColor: const Color(0xFFEDE7F6),
+      defaultColor: AppColors.roseClay,
+      defaultBgColor: AppColors.blush,
     );
     final motionActivity = _findMetric(
       report.metrics,
       'Motion Activity',
       defaultIcon: Icons.waves_rounded,
-      defaultColor: const Color(0xFF4CAF50),
-      defaultBgColor: const Color(0xFFE8F5E9),
+      defaultColor: AppColors.statusNormal,
+      defaultBgColor: AppColors.blush,
     );
     final babyPosition = _findMetric(
       report.metrics,
       'Baby Position',
       defaultIcon: Icons.airline_seat_flat_rounded,
-      defaultColor: const Color(0xFF8855EC),
-      defaultBgColor: const Color(0xFFF3EDFA),
+      defaultColor: AppColors.deepPlum,
+      defaultBgColor: AppColors.blush,
     );
 
     return RefreshIndicator(
@@ -315,16 +315,18 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F4FF),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFD0DCFF)),
+                    border: Border.all(
+                      color: AppColors.terracotta.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(
                         Icons.medical_information_outlined,
-                        color: Color(0xFF2962FF),
+                        color: AppColors.terracotta,
                         size: 20,
                       ),
                       const SizedBox(width: 10),
@@ -337,15 +339,17 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1A237E),
+                                color: AppColors.deepPlum,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               report.disclaimer!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF283593),
+                                color: AppColors.deepPlum.withValues(
+                                  alpha: 0.85,
+                                ),
                                 height: 1.35,
                               ),
                             ),

@@ -15,25 +15,23 @@ class ReportHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.02),
+            color: AppColors.plumShadow,
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.01),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
         ],
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.01),
+          color: (isDark ? AppColors.plumDuskLight : AppColors.roseClay)
+              .withValues(alpha: 0.25),
           width: 1,
         ),
       ),

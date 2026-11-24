@@ -129,15 +129,15 @@ class _CaretakerManagementScreenState
     IconData statusIcon;
 
     if (isExpired) {
-      statusColor = const Color(0xFFE53935);
+      statusColor = AppColors.statusCritical;
       statusLabel = 'Access Expired';
       statusIcon = Icons.cancel_rounded;
     } else if (isExpiringSoon) {
-      statusColor = const Color(0xFFF57C00);
+      statusColor = AppColors.statusCaution;
       statusLabel = 'Expiring Soon';
       statusIcon = Icons.warning_amber_rounded;
     } else {
-      statusColor = const Color(0xFF2E7D32);
+      statusColor = AppColors.statusNormal;
       statusLabel = 'Access Active';
       statusIcon = Icons.check_circle_rounded;
     }
@@ -146,7 +146,7 @@ class _CaretakerManagementScreenState
     final sessionPermissions = session?.permissions ?? state.permissions;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEAF8F9),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -213,13 +213,13 @@ class _CaretakerManagementScreenState
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF183B70).withValues(alpha: 0.05),
+                        color: AppColors.plumShadow,
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
                     ],
                     border: Border.all(
-                      color: const Color(0xFFE4F0F2),
+                      color: AppColors.roseClay.withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                   ),
@@ -236,7 +236,7 @@ class _CaretakerManagementScreenState
                         ),
                         child: CircleAvatar(
                           radius: 30,
-                          backgroundColor: const Color(0xFFE8E1FF),
+                          backgroundColor: AppColors.blush,
                           backgroundImage: session.imageUrl.isNotEmpty
                               ? NetworkImage(session.imageUrl)
                               : null,
@@ -328,15 +328,17 @@ class _CaretakerManagementScreenState
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFEBEE),
+                      color: AppColors.blush,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFFFCDD2)),
+                      border: Border.all(
+                        color: AppColors.statusCritical.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.cancel_rounded,
-                          color: Color(0xFFE53935),
+                          color: AppColors.statusCritical,
                           size: 24,
                         ),
                         const SizedBox(width: 12),
@@ -349,7 +351,7 @@ class _CaretakerManagementScreenState
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFC62828),
+                                  color: AppColors.statusCritical,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -357,7 +359,7 @@ class _CaretakerManagementScreenState
                                 'This caretaker no longer has access to your baby\'s information.',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
-                                  color: const Color(0xFFB71C1C),
+                                  color: AppColors.statusCritical,
                                 ),
                               ),
                             ],
@@ -371,15 +373,17 @@ class _CaretakerManagementScreenState
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF3E0),
+                      color: AppColors.blush,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFFFE0B2)),
+                      border: Border.all(
+                        color: AppColors.statusCaution.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.warning_amber_rounded,
-                          color: Color(0xFFF57C00),
+                          color: AppColors.statusCaution,
                           size: 24,
                         ),
                         const SizedBox(width: 12),
@@ -392,7 +396,7 @@ class _CaretakerManagementScreenState
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFE65100),
+                                  color: AppColors.statusCaution,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -400,7 +404,7 @@ class _CaretakerManagementScreenState
                                 'Your caretaker\'s access will expire in ${remaining.inHours > 0 ? '${remaining.inHours}h ' : ''}${remaining.inMinutes % 60}m.',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
-                                  color: const Color(0xFFEF6C00),
+                                  color: AppColors.statusCaution,
                                 ),
                               ),
                             ],
@@ -531,12 +535,12 @@ class _CaretakerManagementScreenState
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE4F0F2)),
+                      border: Border.all(
+                        color: AppColors.roseClay.withValues(alpha: 0.3),
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFF183B70,
-                          ).withValues(alpha: 0.03),
+                          color: AppColors.plumShadow,
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -548,12 +552,12 @@ class _CaretakerManagementScreenState
                           width: 42,
                           height: 42,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFE8E1FF),
+                            color: AppColors.blush,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             permIcons[key] ?? Icons.settings_rounded,
-                            color: AppColors.royalBlue,
+                            color: AppColors.terracotta,
                             size: 22,
                           ),
                         ),
@@ -606,8 +610,8 @@ class _CaretakerManagementScreenState
                                           content: Text(
                                             '✓ Permissions updated',
                                           ),
-                                          backgroundColor: Color(0xFF00B894),
-                                          duration: Duration(seconds: 2),
+                                          backgroundColor: AppColors.statusNormal,
+                                          duration: const Duration(seconds: 2),
                                         ),
                                       );
                                     } else {
@@ -618,7 +622,7 @@ class _CaretakerManagementScreenState
                                           content: Text(
                                             'Failed to update permission on server.',
                                           ),
-                                          backgroundColor: Colors.redAccent,
+                                          backgroundColor: AppColors.statusCritical,
                                         ),
                                       );
                                     }
@@ -638,9 +642,11 @@ class _CaretakerManagementScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF5F5),
+                    color: AppColors.blush,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFFFCDD2)),
+                    border: Border.all(
+                      color: AppColors.statusCritical.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,7 +656,7 @@ class _CaretakerManagementScreenState
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFFC62828),
+                          color: AppColors.statusCritical,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -658,7 +664,7 @@ class _CaretakerManagementScreenState
                         'Remove this caretaker\'s access to your baby\'s account.',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
-                          color: const Color(0xFFB71C1C),
+                          color: AppColors.statusCritical,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -682,7 +688,7 @@ class _CaretakerManagementScreenState
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE53935),
+                            backgroundColor: AppColors.statusCritical,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -763,7 +769,7 @@ class _CaretakerManagementScreenState
                               content: Text(
                                 '✓ Extended access for ${session.name} by ${selectedExtensionMinutes ~/ 60 > 0 ? '${selectedExtensionMinutes ~/ 60}h ' : ''}${selectedExtensionMinutes % 60 > 0 ? '${selectedExtensionMinutes % 60}m' : ''}.',
                               ),
-                              backgroundColor: const Color(0xFF00B894),
+                              backgroundColor: AppColors.statusNormal,
                             ),
                           );
                         } else {
@@ -772,7 +778,7 @@ class _CaretakerManagementScreenState
                               content: Text(
                                 'Unable to update access duration.',
                               ),
-                              backgroundColor: Color(0xFFE53935),
+                              backgroundColor: AppColors.statusCritical,
                             ),
                           );
                         }
@@ -831,14 +837,14 @@ class _CaretakerManagementScreenState
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Revoked access for ${session.name}.'),
-                    backgroundColor: const Color(0xFFE53935),
+                    backgroundColor: AppColors.statusCritical,
                   ),
                 );
                 context.pop();
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE53935),
+              backgroundColor: AppColors.statusCritical,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(

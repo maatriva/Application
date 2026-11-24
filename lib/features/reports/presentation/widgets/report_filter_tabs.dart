@@ -15,7 +15,7 @@ class ReportFilterTabs extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F3FB), // Soft background for the filter pill
+          color: AppColors.blush,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Row(
@@ -88,7 +88,7 @@ class ReportFilterTabs extends ConsumerWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: isActive ? Colors.white : AppColors.textSecondary,
+              color: isActive ? AppColors.buttonTextLight : AppColors.textSecondary,
             ),
           ),
         ),

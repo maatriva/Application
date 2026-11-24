@@ -241,8 +241,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               gradient: isSelected
                                   ? const LinearGradient(
                                       colors: [
-                                        AppColors.primary,
-                                        Color(0xFF8B5CF6),
+                                        AppColors.terracotta,
+                                        AppColors.terracottaDark,
                                       ],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
@@ -263,7 +263,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: isSelected
-                                    ? Colors.white
+                                    ? AppColors.buttonTextLight
                                     : AppColors.textSecondary,
                               ),
                             ),

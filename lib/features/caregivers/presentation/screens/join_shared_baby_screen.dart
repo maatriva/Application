@@ -356,12 +356,12 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE8F5E9),
+                      color: AppColors.blush,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.check_circle_outline_rounded,
-                      color: Colors.green,
+                      color: AppColors.statusNormal,
                       size: 48,
                     ),
                   ),
@@ -387,8 +387,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                       context.go('/');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.terracotta,
+                      foregroundColor: AppColors.buttonTextLight,
                       minimumSize: const Size(double.infinity, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -498,8 +498,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     context.go('/login');
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.terracotta,
+                    foregroundColor: AppColors.buttonTextLight,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -579,7 +579,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                 hintText:
                     '{\n  "server": "http://192.168.1.15:3000",\n  "token": "...",\n  "babyId": "..."\n}',
                 filled: true,
-                fillColor: const Color(0xFFF7F5FB),
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.plumDuskLight
+                    : AppColors.blush,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -599,8 +601,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -752,8 +754,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.terracotta,
+                          foregroundColor: AppColors.buttonTextLight,
                           minimumSize: Size(double.infinity, 48.h),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16.r),
@@ -904,8 +906,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.terracotta,
+                      foregroundColor: AppColors.buttonTextLight,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
                       ),
