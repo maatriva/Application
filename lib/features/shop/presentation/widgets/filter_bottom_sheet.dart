@@ -174,7 +174,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               max: 200.0,
               divisions: 20,
               activeColor: AppColors.primary,
-              inactiveColor: AppColors.primary.withOpacity(0.1),
+              inactiveColor: AppColors.primary.withValues(alpha: 0.1),
               onChanged: (RangeValues vals) {
                 setState(() {
                   _minPrice = vals.start;
@@ -215,7 +215,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     ),
                     decoration: BoxDecoration(
                       color: _selectedRating >= ratingVal
-                          ? Colors.amber.withOpacity(0.15)
+                          ? Colors.amber.withValues(alpha: 0.15)
                           : Colors.white,
                       border: Border.all(
                         color: _selectedRating >= ratingVal
@@ -305,7 +305,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                         borderRadius: BorderRadius.circular(16.r),
                       ),
                       elevation: 4,
-                      shadowColor: AppColors.primary.withOpacity(0.3),
+                      shadowColor: AppColors.primary.withValues(alpha: 0.3),
                     ),
                     child: const Text(
                       'Apply Filters',

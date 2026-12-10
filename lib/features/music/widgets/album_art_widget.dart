@@ -24,8 +24,7 @@ class AlbumArtWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = _gradient(colorKey);
-    final displayIcon =
-        icon ?? categoryIcon ?? Icons.music_note_rounded;
+    final displayIcon = icon ?? categoryIcon ?? Icons.music_note_rounded;
 
     return Container(
       width: size,
@@ -35,7 +34,7 @@ class AlbumArtWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
+            color: Colors.black.withValues(alpha: 0.10),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -51,7 +50,7 @@ class AlbumArtWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(borderRadius),
                 gradient: RadialGradient(
                   colors: [
-                    Colors.white.withOpacity(0.18),
+                    Colors.white.withValues(alpha: 0.18),
                     Colors.transparent,
                   ],
                   center: const Alignment(-0.4, -0.4),
@@ -62,7 +61,7 @@ class AlbumArtWidget extends StatelessWidget {
           ),
           Icon(
             displayIcon,
-            color: Colors.white.withOpacity(0.92),
+            color: Colors.white.withValues(alpha: 0.92),
             size: size * 0.42,
           ),
           if (isPlaying)
@@ -92,48 +91,57 @@ class AlbumArtWidget extends StatelessWidget {
       case 'purple':
         return const LinearGradient(
           colors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'blue':
         return const LinearGradient(
           colors: [Color(0xFF00c6ff), Color(0xFF0072ff)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'rose':
         return const LinearGradient(
           colors: [Color(0xFFFF416C), Color(0xFFFF9472)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'teal':
         return const LinearGradient(
           colors: [Color(0xFF11998e), Color(0xFF38ef7d)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'sunset':
         return const LinearGradient(
           colors: [Color(0xFFf857a6), Color(0xFFff5858)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'indigo':
         return const LinearGradient(
           colors: [Color(0xFF4776E6), Color(0xFF8E54E9)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'emerald':
         return const LinearGradient(
           colors: [Color(0xFF00b09b), Color(0xFF96c93d)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'mint':
         return const LinearGradient(
           colors: [Color(0xFF43C6AC), Color(0xFF4cd7c2)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
       case 'lavender':
       default:
         return const LinearGradient(
           colors: [Color(0xFF9d85fc), Color(0xFFe299ff)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         );
     }
   }

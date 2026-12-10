@@ -10,12 +10,23 @@ class ApiConfig {
     _environment = env;
   }
 
-  /// Custom base URL override set dynamically at runtime (e.g. settings UI / diagnostics)
+  /// Custom base URL override set dynamically at runtime (e.g. settings UI / diagnostics in debug mode)
   static String? _customBaseUrl;
 
   static String? get customBaseUrl => _customBaseUrl;
 
+  /// Test harness override to simulate release mode validation
+  static bool forceReleaseModeForTesting = false;
+
+  static bool get _isRelease => kReleaseMode || forceReleaseModeForTesting;
+
   static void setCustomBaseUrl(String? url) {
+    if (_isRelease) {
+      // In release mode, custom base URL overrides are strictly forbidden and ignored
+      _customBaseUrl = null;
+      return;
+    }
+
     if (url == null || url.trim().isEmpty) {
       _customBaseUrl = null;
     } else {
@@ -30,18 +41,58 @@ class ApiConfig {
   );
 
   static const String devWebBaseUrl = 'http://localhost:3000/api';
-  static const String devAndroidEmulatorBaseUrl = 'http://192.168.1.40:3000/api';
+  static const String devAndroidEmulatorBaseUrl = 'http://172.20.144.1:3000/api';
   static const String stagingBaseUrl = 'https://staging-api.maatriva.cloud/api';
   static const String prodBaseUrl = 'https://maatriva-api.onrender.com/api';
 
+  /// Host allowlist for release builds
+  static final Set<String> _allowlistedDomains = {
+    'maatriva.co.in',
+    'maatriva.cloud',
+    Uri.parse(prodBaseUrl).host.toLowerCase(),
+  };
+
+  /// Returns true if the host is within an allowlisted domain or subdomain
+  static bool isHostAllowlisted(String host) {
+    final cleanHost = host.trim().toLowerCase().split(':')[0]; // strip port
+    for (final domain in _allowlistedDomains) {
+      if (cleanHost == domain || cleanHost.endsWith('.$domain')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Sanitizes and validates any API base URL string.
-  /// Ensures valid HTTP/HTTPS scheme, strips trailing slashes, and guarantees a single /api path suffix.
+  /// In release mode:
+  /// - Enforces HTTPS scheme only (rejects HTTP).
+  /// - Validates host against the allowlist.
+  /// - Strips trailing slashes and guarantees a single /api suffix.
+  /// - Never auto-prefixes http://.
   static String sanitizeApiUrl(String input) {
     String formatted = input.trim();
-    if (formatted.isEmpty) return '';
+    if (formatted.isEmpty) return _isRelease ? prodBaseUrl : '';
 
-    if (!formatted.startsWith('http://') && !formatted.startsWith('https://')) {
-      formatted = 'http://$formatted';
+    if (_isRelease) {
+      // In release mode, HTTP is strictly forbidden
+      if (formatted.startsWith('http://')) {
+        return prodBaseUrl;
+      }
+
+      if (!formatted.startsWith('https://')) {
+        formatted = 'https://$formatted';
+      }
+
+      final uri = Uri.tryParse(formatted);
+      if (uri == null || !uri.hasAuthority || !isHostAllowlisted(uri.host)) {
+        return prodBaseUrl;
+      }
+    } else {
+      // In debug mode, allow http:// and local development IPs / emulators
+      if (!formatted.startsWith('http://') &&
+          !formatted.startsWith('https://')) {
+        formatted = 'http://$formatted';
+      }
     }
 
     // Strip trailing slashes
@@ -59,13 +110,14 @@ class ApiConfig {
 
   /// Returns true if the API Base URL is explicitly configured via runtime override or --dart-define.
   static bool get hasExplicitOverride =>
-      (_customBaseUrl != null && _customBaseUrl!.isNotEmpty) || _envApiBaseUrl.isNotEmpty;
+      (!_isRelease && _customBaseUrl != null && _customBaseUrl!.isNotEmpty) ||
+      _envApiBaseUrl.isNotEmpty;
 
   /// Debug helper that logs the active Base URL and configuration source without credentials.
   static void logActiveBaseUrl() {
     if (kDebugMode) {
       final String source;
-      if (_customBaseUrl != null && _customBaseUrl!.isNotEmpty) {
+      if (!_isRelease && _customBaseUrl != null && _customBaseUrl!.isNotEmpty) {
         source = 'In-App Custom Setting';
       } else if (_envApiBaseUrl.isNotEmpty) {
         source = 'Compile-Time Environment (--dart-define)';
@@ -78,6 +130,28 @@ class ApiConfig {
 
   /// Automatically selects the correct base URL based on platform and build mode.
   static String get baseUrl {
+    if (_isRelease) {
+      // Release mode: Ignore customBaseUrl completely
+      if (_envApiBaseUrl.isNotEmpty) {
+        final sanitizedEnv = sanitizeApiUrl(_envApiBaseUrl);
+        if (sanitizedEnv.startsWith('https://')) {
+          final uri = Uri.tryParse(sanitizedEnv);
+          if (uri != null && isHostAllowlisted(uri.host)) {
+            return sanitizedEnv;
+          }
+        }
+      }
+
+      switch (_environment) {
+        case AppEnv.staging:
+          return stagingBaseUrl;
+        case AppEnv.prod:
+        case AppEnv.dev:
+          return prodBaseUrl;
+      }
+    }
+
+    // Debug mode
     if (_customBaseUrl != null && _customBaseUrl!.isNotEmpty) {
       return sanitizeApiUrl(_customBaseUrl!);
     }
@@ -109,7 +183,11 @@ class ApiConfig {
     } else if (httpUrl.startsWith('http://')) {
       return httpUrl.replaceFirst('http://', 'ws://');
     }
-    return 'ws://localhost:3000';
+    return _isRelease
+        ? prodBaseUrl
+              .replaceFirst('https://', 'wss://')
+              .replaceAll(RegExp(r'/api$'), '')
+        : 'ws://localhost:3000';
   }
 
   static const String apiVersion = 'v1';
@@ -119,9 +197,7 @@ class ApiConfig {
   static const int receiveTimeout = 15000;
   static const int sendTimeout = 15000;
 
-  /// Resolves and sanitizes a QR code server URL for the current client platform.
-  /// If the QR server points to a local dev address (localhost, 127.0.0.1, 10.0.2.2),
-  /// it returns the platform-appropriate ApiConfig.baseUrl for this client.
+  /// Resolves and sanitizes a media or server URL for the current client platform.
   static String resolveServerUrl(String? inputUrl) {
     if (inputUrl == null || inputUrl.trim().isEmpty) {
       return baseUrl;
@@ -136,7 +212,9 @@ class ApiConfig {
       return raw;
     }
 
-    final serverBase = baseUrl.replaceAll(RegExp(r'/+$'), '').replaceAll(RegExp(r'/api$'), '');
+    final serverBase = baseUrl
+        .replaceAll(RegExp(r'/+$'), '')
+        .replaceAll(RegExp(r'/api$'), '');
 
     if (raw.startsWith('audio/')) {
       final filename = raw.substring(6);
@@ -147,13 +225,24 @@ class ApiConfig {
       raw = raw.replaceFirst(RegExp(r'^https?:///'), '/');
     }
 
-    // 2. Relative paths (e.g. /uploads/music/file.mp3 or uploads/music/file.mp3)
-    if (raw.startsWith('/') || raw.startsWith('uploads/') || raw.startsWith('api/')) {
+    // Relative paths (e.g. /uploads/music/file.mp3 or uploads/music/file.mp3)
+    if (raw.startsWith('/') ||
+        raw.startsWith('uploads/') ||
+        raw.startsWith('api/')) {
       final cleanPath = raw.startsWith('/') ? raw : '/$raw';
       return '$serverBase$cleanPath';
     }
 
-    // 3. Absolute URLs or domain paths
+    // In release mode, external servers must be allowlisted HTTPS
+    if (_isRelease) {
+      final uri = Uri.tryParse(raw);
+      if (uri != null && uri.scheme == 'https' && isHostAllowlisted(uri.host)) {
+        return raw;
+      }
+      return baseUrl;
+    }
+
+    // Debug mode handling:
     String server = raw;
     if (!server.startsWith('http://') && !server.startsWith('https://')) {
       if (!server.contains('.')) {
@@ -164,25 +253,29 @@ class ApiConfig {
       server = 'http://$server';
     }
 
-    // 4. Sanitize localhost / 127.0.0.1 / 10.0.2.2 for mobile & web
+    // Sanitize localhost / 127.0.0.1 / 10.0.2.2 for mobile & web
     final uri = Uri.tryParse(server);
     if (uri != null && uri.hasAuthority) {
       final host = uri.host.toLowerCase();
       if (host == 'localhost' || host == '127.0.0.1' || host == '10.0.2.2') {
         final currentBaseUri = Uri.tryParse(baseUrl);
         if (currentBaseUri != null && currentBaseUri.hasAuthority) {
-          return uri.replace(
-            scheme: currentBaseUri.scheme,
-            host: currentBaseUri.host,
-            port: currentBaseUri.port,
-          ).toString();
+          return uri
+              .replace(
+                scheme: currentBaseUri.scheme,
+                host: currentBaseUri.host,
+                port: currentBaseUri.port,
+              )
+              .toString();
         }
         return baseUrl;
       }
       return server;
     }
 
-    if (server.contains('localhost') || server.contains('127.0.0.1') || server.contains('10.0.2.2')) {
+    if (server.contains('localhost') ||
+        server.contains('127.0.0.1') ||
+        server.contains('10.0.2.2')) {
       return baseUrl;
     }
 

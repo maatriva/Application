@@ -11,7 +11,9 @@ class RoomTempCard extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final telemetryMap = dashboardState.latestTelemetry;
     final tempVal = telemetryMap?['room_temperature']?.value;
-    final tempText = tempVal != null ? '${tempVal.toStringAsFixed(1)}°C' : '22.4°C';
+    final tempText = tempVal != null
+        ? '${tempVal.toStringAsFixed(1)}°C'
+        : '22.4°C';
 
     // Normal recommended range is 20 - 22. Progress bar represents 15°C to 30°C.
     double progress = 0.65;
@@ -19,7 +21,8 @@ class RoomTempCard extends ConsumerWidget {
       progress = ((tempVal - 15.0) / 15.0).clamp(0.0, 1.0);
     }
 
-    final isComfortable = tempVal == null || (tempVal >= 20.0 && tempVal <= 24.0);
+    final isComfortable =
+        tempVal == null || (tempVal >= 20.0 && tempVal <= 24.0);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -37,7 +40,9 @@ class RoomTempCard extends ConsumerWidget {
             children: [
               Icon(
                 Icons.ac_unit_rounded,
-                color: isComfortable ? const Color(0xFF0F9D58) : const Color(0xFFD32F2F),
+                color: isComfortable
+                    ? const Color(0xFF0F9D58)
+                    : const Color(0xFFD32F2F),
                 size: 16,
               ),
               const SizedBox(width: 8),
@@ -71,7 +76,9 @@ class RoomTempCard extends ConsumerWidget {
                 value: progress,
                 backgroundColor: const Color(0xFFEEEEEE),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isComfortable ? const Color(0xFF2ECC71) : const Color(0xFFE74C3C),
+                  isComfortable
+                      ? const Color(0xFF2ECC71)
+                      : const Color(0xFFE74C3C),
                 ),
               ),
             ),

@@ -4,13 +4,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'websocket_service.dart';
 
-enum WebrtcStatus {
-  disconnected,
-  connecting,
-  streaming,
-  offline,
-  error,
-}
+enum WebrtcStatus { disconnected, connecting, streaming, offline, error }
 
 class WebrtcState {
   final WebrtcStatus status;
@@ -23,7 +17,8 @@ class WebrtcState {
     this.isMuted = false,
   });
 
-  factory WebrtcState.initial() => const WebrtcState(status: WebrtcStatus.disconnected);
+  factory WebrtcState.initial() =>
+      const WebrtcState(status: WebrtcStatus.disconnected);
 
   WebrtcState copyWith({
     WebrtcStatus? status,
@@ -40,7 +35,7 @@ class WebrtcState {
 
 class WebrtcNotifier extends StateNotifier<WebrtcState> {
   final WebSocketService _wsService;
-  
+
   final RTCVideoRenderer videoRenderer = RTCVideoRenderer();
   RTCPeerConnection? _peerConnection;
   MediaStream? _remoteStream;
@@ -54,6 +49,8 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
   StreamSubscription? _caregiverPermsSub;
   StreamSubscription? _wsStateSubscription;
   bool _isReconnecting = false;
+  bool _isRemoteDescriptionSet = false;
+  final List<Map<String, dynamic>> _pendingIceCandidates = [];
 
   WebrtcNotifier(this._wsService) : super(WebrtcState.initial()) {
     _listenToSocketState();
@@ -64,17 +61,32 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
 
   void _listenToCaregiverEvents() {
     _caregiverRevokedSub = _wsService.caregiverRevokedStream.listen((_) {
-      debugPrint('[WebRTC] Caregiver revoked/expired. Disconnecting WebRTC stream...');
+      debugPrint(
+        '[WebRTC] Caregiver revoked/expired. Disconnecting WebRTC stream...',
+      );
       disconnectStream();
     });
 
-    _caregiverPermsSub = _wsService.caregiverPermissionsUpdatedStream.listen((data) {
+    _caregiverPermsSub = _wsService.caregiverPermissionsUpdatedStream.listen((
+      data,
+    ) {
       if (data['permissions'] is Map) {
         final perms = data['permissions'] as Map;
-        final canViewCamera = perms['live_video'] == true || perms['camera_snapshot'] == true || perms['canViewCamera'] == true;
+        final canViewCamera =
+            perms['live_video'] == true ||
+            perms['camera_snapshot'] == true ||
+            perms['canViewCamera'] == true;
         if (!canViewCamera) {
-          debugPrint('[WebRTC] Camera permission disabled by parent. Disconnecting WebRTC stream...');
+          debugPrint(
+            '[WebRTC] Camera permission disabled by parent. Disconnecting WebRTC stream...',
+          );
           disconnectStream();
+        } else if (_currentBabyId != null &&
+            state.status != WebrtcStatus.streaming) {
+          debugPrint(
+            '[WebRTC] Camera permission enabled by parent. Reconnecting WebRTC stream...',
+          );
+          reconnectStream();
         }
       }
     });
@@ -83,19 +95,24 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
   void _listenToSocketState() {
     WsConnectionState? lastState;
     _wsStateSubscription = _wsService.stateStream.listen((wsState) {
-      if (wsState == WsConnectionState.disconnected || wsState == WsConnectionState.error) {
+      if (wsState == WsConnectionState.disconnected ||
+          wsState == WsConnectionState.error) {
         _wsService.getAccessToken().then((token) {
           if (token == null || token.isEmpty) {
-            debugPrint('[WebRTC] Auth token missing. Canceling background polling...');
+            debugPrint(
+              '[WebRTC] Auth token missing. Canceling background polling...',
+            );
             _stopOfflinePolling();
             _reconnectTimer?.cancel();
           }
         });
       }
-      if (lastState != WsConnectionState.connected && 
-          wsState == WsConnectionState.connected && 
+      if (lastState != WsConnectionState.connected &&
+          wsState == WsConnectionState.connected &&
           _currentBabyId != null) {
-        debugPrint('[WebRTC] WebSocket re-connected. Re-joining WebRTC room for baby: $_currentBabyId');
+        debugPrint(
+          '[WebRTC] WebSocket re-connected. Re-joining WebRTC room for baby: $_currentBabyId',
+        );
         _joinRoom(_currentBabyId!);
       }
       lastState = wsState;
@@ -110,9 +127,12 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     }
   }
 
-  Future<void> connectStream(String babyId, {bool forceReconnect = false}) async {
+  Future<void> connectStream(
+    String babyId, {
+    bool forceReconnect = false,
+  }) async {
     if (!forceReconnect &&
-        _currentBabyId == babyId && 
+        _currentBabyId == babyId &&
         state.status == WebrtcStatus.streaming) {
       return;
     }
@@ -123,15 +143,23 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     try {
       await initializeRenderer();
 
-      // Register signaling callbacks
+      // Register signaling callbacks (clear stale listeners first to avoid duplicates on reconnect)
+      _wsService.unregisterHandler('camera-status');
+      _wsService.unregisterHandler('offer');
+      _wsService.unregisterHandler('ice-candidate');
+      _wsService.unregisterHandler('join:error');
       _wsService.registerHandler('camera-status', _handleCameraStatus);
       _wsService.registerHandler('offer', _handleOffer);
       _wsService.registerHandler('ice-candidate', _handleIceCandidate);
+      _wsService.registerHandler('join:error', _handleJoinError);
 
       _joinRoom(babyId);
     } catch (e) {
       debugPrint('[WebRTC] Error connecting stream: $e');
-      state = state.copyWith(status: WebrtcStatus.error, errorMessage: e.toString());
+      state = state.copyWith(
+        status: WebrtcStatus.error,
+        errorMessage: e.toString(),
+      );
       _scheduleAutoReconnect();
     }
   }
@@ -139,14 +167,16 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
   Future<void> _joinRoom(String babyId) async {
     final token = await _wsService.getAccessToken();
     if (token == null || token.isEmpty) {
-      debugPrint('[WebRTC] Cannot join room: No access token stored (user unauthenticated). Stopping polling.');
+      debugPrint(
+        '[WebRTC] Cannot join room: No access token stored (user unauthenticated). Stopping polling.',
+      );
       _stopOfflinePolling();
       _reconnectTimer?.cancel();
       return;
     }
 
     final now = DateTime.now();
-    if (_lastJoinEmitTime != null && 
+    if (_lastJoinEmitTime != null &&
         now.difference(_lastJoinEmitTime!) < const Duration(seconds: 3)) {
       return;
     }
@@ -157,10 +187,7 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     }
 
     debugPrint('[WebRTC] Joining room for baby: $babyId');
-    _wsService.emit('join-room', {
-      'babyId': babyId,
-      'role': 'viewer',
-    });
+    _wsService.emit('join-room', {'babyId': babyId, 'role': 'viewer'});
   }
 
   Future<void> reconnectStream({String? babyId}) async {
@@ -188,19 +215,22 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     _wsService.unregisterHandler('camera-status');
     _wsService.unregisterHandler('offer');
     _wsService.unregisterHandler('ice-candidate');
+    _wsService.unregisterHandler('join:error');
 
     // Leave room
-    _wsService.emit('leave-room', {
-      'babyId': _currentBabyId,
-    });
+    _wsService.emit('leave-room', {'babyId': _currentBabyId});
 
     await _cleanupPeerConnection();
 
     _currentBabyId = null;
-    state = WebrtcState.initial();
+    if (mounted) {
+      state = WebrtcState.initial();
+    }
   }
 
   Future<void> _cleanupPeerConnection() async {
+    _isRemoteDescriptionSet = false;
+    _pendingIceCandidates.clear();
     if (_peerConnection != null) {
       debugPrint('[WebRTC] Disposing peer connection');
       try {
@@ -210,9 +240,15 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
       }
       _peerConnection = null;
     }
-    
+
     _remoteStream = null;
-    videoRenderer.srcObject = null;
+    if (_isRendererInitialized) {
+      try {
+        videoRenderer.srcObject = null;
+      } catch (e) {
+        debugPrint('[WebRTC] Error setting srcObject null: $e');
+      }
+    }
   }
 
   void _scheduleAutoReconnect() {
@@ -223,7 +259,9 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     _reconnectTimer = Timer(const Duration(seconds: 5), () async {
       _isReconnecting = false;
       if (_currentBabyId != null && state.status != WebrtcStatus.disconnected) {
-        debugPrint('[WebRTC] Executing scheduled auto-reconnect for baby: $_currentBabyId');
+        debugPrint(
+          '[WebRTC] Executing scheduled auto-reconnect for baby: $_currentBabyId',
+        );
         await reconnectStream();
       }
     });
@@ -234,10 +272,12 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
       return;
     }
     _offlinePollingTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (_currentBabyId != null && 
-          (state.status == WebrtcStatus.offline || 
-           state.status == WebrtcStatus.error)) {
-        debugPrint('[WebRTC] Offline polling: re-emitting join-room to check if camera came back online...');
+      if (_currentBabyId != null &&
+          (state.status == WebrtcStatus.offline ||
+              state.status == WebrtcStatus.error)) {
+        debugPrint(
+          '[WebRTC] Offline polling: re-emitting join-room to check if camera came back online...',
+        );
         _joinRoom(_currentBabyId!);
       }
     });
@@ -253,16 +293,40 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     if (data is Map) {
       final status = data['status'] as String?;
       if (status == 'offline') {
-        debugPrint('[WebRTC] Camera is offline. Cleaning up peer connection...');
+        debugPrint(
+          '[WebRTC] Camera is offline. Cleaning up peer connection...',
+        );
         _cleanupPeerConnection();
-        state = state.copyWith(status: WebrtcStatus.offline, errorMessage: 'Cradle Camera is Offline');
+        state = state.copyWith(
+          status: WebrtcStatus.offline,
+          errorMessage: 'Cradle Camera is Offline',
+        );
         _startOfflinePolling();
       } else if (status == 'online') {
         debugPrint('[WebRTC] Camera came ONLINE!');
         _stopOfflinePolling();
-        state = state.copyWith(status: WebrtcStatus.connecting, errorMessage: null);
+        state = state.copyWith(
+          status: WebrtcStatus.connecting,
+          errorMessage: null,
+        );
       }
     }
+  }
+
+  void _handleJoinError(dynamic data) {
+    debugPrint('[WebRTC] join:error received: $data');
+    final errMsg = (data is Map && (data['error'] ?? data['message']) != null)
+        ? (data['error'] ?? data['message']).toString()
+        : 'Access denied to camera feed';
+    final graceful =
+        errMsg.toLowerCase().contains('denied') ||
+            errMsg.toLowerCase().contains('unauthorized')
+        ? 'Ask the parent for camera access'
+        : 'Camera stream unavailable. Please try again.';
+    _cleanupPeerConnection();
+    _stopOfflinePolling();
+    _reconnectTimer?.cancel();
+    state = state.copyWith(status: WebrtcStatus.error, errorMessage: graceful);
   }
 
   Future<void> _handleOffer(dynamic data) async {
@@ -282,7 +346,7 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
         'iceServers': [
           {'urls': 'stun:stun.l.google.com:19302'},
           {'urls': 'stun:stun1.l.google.com:19302'},
-        ]
+        ],
       });
       _peerConnection = pc;
 
@@ -300,10 +364,17 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
 
       pc.onConnectionState = (connectionState) {
         debugPrint('[WebRTC] Peer Connection state changed: $connectionState');
-        if (connectionState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
-            connectionState == RTCPeerConnectionState.RTCPeerConnectionStateDisconnected) {
-          debugPrint('[WebRTC] Connection lost/failed. Scheduling auto-reconnect...');
-          state = state.copyWith(status: WebrtcStatus.error, errorMessage: 'Connection lost. Reconnecting...');
+        if (connectionState ==
+                RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
+            connectionState ==
+                RTCPeerConnectionState.RTCPeerConnectionStateDisconnected) {
+          debugPrint(
+            '[WebRTC] Connection lost/failed. Scheduling auto-reconnect...',
+          );
+          state = state.copyWith(
+            status: WebrtcStatus.error,
+            errorMessage: 'Connection lost. Reconnecting...',
+          );
           _scheduleAutoReconnect();
         }
       };
@@ -311,9 +382,15 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
       pc.onIceConnectionState = (iceState) {
         debugPrint('[WebRTC] ICE Connection state changed: $iceState');
         if (iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
-            iceState == RTCIceConnectionState.RTCIceConnectionStateDisconnected) {
-          debugPrint('[WebRTC] ICE Connection lost/failed. Scheduling auto-reconnect...');
-          state = state.copyWith(status: WebrtcStatus.error, errorMessage: 'Stream connection dropped. Reconnecting...');
+            iceState ==
+                RTCIceConnectionState.RTCIceConnectionStateDisconnected) {
+          debugPrint(
+            '[WebRTC] ICE Connection lost/failed. Scheduling auto-reconnect...',
+          );
+          state = state.copyWith(
+            status: WebrtcStatus.error,
+            errorMessage: 'Stream connection dropped. Reconnecting...',
+          );
           _scheduleAutoReconnect();
         }
       };
@@ -323,9 +400,12 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
         _remoteStream = stream;
         videoRenderer.srcObject = stream;
         debugPrint('[WebRTC] Remote Stream Attached');
-        
+
         _applyMute(state.isMuted);
-        state = state.copyWith(status: WebrtcStatus.streaming, errorMessage: null);
+        state = state.copyWith(
+          status: WebrtcStatus.streaming,
+          errorMessage: null,
+        );
       };
 
       pc.onTrack = (event) {
@@ -334,34 +414,58 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
           _remoteStream = event.streams[0];
           videoRenderer.srcObject = event.streams[0];
           debugPrint('[WebRTC] Remote Stream Attached');
-          
+
           _applyMute(state.isMuted);
-          state = state.copyWith(status: WebrtcStatus.streaming, errorMessage: null);
+          state = state.copyWith(
+            status: WebrtcStatus.streaming,
+            errorMessage: null,
+          );
         }
       };
 
       // Handle the SDP
-      await pc.setRemoteDescription(RTCSessionDescription(sdpMap['sdp'], sdpMap['type']));
+      await pc.setRemoteDescription(
+        RTCSessionDescription(sdpMap['sdp'], sdpMap['type']),
+      );
+      _isRemoteDescriptionSet = true;
       debugPrint('[WebRTC] Remote Description Set');
+
+      if (_pendingIceCandidates.isNotEmpty) {
+        final queued = List<Map<String, dynamic>>.from(_pendingIceCandidates);
+        _pendingIceCandidates.clear();
+        for (final candidateMap in queued) {
+          try {
+            await pc.addCandidate(
+              RTCIceCandidate(
+                candidateMap['candidate'],
+                candidateMap['sdpMid'],
+                candidateMap['sdpMLineIndex'],
+              ),
+            );
+          } catch (e) {
+            debugPrint('[WebRTC] Error adding queued ICE candidate: $e');
+          }
+        }
+      }
 
       debugPrint('[WebRTC] Creating Answer');
       final answer = await pc.createAnswer();
-      
+
       await pc.setLocalDescription(answer);
       debugPrint('[WebRTC] Local Description Set');
 
       _wsService.emit('answer', {
         'babyId': _currentBabyId,
-        'sdp': {
-          'sdp': answer.sdp,
-          'type': answer.type,
-        },
+        'sdp': {'sdp': answer.sdp, 'type': answer.type},
         'targetSocketId': senderSocketId,
       });
       debugPrint('[Socket.IO] Sending Answer');
     } catch (e) {
       debugPrint('[WebRTC] Error handling offer: $e');
-      state = state.copyWith(status: WebrtcStatus.error, errorMessage: 'Failed to negotiate stream connection.');
+      state = state.copyWith(
+        status: WebrtcStatus.error,
+        errorMessage: 'Failed to negotiate stream connection.',
+      );
       _scheduleAutoReconnect();
     }
   }
@@ -370,14 +474,22 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     debugPrint('[WebRTC] ICE Candidate Received');
     if (data is! Map) return;
     final candidateMap = data['candidate'];
-    if (candidateMap == null || _peerConnection == null) return;
+    if (candidateMap is! Map) return;
+    final typedMap = Map<String, dynamic>.from(candidateMap);
+
+    if (_peerConnection == null || !_isRemoteDescriptionSet) {
+      _pendingIceCandidates.add(typedMap);
+      return;
+    }
 
     try {
-      await _peerConnection!.addCandidate(RTCIceCandidate(
-        candidateMap['candidate'],
-        candidateMap['sdpMid'],
-        candidateMap['sdpMLineIndex'],
-      ));
+      await _peerConnection!.addCandidate(
+        RTCIceCandidate(
+          typedMap['candidate'],
+          typedMap['sdpMid'],
+          typedMap['sdpMLineIndex'],
+        ),
+      );
       debugPrint('[WebRTC] ICE Candidate Added');
     } catch (e) {
       debugPrint('[WebRTC] Error adding ICE candidate: $e');
@@ -407,11 +519,15 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
 
     _reconnectTimer?.cancel();
     _stopOfflinePolling();
-    disconnectStream().then((_) {
-      if (_isRendererInitialized) {
+    _cleanupPeerConnection();
+    if (_isRendererInitialized) {
+      try {
         videoRenderer.dispose();
+      } catch (e) {
+        debugPrint('[WebRTC] Error disposing videoRenderer: $e');
       }
-    });
+      _isRendererInitialized = false;
+    }
     super.dispose();
   }
 }

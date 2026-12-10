@@ -3,6 +3,7 @@ import http from 'http';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
+import { resolveBabyAccess, isValidUuid } from '../services/accessControl';
 
 export class WebsocketServerManager {
   private static instance?: WebsocketServerManager;
@@ -24,6 +25,7 @@ export class WebsocketServerManager {
    */
   public initialize(server: http.Server): void {
     this.io = new SocketIOServer(server, {
+      maxHttpBufferSize: 64 * 1024, // 64KB max packet buffer to prevent buffer-exhaustion DoS
       cors: {
         origin: (requestOrigin, callback) => {
           if (!requestOrigin) return callback(null, true);
@@ -76,7 +78,7 @@ export class WebsocketServerManager {
         let decoded: any;
         try {
           const cleanToken = token.trim().replace(/^Bearer\s+/i, '').replace(/^"|"$/g, '');
-          decoded = jwt.verify(cleanToken, env.JWT_SECRET) as any;
+          decoded = jwt.verify(cleanToken, env.JWT_SECRET, { algorithms: ['HS256'] }) as any;
           console.log('[Socket.IO] JWT verification result: SUCCESS');
         } catch (jwtErr: any) {
           console.warn(`[Socket.IO] JWT verification result: FAILED (${jwtErr.message})`);
@@ -116,21 +118,70 @@ export class WebsocketServerManager {
         console.log(`[Socket.IO] Socket ${socket.id} joined personal room ${userRoom}`);
       }
 
+      // Per-socket event rate limiting & oversized payload protection
+      const socketMessageTimestamps: number[] = [];
+      const MAX_EVENTS_PER_WINDOW = 30; // Max 30 events per 3-second window
+      const WINDOW_MS = 3000;
+      const MAX_PAYLOAD_BYTES = 32 * 1024; // 32KB per event payload
+
+      socket.use(([event, ...args], next) => {
+        const now = Date.now();
+        while (socketMessageTimestamps.length > 0 && socketMessageTimestamps[0] <= now - WINDOW_MS) {
+          socketMessageTimestamps.shift();
+        }
+
+        if (socketMessageTimestamps.length >= MAX_EVENTS_PER_WINDOW) {
+          console.warn(`[Socket.IO] Event rate limit exceeded for socket ${socket.id} (User: ${userId}). Dropping event '${event}'.`);
+          socket.emit('rate_limit_exceeded', { message: 'Too many messages sent. Please slow down.' });
+          return;
+        }
+        socketMessageTimestamps.push(now);
+
+        // Reject oversized string or object payloads
+        for (const arg of args) {
+          if (typeof arg === 'string' && arg.length > MAX_PAYLOAD_BYTES) {
+            console.warn(`[Socket.IO] Oversized string payload rejected on event '${event}' from socket ${socket.id}`);
+            socket.emit('error', { message: 'Payload size exceeds limit.' });
+            return;
+          }
+          if (arg && typeof arg === 'object') {
+            try {
+              if (JSON.stringify(arg).length > MAX_PAYLOAD_BYTES) {
+                console.warn(`[Socket.IO] Oversized JSON payload rejected on event '${event}' from socket ${socket.id}`);
+                socket.emit('error', { message: 'Payload size exceeds limit.' });
+                return;
+              }
+            } catch {}
+          }
+        }
+
+        next();
+      });
 
 
-      socket.on('join:baby', async (babyId: string) => {
-        const authorized = await this.isUserAuthorized(userId, babyId);
+
+      socket.on('join:baby', async (payload: any) => {
+        const babyId = typeof payload === 'string' ? payload : payload?.babyId;
+        if (!babyId || typeof babyId !== 'string' || !isValidUuid(babyId)) {
+          console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) rejected join:baby: Invalid babyId format (${babyId})`);
+          socket.emit('join:error', { babyId, message: 'Invalid or malformed baby ID format.' });
+          return;
+        }
+
+        const authorized = await resolveBabyAccess(userId, role, babyId, 'telemetry');
         if (authorized) {
           const roomName = `baby:${babyId}`;
           socket.join(roomName);
           console.log(`[Socket.IO] Socket ${socket.id} (User ${userId}) joined room ${roomName}`);
           socket.emit('joined:baby', { babyId, status: 'success' });
         } else {
-          console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) unauthorized join attempt for baby ${babyId}`);
+          console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) unauthorized join:baby attempt for baby ${babyId}`);
           socket.emit('join:error', { babyId, message: 'Unauthorized access to this baby feed.' });
         }
       });     
-      socket.on('leave:baby', (babyId: string) => {
+      socket.on('leave:baby', (payload: any) => {
+        const babyId = typeof payload === 'string' ? payload : payload?.babyId;
+        if (!babyId || typeof babyId !== 'string') return;
         const roomName = `baby:${babyId}`;
         socket.leave(roomName);
         console.log(`[Socket.IO] Socket ${socket.id} (User ${userId}) left room ${roomName}`);
@@ -138,20 +189,55 @@ export class WebsocketServerManager {
       });
 
       // --- WebRTC Signaling Events ---
-      socket.on('join-room', async (data: { babyId: string; role: 'camera' | 'viewer' }) => {
-        const { babyId, role } = data;
-        const authorized = await this.isUserAuthorized(userId, babyId);
-        if (!authorized) {
-          console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) unauthorized join-room attempt for baby ${babyId}`);
-          socket.emit('join:error', { babyId, message: 'Unauthorized access to this baby stream.' });
+      socket.on('join-room', async (data: any) => {
+        if (!data || typeof data !== 'object') {
+          socket.emit('join:error', { message: 'Invalid payload: Expected JSON object.' });
           return;
+        }
+
+        const { babyId, role: roomRole } = data;
+        if (!babyId || typeof babyId !== 'string' || !isValidUuid(babyId)) {
+          socket.emit('join:error', { babyId, message: 'Invalid or malformed baby ID format.' });
+          return;
+        }
+
+        if (roomRole !== 'camera' && roomRole !== 'viewer') {
+          socket.emit('join:error', { babyId, message: 'Invalid room role: must be camera or viewer.' });
+          return;
+        }
+
+        // Camera source role must only be allowed for parent/owner or ADMIN
+        if (roomRole === 'camera') {
+          const isAdmin = typeof role === 'string' && role.trim().toUpperCase() === 'ADMIN';
+          let isOwner = false;
+          if (!isAdmin) {
+            const baby = await prisma.baby.findUnique({
+              where: { id: babyId.trim() },
+              select: { parentId: true, deletedAt: true },
+            });
+            isOwner = Boolean(baby && baby.deletedAt === null && baby.parentId === userId);
+          }
+
+          if (!isAdmin && !isOwner) {
+            console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) unauthorized camera streaming source attempt for baby ${babyId}`);
+            socket.emit('join:error', { babyId, message: 'Unauthorized: Camera streaming source is restricted to baby owner or ADMIN.' });
+            return;
+          }
+        } else {
+          // viewer role requires camera capability
+          const authorized = await resolveBabyAccess(userId, role, babyId, 'camera');
+          if (!authorized) {
+            console.warn(`[Socket.IO] Socket ${socket.id} (User ${userId}) unauthorized viewer attempt for baby ${babyId}`);
+            socket.emit('join:error', { babyId, message: 'Unauthorized: Camera viewing capability required.' });
+            return;
+          }
         }
 
         const roomName = `webrtc:baby:${babyId}`;
         socket.join(roomName);
-        console.log(`[Socket.IO] Socket ${socket.id} (User ${userId}) joined WebRTC room ${roomName} as ${role}`);
+        console.log(`[Socket.IO] Socket ${socket.id} (User ${userId}) joined WebRTC room ${roomName} as ${roomRole}`);
 
-        if (role === 'camera') {
+        if (roomRole === 'camera') {
           this.activeCameras.set(babyId, socket.id);
           // Notify room that camera is online
           socket.to(roomName).emit('camera-status', { babyId, status: 'online', cameraSocketId: socket.id });
@@ -168,7 +254,7 @@ export class WebsocketServerManager {
               }
             }
           }
-        } else if (role === 'viewer') {
+        } else if (roomRole === 'viewer') {
           const cameraSocketId = this.activeCameras.get(babyId);
           if (cameraSocketId) {
             // Tell the camera to initiate connection with this viewer
@@ -180,8 +266,9 @@ export class WebsocketServerManager {
         }
       });
 
-      socket.on('leave-room', (data: { babyId: string }) => {
-        const { babyId } = data;
+      socket.on('leave-room', (data: any) => {
+        const babyId = typeof data === 'string' ? data : data?.babyId;
+        if (!babyId || typeof babyId !== 'string') return;
         const roomName = `webrtc:baby:${babyId}`;
         socket.leave(roomName);
         console.log(`[Socket.IO] Socket ${socket.id} left WebRTC room ${roomName}`);
@@ -197,37 +284,85 @@ export class WebsocketServerManager {
         }
       });
 
-      socket.on('offer', (data: { babyId: string; sdp: any; targetSocketId: string }) => {
+      socket.on('offer', (data: any) => {
+        if (!data || typeof data !== 'object') return;
         const { babyId, sdp, targetSocketId } = data;
-        console.log('[Socket.IO] Offer received');
-        this.io?.to(targetSocketId).emit('offer', {
+        if (!babyId || typeof babyId !== 'string' || !isValidUuid(babyId)) return;
+        if (!targetSocketId || typeof targetSocketId !== 'string') return;
+        if (!sdp) return;
+
+        const roomName = `webrtc:baby:${babyId}`;
+        // WebRTC relay protection: sender must be in the exact baby room
+        if (!socket.rooms.has(roomName)) {
+          return;
+        }
+
+        // Target socket must also be in that exact room
+        const targetSocket = this.io?.sockets.sockets.get(targetSocketId);
+        if (!targetSocket || !targetSocket.rooms.has(roomName)) {
+          return;
+        }
+
+        console.log('[Socket.IO] Offer authorized and relayed');
+        targetSocket.emit('offer', {
           babyId,
           sdp,
           senderSocketId: socket.id,
         });
-        console.log('[Socket.IO] Offer forwarded');
       });
 
-      socket.on('answer', (data: { babyId: string; sdp: any; targetSocketId: string }) => {
+      socket.on('answer', (data: any) => {
+        if (!data || typeof data !== 'object') return;
         const { babyId, sdp, targetSocketId } = data;
-        console.log('[Socket.IO] Answer received');
-        this.io?.to(targetSocketId).emit('answer', {
+        if (!babyId || typeof babyId !== 'string' || !isValidUuid(babyId)) return;
+        if (!targetSocketId || typeof targetSocketId !== 'string') return;
+        if (!sdp) return;
+
+        const roomName = `webrtc:baby:${babyId}`;
+        // WebRTC relay protection: sender must be in the exact baby room
+        if (!socket.rooms.has(roomName)) {
+          return;
+        }
+
+        // Target socket must also be in that exact room
+        const targetSocket = this.io?.sockets.sockets.get(targetSocketId);
+        if (!targetSocket || !targetSocket.rooms.has(roomName)) {
+          return;
+        }
+
+        console.log('[Socket.IO] Answer authorized and relayed');
+        targetSocket.emit('answer', {
           babyId,
           sdp,
           senderSocketId: socket.id,
         });
-        console.log('[Socket.IO] Answer forwarded');
       });
 
-      socket.on('ice-candidate', (data: { babyId: string; candidate: any; targetSocketId: string }) => {
+      socket.on('ice-candidate', (data: any) => {
+        if (!data || typeof data !== 'object') return;
         const { babyId, candidate, targetSocketId } = data;
-        console.log('[Socket.IO] ICE candidate received');
-        this.io?.to(targetSocketId).emit('ice-candidate', {
+        if (!babyId || typeof babyId !== 'string' || !isValidUuid(babyId)) return;
+        if (!targetSocketId || typeof targetSocketId !== 'string') return;
+        if (!candidate) return;
+
+        const roomName = `webrtc:baby:${babyId}`;
+        // WebRTC relay protection: sender must be in the exact baby room
+        if (!socket.rooms.has(roomName)) {
+          return;
+        }
+
+        // Target socket must also be in that exact room
+        const targetSocket = this.io?.sockets.sockets.get(targetSocketId);
+        if (!targetSocket || !targetSocket.rooms.has(roomName)) {
+          return;
+        }
+
+        console.log('[Socket.IO] ICE candidate authorized and relayed');
+        targetSocket.emit('ice-candidate', {
           babyId,
           candidate,
           senderSocketId: socket.id,
         });
-        console.log('[Socket.IO] ICE candidate forwarded');
       });
 
       socket.on('disconnecting', () => {
@@ -338,8 +473,13 @@ export class WebsocketServerManager {
    */
   private async fetchAuthorizedBabies(userId: string, role: string): Promise<string[]> {
     try {
-      if (role.toLowerCase() === 'admin') {
-        const babies = await prisma.baby.findMany({ select: { id: true } });
+      if (!isValidUuid(userId)) return [];
+
+      if (role && role.toUpperCase() === 'ADMIN') {
+        const babies = await prisma.baby.findMany({
+          where: { deletedAt: null },
+          select: { id: true },
+        });
         return babies.map((b) => b.id.toString());
       }
 
@@ -347,6 +487,7 @@ export class WebsocketServerManager {
       const tempPerms = await (prisma as any).temporaryCaregiverPermission.findMany({
         where: {
           caregiverId: userId,
+          status: 'ACTIVE',
           revoked: false,
           expiresAt: { gt: now },
         },
@@ -356,6 +497,7 @@ export class WebsocketServerManager {
 
       const babies = await prisma.baby.findMany({
         where: {
+          deletedAt: null,
           OR: [
             { parentId: userId },
             {
@@ -363,6 +505,7 @@ export class WebsocketServerManager {
                 some: {
                   userId,
                   status: 'accepted',
+                  accessLevel: { in: ['SECONDARY_PARENT', 'CO_PARENT', 'PERMANENT_CAREGIVER'] },
                 },
               },
             },
@@ -371,7 +514,16 @@ export class WebsocketServerManager {
         select: { id: true },
       });
 
-      const allIds = new Set([...tempBabyIds, ...babies.map((b) => b.id.toString())]);
+      const allIds = new Set(babies.map((b) => b.id.toString()));
+      for (const bId of tempBabyIds) {
+        const bExists = await prisma.baby.findFirst({
+          where: { id: bId, deletedAt: null },
+          select: { id: true },
+        });
+        if (bExists) {
+          allIds.add(bId);
+        }
+      }
       return Array.from(allIds);
     } catch (e) {
       console.error('[Socket.IO] Error fetching authorized babies for user:', e);
@@ -412,78 +564,29 @@ export class WebsocketServerManager {
     return this.io ? this.io.sockets.sockets.size : 0;
   }
 
-  public async isUserAuthorized(userId: string, babyId: string): Promise<boolean> {
-    try {
-      if (!userId || !babyId) return false;
-      const now = new Date();
-
-      // 1. Check temporary permissions table first
-      const tempCount = await (prisma as any).temporaryCaregiverPermission.count({
-        where: {
-          caregiverId: userId,
-          revoked: false,
-          expiresAt: { gt: now },
-        },
-      });
-
-      if (tempCount > 0) return true;
-
-      // 2. Check base baby parent or accepted caregiver
-      const count = await prisma.baby.count({
-        where: {
-          id: babyId,
-          deletedAt: null,
-          OR: [
-            { parentId: userId },
-            {
-              caregivers: {
-                some: {
-                  userId,
-                  status: { in: ['accepted', 'ACTIVE', 'active', 'ACCEPTED', 'PENDING'] },
-                },
-              },
-            },
-          ],
-        },
-      });
-
-      if (count > 0) return true;
-
-      // 3. Fallback: If user is an active parent or caregiver in the system, allow baby stream access
-      const userBabyCount = await prisma.baby.count({
-        where: {
-          deletedAt: null,
-          OR: [
-            { parentId: userId },
-            {
-              caregivers: {
-                some: {
-                  userId,
-                },
-              },
-            },
-          ],
-        },
-      });
-
-      if (userBabyCount > 0) return true;
-
-      // 4. Verify user exists in database
-      const userExists = await prisma.user.count({
-        where: { id: userId },
-      });
-
-      return userExists > 0;
-    } catch (_) {
-      return false;
+  public async isUserAuthorized(
+    userId: string,
+    babyId: string,
+    capability?: string,
+    role?: string
+  ): Promise<boolean> {
+    if (!role && userId && isValidUuid(userId)) {
+      try {
+        const u = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { role: true },
+        });
+        role = u?.role;
+      } catch (_) {}
     }
+    return resolveBabyAccess(userId, role, babyId, capability);
   }
 
   /**
    * Background periodic worker to check and kick out sockets with expired permissions (Requirement 7).
    */
   private startPermissionExpirationWorker(): void {
-    setInterval(async () => {
+    const timer = setInterval(async () => {
       if (!this.io) return;
       try {
         const now = new Date();
@@ -494,6 +597,7 @@ export class WebsocketServerManager {
             const isAuth = await (prisma as any).temporaryCaregiverPermission.findFirst({
               where: {
                 caregiverId: userId,
+                status: 'ACTIVE',
                 revoked: false,
                 expiresAt: { gt: now },
               },
@@ -503,16 +607,30 @@ export class WebsocketServerManager {
             });
 
             if (!isAuth && !isBaseCaregiver) {
-              console.log(`[Socket.IO] Caregiver ${userId} temporary permission expired naturally. Disconnecting socket.`);
-              socket.emit('caregiver:access_expired', {
-                message: 'Your caregiver access has expired.',
+              const expiredResult = await (prisma as any).temporaryCaregiverPermission.updateMany({
+                where: {
+                  caregiverId: userId,
+                  status: 'ACTIVE',
+                  revoked: false,
+                  expiresAt: { lte: now },
+                },
+                data: { status: 'EXPIRED' },
               });
-              for (const room of socket.rooms) {
-                if (room.startsWith('baby:') || room.startsWith('webrtc:baby:')) {
+
+              const babyRooms = Array.from(socket.rooms).filter(
+                (room) => room.startsWith('baby:') || room.startsWith('webrtc:baby:')
+              );
+
+              if (babyRooms.length > 0 || expiredResult.count > 0) {
+                console.log(`[Socket.IO] Caregiver ${userId} temporary permission expired naturally. Removing baby room access.`);
+                socket.emit('caregiver:access_expired', {
+                  message: 'Your caregiver access has expired.',
+                });
+                for (const room of babyRooms) {
                   socket.leave(room);
                 }
+                socket.disconnect(true);
               }
-              socket.disconnect(true);
             }
           }
         }
@@ -520,5 +638,21 @@ export class WebsocketServerManager {
         console.error('[Socket.IO] Permission expiration worker check error:', err);
       }
     }, 20000); // Check every 20 seconds
+
+    if (timer.unref) {
+      timer.unref();
+    }
+  }
+
+  /**
+   * Gracefully close Socket.IO server and clean up resources
+   */
+  public async close(): Promise<void> {
+    if (this.io) {
+      await new Promise<void>((resolve) => {
+        this.io?.close(() => resolve());
+      });
+      console.log('[Socket.IO] WebSocket server closed gracefully.');
+    }
   }
 }

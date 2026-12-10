@@ -31,11 +31,11 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.r),
-      ),
-      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+      backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
       elevation: 8,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 22.h),
@@ -45,13 +45,13 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
-                color: AppColors.royalBlue.withValues(alpha: 0.1),
+                color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.timer_outlined,
                 size: 32,
-                color: AppColors.royalBlue,
+                color: isDark ? AppColors.terracottaSoft : AppColors.terracotta,
               ),
             ),
             SizedBox(height: 14.h),
@@ -60,7 +60,7 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
               style: GoogleFonts.outfit(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.navyDeep,
+                color: isDark ? AppColors.cream : AppColors.deepPlum,
               ),
               textAlign: TextAlign.center,
             ),
@@ -69,7 +69,9 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
               'The parent has extended your caretaker access time.',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13.sp,
-                color: AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.cream.withValues(alpha: 0.75)
+                    : AppColors.textSecondary,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -79,10 +81,12 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: isDark ? AppColors.plumDuskDark : AppColors.cream,
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(
-                  color: AppColors.royalBlue.withValues(alpha: 0.15),
+                  color: isDark
+                      ? AppColors.plumDuskLight
+                      : AppColors.roseClay.withValues(alpha: 0.3),
                 ),
               ),
               child: Column(
@@ -92,7 +96,7 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
                     style: GoogleFonts.outfit(
                       fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF109F6E),
+                      color: AppColors.statusNormal,
                     ),
                   ),
                   SizedBox(height: 4.h),
@@ -101,7 +105,7 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.navyDeep,
+                      color: isDark ? AppColors.cream : AppColors.deepPlum,
                     ),
                   ),
                 ],
@@ -112,8 +116,8 @@ class CaretakerTimeExtendedDialog extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14.r),

@@ -28,10 +28,7 @@ class OnboardingState {
 
   bool get isCompleted => currentStep == OnboardingStep.completed;
 
-  OnboardingState copyWith({
-    OnboardingStep? currentStep,
-    bool? isLoading,
-  }) {
+  OnboardingState copyWith({OnboardingStep? currentStep, bool? isLoading}) {
     return OnboardingState(
       currentStep: currentStep ?? this.currentStep,
       isLoading: isLoading ?? this.isLoading,
@@ -48,19 +45,13 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   final UserRole? _userRole;
 
   OnboardingNotifier({
-    required ProfileRepository profileRepo,
-    required BabyRepository babyRepo,
-    required DeviceRepository deviceRepo,
-    required SharedPreferences prefs,
-    String? userEmail,
-    UserRole? userRole,
-  })  : _profileRepo = profileRepo,
-        _babyRepo = babyRepo,
-        _deviceRepo = deviceRepo,
-        _prefs = prefs,
-        _userEmail = userEmail,
-        _userRole = userRole,
-        super(const OnboardingState()) {
+    required this._profileRepo,
+    required this._babyRepo,
+    required this._deviceRepo,
+    required this._prefs,
+    this._userEmail,
+    this._userRole,
+  }) : super(const OnboardingState()) {
     checkOnboardingStatus();
   }
 
@@ -71,7 +62,10 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     final userEmail = _userEmail;
 
     if (userEmail == null || userEmail.isEmpty) {
-      state = state.copyWith(currentStep: OnboardingStep.welcome, isLoading: false);
+      state = state.copyWith(
+        currentStep: OnboardingStep.welcome,
+        isLoading: false,
+      );
       return;
     }
 
@@ -81,65 +75,142 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
         await _prefs.setBool('${_onboardingKey}_$userEmail', true);
       }
       await _prefs.setBool(_welcomeKey, true);
-      state = state.copyWith(currentStep: OnboardingStep.completed, isLoading: false);
+      state = state.copyWith(
+        currentStep: OnboardingStep.completed,
+        isLoading: false,
+      );
       return;
     }
 
-    final userDone = _prefs.getBool('${_onboardingKey}_$userEmail') ?? false;
+    final userDone =
+        (_prefs.getBool('${_onboardingKey}_$userEmail') ?? false) ||
+        (_prefs.getBool(_onboardingKey) ?? false);
 
-    if (userDone) {
-      state = state.copyWith(currentStep: OnboardingStep.completed, isLoading: false);
+    // If paired devices or baby exist in cache, onboarding is already completed
+    final cachedDevicesRaw = _prefs.getString('maatriva_cache_devices');
+    final hasCachedDevices = cachedDevicesRaw != null &&
+        cachedDevicesRaw.trim().isNotEmpty &&
+        cachedDevicesRaw != '[]';
+    final hasCachedBaby = _prefs.getString('maatriva_cache_selected_baby') != null;
+
+    if (userDone || hasCachedDevices || hasCachedBaby) {
+      if (userEmail.isNotEmpty) {
+        await _prefs.setBool('${_onboardingKey}_$userEmail', true);
+        await _prefs.setBool('${_welcomeKey}_$userEmail', true);
+      }
+      await _prefs.setBool(_welcomeKey, true);
+      await _prefs.setBool(_onboardingKey, true);
+      state = state.copyWith(
+        currentStep: OnboardingStep.completed,
+        isLoading: false,
+      );
       return;
     }
 
     state = state.copyWith(isLoading: true);
     try {
-
-      final isWelcomeDone = (_prefs.getBool(_welcomeKey) ?? false) || (userEmail != null && (_prefs.getBool('${_welcomeKey}_$userEmail') ?? false));
+      final isWelcomeDone =
+          (_prefs.getBool(_welcomeKey) ?? false) ||
+          ((_prefs.getBool('${_welcomeKey}_$userEmail') ?? false));
 
       try {
         final profile = await _profileRepo.getProfile();
-        final hasProfileName = profile.parentName.isNotEmpty && profile.parentName != 'No Name Set';
+        final hasProfileName =
+            profile.parentName.isNotEmpty &&
+            profile.parentName != 'No Name Set';
+
+        final babies = await _babyRepo.getBabies();
+        final devices = await _deviceRepo.getDevices();
+
+        // Returning user detection: if user already has babies, devices, or paired cradle,
+        // they have already completed setup! Never trap them in onboarding again.
+        if (babies.isNotEmpty || devices.isNotEmpty) {
+          debugPrint(
+            '[Onboarding] Returning user $userEmail detected with ${babies.length} baby/babies and ${devices.length} device(s). Marking completed.',
+          );
+          await _prefs.setBool('${_onboardingKey}_$userEmail', true);
+          await _prefs.setBool('${_welcomeKey}_$userEmail', true);
+          await _prefs.setBool(_welcomeKey, true);
+          await _prefs.setBool(_onboardingKey, true);
+          state = state.copyWith(
+            currentStep: OnboardingStep.completed,
+            isLoading: false,
+          );
+          return;
+        }
 
         if (!isWelcomeDone) {
-          debugPrint('[Onboarding] Welcome slides not completed yet for $userEmail. Showing Welcome step.');
-          state = state.copyWith(currentStep: OnboardingStep.welcome, isLoading: false);
+          debugPrint(
+            '[Onboarding] Welcome slides not completed yet for $userEmail. Showing Welcome step.',
+          );
+          state = state.copyWith(
+            currentStep: OnboardingStep.welcome,
+            isLoading: false,
+          );
           return;
         }
 
         if (!hasProfileName) {
-          debugPrint('[Onboarding] Parent profile incomplete for $userEmail. Showing Profile Setup step.');
-          state = state.copyWith(currentStep: OnboardingStep.profileSetup, isLoading: false);
+          debugPrint(
+            '[Onboarding] Parent profile incomplete for $userEmail. Showing Profile Setup step.',
+          );
+          state = state.copyWith(
+            currentStep: OnboardingStep.profileSetup,
+            isLoading: false,
+          );
           return;
         }
 
-        final babies = await _babyRepo.getBabies();
         if (babies.isEmpty) {
-          debugPrint('[Onboarding] Parent has 0 babies in database for $userEmail. Showing Baby Registration step.');
-          state = state.copyWith(currentStep: OnboardingStep.babyRegister, isLoading: false);
+          debugPrint(
+            '[Onboarding] Parent has 0 babies in database for $userEmail. Showing Baby Registration step.',
+          );
+          state = state.copyWith(
+            currentStep: OnboardingStep.babyRegister,
+            isLoading: false,
+          );
           return;
         }
 
-        final devices = await _deviceRepo.getDevices();
         if (devices.isEmpty) {
-          debugPrint('[Onboarding] Parent has baby registered but 0 paired devices for $userEmail. Showing Device Pairing step.');
-          state = state.copyWith(currentStep: OnboardingStep.devicePairing, isLoading: false);
+          debugPrint(
+            '[Onboarding] Parent has baby registered but 0 paired devices for $userEmail. Showing Device Pairing step.',
+          );
+          state = state.copyWith(
+            currentStep: OnboardingStep.devicePairing,
+            isLoading: false,
+          );
           return;
         }
 
-        debugPrint('[Onboarding] Parent $userEmail has completed welcome, profile, baby, and ${devices.length} paired device(s). Onboarding completed.');
+        debugPrint(
+          '[Onboarding] Parent $userEmail has completed welcome, profile, baby, and ${devices.length} paired device(s). Onboarding completed.',
+        );
         await _prefs.setBool('${_onboardingKey}_$userEmail', true);
         await _prefs.setBool('${_welcomeKey}_$userEmail', true);
         await _prefs.setBool(_welcomeKey, true);
-        state = state.copyWith(currentStep: OnboardingStep.completed, isLoading: false);
+        await _prefs.setBool(_onboardingKey, true);
+        state = state.copyWith(
+          currentStep: OnboardingStep.completed,
+          isLoading: false,
+        );
         return;
       } catch (e) {
-        debugPrint('[Onboarding] Error checking database profile/babies/devices: $e');
-        state = state.copyWith(currentStep: OnboardingStep.profileSetup, isLoading: false);
+        debugPrint(
+          '[Onboarding] Error checking database profile/babies/devices: $e',
+        );
+        // Do not trap returning authenticated users on network errors
+        state = state.copyWith(
+          currentStep: OnboardingStep.completed,
+          isLoading: false,
+        );
       }
     } catch (e) {
       debugPrint('OnboardingNotifier checkStatus error: $e');
-      state = state.copyWith(currentStep: OnboardingStep.profileSetup, isLoading: false);
+      state = state.copyWith(
+        currentStep: OnboardingStep.completed,
+        isLoading: false,
+      );
     }
   }
 
@@ -163,7 +234,10 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       await _profileRepo.updateProfile(updated);
     } catch (_) {}
 
-    state = state.copyWith(currentStep: OnboardingStep.completed, isLoading: false);
+    state = state.copyWith(
+      currentStep: OnboardingStep.completed,
+      isLoading: false,
+    );
   }
 
   Future<void> completeWelcome() async {
@@ -172,7 +246,10 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     if (userEmail != null && userEmail.isNotEmpty) {
       await _prefs.setBool('${_welcomeKey}_$userEmail', true);
     }
-    state = state.copyWith(currentStep: OnboardingStep.profileSetup, isLoading: false);
+    state = state.copyWith(
+      currentStep: OnboardingStep.profileSetup,
+      isLoading: false,
+    );
   }
 
   Future<void> completeOnboarding() async {
@@ -184,7 +261,10 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       await _prefs.setBool('${_welcomeKey}_$userEmail', true);
       await _prefs.setBool('caregiver_setup_completed_$userEmail', true);
     }
-    state = state.copyWith(currentStep: OnboardingStep.completed, isLoading: false);
+    state = state.copyWith(
+      currentStep: OnboardingStep.completed,
+      isLoading: false,
+    );
   }
 
   void nextStep(OnboardingStep step) {
@@ -207,21 +287,21 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
 
 final onboardingProvider =
     StateNotifierProvider<OnboardingNotifier, OnboardingState>((ref) {
-  final profileRepo = ref.watch(profileRepositoryProvider);
-  final babyRepo = ref.watch(babyRepositoryProvider);
-  final deviceRepo = ref.watch(deviceRepositoryProvider);
-  final prefs = ref.watch(sharedPreferencesProvider);
-  
-  final authState = ref.watch(authNotifierProvider);
-  final email = authState.session?.email;
-  final role = authState.session?.role;
+      final profileRepo = ref.watch(profileRepositoryProvider);
+      final babyRepo = ref.watch(babyRepositoryProvider);
+      final deviceRepo = ref.watch(deviceRepositoryProvider);
+      final prefs = ref.watch(sharedPreferencesProvider);
 
-  return OnboardingNotifier(
-    profileRepo: profileRepo,
-    babyRepo: babyRepo,
-    deviceRepo: deviceRepo,
-    prefs: prefs,
-    userEmail: email,
-    userRole: role,
-  );
-});
+      final authState = ref.watch(authNotifierProvider);
+      final email = authState.session?.email;
+      final role = authState.session?.role;
+
+      return OnboardingNotifier(
+        profileRepo: profileRepo,
+        babyRepo: babyRepo,
+        deviceRepo: deviceRepo,
+        prefs: prefs,
+        userEmail: email,
+        userRole: role,
+      );
+    });

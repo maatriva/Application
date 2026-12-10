@@ -124,7 +124,10 @@ class SocketService {
       }
 
       final newAccessToken = resJson['data']['accessToken'] as String;
+      final newRefreshToken =
+          resJson['data']['refreshToken'] as String? ?? refreshToken;
       await _storage.write(key: 'camera_token', value: newAccessToken);
+      await _storage.write(key: 'camera_refresh_token', value: newRefreshToken);
       
       debugPrint('[Auth] Refresh successful');
       _isRefreshing = false;
@@ -185,8 +188,9 @@ class SocketService {
 
     try {
       _socket = IO.io(socketUrl, IO.OptionBuilder()
-          .setTransports(['websocket'])
+          .setTransports(['websocket', 'polling'])
           .setAuth(authPayload)
+          .enableForceNew()
           .disableAutoConnect()
           .enableReconnection()
           .setReconnectionDelay(1000)

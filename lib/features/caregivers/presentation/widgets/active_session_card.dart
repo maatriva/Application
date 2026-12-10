@@ -49,18 +49,18 @@ class ActiveSessionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: Colors.black.withValues(alpha: 0.015),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.005),
+            color: Colors.black.withValues(alpha: 0.005),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.02),
+          color: AppColors.primary.withValues(alpha: 0.02),
           width: 1.5,
         ),
       ),
@@ -75,11 +75,16 @@ class ActiveSessionCard extends StatelessWidget {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: statusColor.withOpacity(0.3), width: 2),
+                      border: Border.all(
+                        color: statusColor.withValues(alpha: 0.3),
+                        width: 2,
+                      ),
                     ),
                     child: CircleAvatar(
                       radius: 24,
-                      backgroundColor: AppColors.primary.withOpacity(0.05),
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.05,
+                      ),
                       backgroundImage: NetworkImage(session.imageUrl),
                       onBackgroundImageError: (exception, stackTrace) {},
                       child: session.imageUrl.isEmpty
@@ -94,7 +99,9 @@ class ActiveSessionCard extends StatelessWidget {
                       width: 12,
                       height: 12,
                       decoration: BoxDecoration(
-                        color: session.isOnline ? const Color(0xFF4CAF50) : Colors.grey,
+                        color: session.isOnline
+                            ? const Color(0xFF4CAF50)
+                            : Colors.grey,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),
@@ -121,7 +128,10 @@ class ActiveSessionCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: session.isOnline
                                 ? const Color(0xFFE8F5E9)
@@ -133,7 +143,9 @@ class ActiveSessionCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: session.isOnline ? const Color(0xFF2E7D32) : Colors.grey.shade600,
+                              color: session.isOnline
+                                  ? const Color(0xFF2E7D32)
+                                  : Colors.grey.shade600,
                             ),
                           ),
                         ),
@@ -206,7 +218,10 @@ class ActiveSessionCard extends StatelessWidget {
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFFFCDD2), width: 1.5),
+                    border: Border.all(
+                      color: const Color(0xFFFFCDD2),
+                      width: 1.5,
+                    ),
                     color: const Color(0xFFFFEBEE),
                   ),
                   child: const Icon(
@@ -228,12 +243,20 @@ class ActiveSessionCard extends StatelessWidget {
                   context.push('${AppRoutes.caregiverManage}?id=${session.id}');
                 },
                 icon: const Icon(Icons.tune_rounded, size: 14),
-                label: const Text('Manage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Manage',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
               if (onExtend != null) ...[
@@ -241,12 +264,20 @@ class ActiveSessionCard extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: onExtend,
                   icon: const Icon(Icons.more_time_rounded, size: 14),
-                  label: const Text('Extend Access', style: TextStyle(fontSize: 12)),
+                  label: const Text(
+                    'Extend Access',
+                    style: TextStyle(fontSize: 12),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                 ),

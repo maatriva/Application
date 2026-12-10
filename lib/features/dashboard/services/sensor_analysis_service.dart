@@ -48,7 +48,12 @@ class SensorAnalysisService {
       );
     }
 
-    final isContinuous = ['heart_rate', 'breathing_rate', 'room_temperature', 'humidity'].contains(sensorId);
+    final isContinuous = [
+      'heart_rate',
+      'breathing_rate',
+      'room_temperature',
+      'humidity',
+    ].contains(sensorId);
 
     if (isContinuous) {
       final points = data['points'] as List? ?? [];
@@ -102,7 +107,8 @@ class SensorAnalysisService {
             average: '$avgBpm bpm',
             range: '$minBpm–$maxBpm bpm',
             status: status,
-            insight: 'Heart rate remained mostly within the configured range over the $periodText period.',
+            insight:
+                'Heart rate remained mostly within the configured range over the $periodText period.',
           );
 
         case 'breathing_rate':
@@ -123,7 +129,8 @@ class SensorAnalysisService {
             average: '$avgRpm /min',
             range: '$minRpm–$maxRpm /min',
             status: status,
-            insight: 'Respiratory readings remained mostly consistent during this $periodText timeframe.',
+            insight:
+                'Respiratory readings remained mostly consistent during this $periodText timeframe.',
           );
 
         case 'room_temperature':
@@ -144,7 +151,8 @@ class SensorAnalysisService {
             average: '$avgTemp°C',
             range: '$minTemp–$maxTemp°C',
             status: status,
-            insight: 'Nursery temperature remained within the configured range across the $periodText interval.',
+            insight:
+                'Nursery temperature remained within the configured range across the $periodText interval.',
           );
 
         case 'humidity':
@@ -165,7 +173,8 @@ class SensorAnalysisService {
             average: '$avgHum%',
             range: '$minHum–$maxHum%',
             status: status,
-            insight: 'Humidity remained mostly within the configured nursery range over the $periodText period.',
+            insight:
+                'Humidity remained mostly within the configured nursery range over the $periodText period.',
           );
       }
     }
@@ -201,7 +210,8 @@ class SensorAnalysisService {
           average: '< 45 dB avg',
           range: '35–62 dB',
           status: 'Quiet Nursery',
-          insight: 'Ambient nursery sound levels remained calm and suitable for rest during this $periodText period.',
+          insight:
+              'Ambient nursery sound levels remained calm and suitable for rest during this $periodText period.',
         );
 
       case 'gas_detection':
@@ -213,7 +223,8 @@ class SensorAnalysisService {
           average: 'AQI 22',
           range: 'Safe Range',
           status: 'Fresh Air',
-          insight: 'Air quality levels remained clean with no VOC or hazardous gas detected over the $periodText duration.',
+          insight:
+              'Air quality levels remained clean with no VOC or hazardous gas detected over the $periodText duration.',
         );
 
       case 'leakage':
@@ -225,7 +236,8 @@ class SensorAnalysisService {
           average: '0 leaks',
           range: 'Dry Surface',
           status: 'Dry & Comfortable',
-          insight: 'Conductive strip sensors indicate nursery bedding remained dry throughout the $periodText timeframe.',
+          insight:
+              'Conductive strip sensors indicate nursery bedding remained dry throughout the $periodText timeframe.',
         );
 
       case 'cradle_swing':
@@ -237,7 +249,8 @@ class SensorAnalysisService {
           average: 'Level 1 Sway',
           range: 'Gentle Motion',
           status: 'Gentle Sway Active',
-          insight: 'Auto-rocking motion supported steady sleep transitions during this $periodText period.',
+          insight:
+              'Auto-rocking motion supported steady sleep transitions during this $periodText period.',
         );
 
       default:
@@ -249,7 +262,8 @@ class SensorAnalysisService {
           average: currentStatus,
           range: 'Normal',
           status: 'Stable',
-          insight: 'Sensor readings remained consistent during this $periodText timeframe.',
+          insight:
+              'Sensor readings remained consistent during this $periodText timeframe.',
         );
     }
   }

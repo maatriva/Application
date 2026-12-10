@@ -7,14 +7,14 @@ import 'package:maatriva/core/theme/app_typography.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 
 class GreetingSection extends ConsumerStatefulWidget {
-  final String motherName;
+  final String parentName;
   final String babyStatus;
   final bool isCaregiver;
   final DateTime? expiresAt;
 
   const GreetingSection({
     super.key,
-    required this.motherName,
+    required this.parentName,
     required this.babyStatus,
     this.isCaregiver = false,
     this.expiresAt,
@@ -71,16 +71,25 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
     if (difference.isNegative) {
       if (widget.isCaregiver && !_hasTriggeredLogout) {
         _hasTriggeredLogout = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final authNotifier = ref.read(authNotifierProvider.notifier);
+          final stillActive =
+              await authNotifier.verifyCaregiverActivePermissions(null, true);
+          if (!stillActive && mounted) {
+            await authNotifier.revokeCaregiverBabyAccess();
+            if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Caregiver access duration set by parent has expired. Automatically logging out...'),
+                content: Text(
+                  'Caregiver access duration set by parent has expired.',
+                ),
                 backgroundColor: Colors.redAccent,
                 duration: Duration(seconds: 4),
               ),
             );
-            ref.read(authNotifierProvider.notifier).logout();
+          } else {
+            _hasTriggeredLogout = false;
           }
         });
       }
@@ -115,12 +124,18 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_rounded, size: 12, color: AppColors.primary),
+                    const Icon(
+                      Icons.lock_rounded,
+                      size: 12,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Parent Schedule',
@@ -206,7 +221,10 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Good Morning, ${widget.motherName}', style: AppTypography.displayHeader),
+        Text(
+          'Welcome Back, ${widget.parentName}',
+          style: AppTypography.displayHeader,
+        ),
         const SizedBox(height: 6),
         Text(
           subtext,

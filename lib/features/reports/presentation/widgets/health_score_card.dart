@@ -58,34 +58,37 @@ class _HealthScoreCardState extends State<HealthScoreCard>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(32),
-        boxShadow: [
+        boxShadow: const [
           // Elegant claymorphic shadow design
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.plumShadow,
             blurRadius: 24,
-            offset: const Offset(0, 16),
+            offset: Offset(0, 16),
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.01),
+            color: AppColors.plumShadow,
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.03),
+          color: (isDark ? AppColors.plumDuskLight : AppColors.roseClay)
+              .withValues(alpha: 0.25),
           width: 1,
         ),
       ),
       child: Stack(
         children: [
           // Stylized abstract background heart shape
-          Positioned(
+          const Positioned(
             right: -10,
             top: -10,
             child: Opacity(
@@ -153,7 +156,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9), // Gentle mint green
+                      color: AppColors.blush,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
@@ -161,7 +164,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E7D32),
+                        color: AppColors.statusNormal,
                       ),
                     ),
                   ),
@@ -186,7 +189,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                   fontWeight: FontWeight.w500,
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: AppColors.textSecondary.withOpacity(0.9),
+                  color: AppColors.textSecondary.withValues(alpha: 0.9),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -208,7 +211,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE3F2FD),
+                          color: AppColors.blush,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: const Row(
@@ -216,7 +219,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                           children: [
                             Icon(
                               Icons.picture_as_pdf_outlined,
-                              color: Color(0xFF1E88E5),
+                              color: AppColors.terracotta,
                               size: 16,
                             ),
                             SizedBox(width: 8),
@@ -225,7 +228,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E88E5),
+                                color: AppColors.terracotta,
                               ),
                             ),
                           ],
@@ -249,7 +252,7 @@ class _HealthScoreCardState extends State<HealthScoreCard>
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3EDFA),
+                          color: AppColors.blush,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: const Row(
@@ -295,18 +298,23 @@ class ScoreCircularPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-    final strokeWidth = 14.0;
+    const strokeWidth = 14.0;
 
     // Track Paint
     final trackPaint = Paint()
-      ..color = const Color(0xFFF3EDFA)
+      ..color = AppColors.blush
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
 
     // Fill Progress Arc Paint
     final progressPaint = Paint()
       ..shader = const SweepGradient(
-        colors: [Color(0xFF8855EC), Color(0xFFB08CFC), Color(0xFF8855EC)],
+        colors: [
+          AppColors.terracotta,
+          AppColors.roseClay,
+          AppColors.honeyGold,
+          AppColors.terracotta,
+        ],
         startAngle: 0.0,
         endAngle: math.pi * 2,
       ).createShader(Rect.fromCircle(center: center, radius: radius))

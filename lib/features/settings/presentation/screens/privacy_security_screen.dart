@@ -46,7 +46,7 @@ class PrivacySecurityScreen extends ConsumerWidget {
                   children: [
                     Container(
                       padding: EdgeInsets.all(18.r),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: AppColors.primaryLight,
                         shape: BoxShape.circle,
                       ),
@@ -321,7 +321,7 @@ class PrivacySecurityScreen extends ConsumerWidget {
           SizedBox(width: 12.w),
           Switch.adaptive(
             value: value,
-            activeColor: AppColors.primary,
+            activeTrackColor: AppColors.primary,
             onChanged: onChanged,
           ),
         ],
@@ -347,7 +347,7 @@ class PrivacySecurityScreen extends ConsumerWidget {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.08),
+                color: color.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: color, size: 20.r),
@@ -380,7 +380,7 @@ class PrivacySecurityScreen extends ConsumerWidget {
             SizedBox(width: 12.w),
             Icon(
               Icons.arrow_forward_ios_rounded,
-              color: AppColors.textSecondary.withOpacity(0.4),
+              color: AppColors.textSecondary.withValues(alpha: 0.4),
               size: 16.r,
             ),
           ],

@@ -210,7 +210,8 @@ class PredictiveHealthState {
       overallStatusText: 'Your baby\'s monitored patterns look stable.',
       overallLevel: RiskLevel.stable,
       lastAnalysisTimeStr: 'Today, ${_formatTime12h(DateTime.now())}',
-      aiSummary: 'Heart rate and breathing patterns have remained relatively stable. Nursery environment parameters are within comfortable bounds.',
+      aiSummary:
+          'Heart rate and breathing patterns have remained relatively stable. Nursery environment parameters are within comfortable bounds.',
       riskInsights: [],
       monitoringFactors: [],
       patternInsights: [],
@@ -304,7 +305,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'AI analysis is temporarily unavailable. Live monitoring remains active.',
+        errorMessage:
+            'AI analysis is temporarily unavailable. Live monitoring remains active.',
       );
       _buildFromLocalTelemetry(reportNotAvailable: true);
     }
@@ -327,9 +329,11 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
     RiskLevel overall = RiskLevel.stable;
     String overallText = "Your baby's monitored patterns look stable.";
 
-    if (report.status.toLowerCase().contains('attention') || report.score < 70) {
+    if (report.status.toLowerCase().contains('attention') ||
+        report.score < 70) {
       overall = RiskLevel.attention;
-      overallText = "Monitored patterns indicate mild environmental or sleep fluctuations.";
+      overallText =
+          "Monitored patterns indicate mild environmental or sleep fluctuations.";
     } else if (report.score < 80) {
       overall = RiskLevel.stable;
       overallText = "Monitored patterns are stable with minor variations.";
@@ -341,11 +345,15 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         category: 'Respiratory Pattern',
         title: 'Respiratory Pattern',
         riskLevel: RiskLevel.stable,
-        summary: 'Breathing rate has remained relatively stable and within normal resting parameters.',
+        summary:
+            'Breathing rate has remained relatively stable and within normal resting parameters.',
         sparklineData: [36, 38, 37, 39, 38, 37, 38, 36, 38],
-        whatNoticed: 'Breathing rate averaged 38 rpm with no rapid irregularity spikes detected.',
-        whyItMatters: 'Consistent resting respiration is a key indicator of comfortable, unhindered sleep.',
-        whatYouCanDo: 'Continue regular monitoring. Keep the crib clear of bulky blankets or loose pillows.',
+        whatNoticed:
+            'Breathing rate averaged 38 rpm with no rapid irregularity spikes detected.',
+        whyItMatters:
+            'Consistent resting respiration is a key indicator of comfortable, unhindered sleep.',
+        whatYouCanDo:
+            'Continue regular monitoring. Keep the crib clear of bulky blankets or loose pillows.',
         relevantSignals: ['Breathing Rate', 'Heart Rate', 'Room Temperature'],
         icon: Icons.air_rounded,
       ),
@@ -356,9 +364,12 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         riskLevel: _getRoomTempRiskLevel(iotRepo.latestTelemetry),
         summary: _getRoomTempSummary(iotRepo.latestTelemetry),
         sparklineData: [21.5, 22.0, 22.8, 23.4, 23.1, 22.5, 22.2],
-        whatNoticed: 'Nursery ambient temperature registered mild increases during afternoon hours.',
-        whyItMatters: 'Optimal nursery temperature (20–22°C) prevents overheating and supports deep sleep cycles.',
-        whatYouCanDo: 'Adjust nursery ventilation or thermostat settings to maintain an optimal temperature range.',
+        whatNoticed:
+            'Nursery ambient temperature registered mild increases during afternoon hours.',
+        whyItMatters:
+            'Optimal nursery temperature (20–22°C) prevents overheating and supports deep sleep cycles.',
+        whatYouCanDo:
+            'Adjust nursery ventilation or thermostat settings to maintain an optimal temperature range.',
         relevantSignals: ['Room Temperature', 'Humidity', 'Body Temperature'],
         icon: Icons.thermostat_rounded,
       ),
@@ -367,11 +378,15 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         category: 'Cry Frequency',
         title: 'Cry Frequency',
         riskLevel: RiskLevel.stable,
-        summary: 'Crying episodes were minimal and swiftly resolved by automated cradle soothing.',
+        summary:
+            'Crying episodes were minimal and swiftly resolved by automated cradle soothing.',
         sparklineData: [1, 0, 2, 1, 0, 0, 1, 0],
-        whatNoticed: 'Short crying intervals were recorded around nap transitions.',
-        whyItMatters: 'Brief fussiness during sleep transitions is normal for infant developmental cycles.',
-        whatYouCanDo: 'Utilize white noise or gentle cradle rocking during scheduled sleep times.',
+        whatNoticed:
+            'Short crying intervals were recorded around nap transitions.',
+        whyItMatters:
+            'Brief fussiness during sleep transitions is normal for infant developmental cycles.',
+        whatYouCanDo:
+            'Utilize white noise or gentle cradle rocking during scheduled sleep times.',
         relevantSignals: ['Cry Detection', 'Noise Level', 'Cradle Motion'],
         icon: Icons.sentiment_satisfied_alt_rounded,
       ),
@@ -380,7 +395,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
     final patternInsights = <PredictivePatternInsight>[
       PredictivePatternInsight(
         title: 'Afternoon Sleep Patterns',
-        summaryText: 'Over the recent monitoring window, mild restlessness was noted during afternoon rest.',
+        summaryText:
+            'Over the recent monitoring window, mild restlessness was noted during afternoon rest.',
         observedPeriod: 'Last 7 days',
         confidence: 'Medium',
         contributingFactors: [
@@ -396,8 +412,10 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         id: 'rec_env',
         category: 'Room Environment',
         title: 'Maintain Nursery Comfort',
-        explanation: 'Keep the nursery temperature within the recommended 20°C–22°C comfort range.',
-        whyText: 'Stable ambient temperature reduces nighttime micro-awakenings.',
+        explanation:
+            'Keep the nursery temperature within the recommended 20°C–22°C comfort range.',
+        whyText:
+            'Stable ambient temperature reduces nighttime micro-awakenings.',
         icon: Icons.thermostat_outlined,
         iconColor: const Color(0xFF0284C7),
         bgColor: const Color(0xFFE0F2FE),
@@ -407,7 +425,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         category: 'Humidity',
         title: 'Optimize Humidity Levels',
         explanation: 'Maintain indoor relative humidity between 40% and 60%.',
-        whyText: 'Proper humidity protects delicate airway passages during sleep.',
+        whyText:
+            'Proper humidity protects delicate airway passages during sleep.',
         icon: Icons.water_drop_outlined,
         iconColor: const Color(0xFF0D9488),
         bgColor: const Color(0xFFCCFBF1),
@@ -416,8 +435,10 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         id: 'rec_sleep',
         category: 'Sleep Environment',
         title: 'Calming Sleep Routines',
-        explanation: 'Use soft soothing lullabies or cradle motion during afternoon nap windows.',
-        whyText: 'Gentle rhythmic motion aids infant sleep transition and reduces fussiness.',
+        explanation:
+            'Use soft soothing lullabies or cradle motion during afternoon nap windows.',
+        whyText:
+            'Gentle rhythmic motion aids infant sleep transition and reduces fussiness.',
         icon: Icons.nights_stay_outlined,
         iconColor: const Color(0xFF7C3AED),
         bgColor: const Color(0xFFF3E8FF),
@@ -453,11 +474,15 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         category: 'Respiratory Pattern',
         title: 'Respiratory Pattern',
         riskLevel: RiskLevel.stable,
-        summary: 'Breathing rate pattern shows steady stability based on recent monitored telemetry.',
+        summary:
+            'Breathing rate pattern shows steady stability based on recent monitored telemetry.',
         sparklineData: [36, 37, 38, 36, 38, 37],
-        whatNoticed: 'Monitored respiration readings are steady within expected baseline levels.',
-        whyItMatters: 'Normal respiratory rhythm indicates ease of breathing and comfortable rest.',
-        whatYouCanDo: 'Continue routine crib safety and monitor nursery air quality.',
+        whatNoticed:
+            'Monitored respiration readings are steady within expected baseline levels.',
+        whyItMatters:
+            'Normal respiratory rhythm indicates ease of breathing and comfortable rest.',
+        whatYouCanDo:
+            'Continue routine crib safety and monitor nursery air quality.',
         relevantSignals: ['Breathing Rate', 'Heart Rate'],
         icon: Icons.air_rounded,
       ),
@@ -468,8 +493,10 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         riskLevel: _getRoomTempRiskLevel(iotRepo.latestTelemetry),
         summary: _getRoomTempSummary(iotRepo.latestTelemetry),
         sparklineData: [21.0, 21.8, 22.5, 23.0, 22.4],
-        whatNoticed: 'Room temperature was recorded within or near configured comfort boundaries.',
-        whyItMatters: 'Comfortable ambient temperature supports uninterrupted sleep.',
+        whatNoticed:
+            'Room temperature was recorded within or near configured comfort boundaries.',
+        whyItMatters:
+            'Comfortable ambient temperature supports uninterrupted sleep.',
         whatYouCanDo: 'Ensure nursery ventilation remains gentle and balanced.',
         relevantSignals: ['Room Temperature', 'Humidity'],
         icon: Icons.thermostat_rounded,
@@ -479,10 +506,12 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         category: 'Cry Frequency',
         title: 'Cry Frequency',
         riskLevel: RiskLevel.stable,
-        summary: 'No persistent unusual crying patterns detected in telemetry stream.',
+        summary:
+            'No persistent unusual crying patterns detected in telemetry stream.',
         sparklineData: [0, 1, 0, 0, 1, 0],
         whatNoticed: 'Acoustic monitoring registered calm conditions.',
-        whyItMatters: 'Low cry frequency correlates with calm, well-rested baseline states.',
+        whyItMatters:
+            'Low cry frequency correlates with calm, well-rested baseline states.',
         whatYouCanDo: 'Maintain consistent nap-time soothing routines.',
         relevantSignals: ['Cry Detection', 'Noise Level'],
         icon: Icons.sentiment_satisfied_alt_rounded,
@@ -492,7 +521,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
     final patternInsights = <PredictivePatternInsight>[
       PredictivePatternInsight(
         title: 'Monitored Baseline Stability',
-        summaryText: 'Sensor patterns indicate consistent environmental and biometric stability.',
+        summaryText:
+            'Sensor patterns indicate consistent environmental and biometric stability.',
         observedPeriod: 'Last 24 hours',
         confidence: 'High',
         contributingFactors: [
@@ -508,7 +538,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         id: 'rec_env',
         category: 'Room Environment',
         title: 'Maintain Nursery Comfort',
-        explanation: 'Keep the nursery temperature within your configured comfort range.',
+        explanation:
+            'Keep the nursery temperature within your configured comfort range.',
         whyText: 'Comfortable environment facilitates regular sleep cycles.',
         icon: Icons.thermostat_outlined,
         iconColor: const Color(0xFF0284C7),
@@ -518,7 +549,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         id: 'rec_hum',
         category: 'Humidity',
         title: 'Observe Nursery Humidity',
-        explanation: 'Keep relative humidity between 40% and 60% in the nursery.',
+        explanation:
+            'Keep relative humidity between 40% and 60% in the nursery.',
         whyText: 'Prevents dry air discomfort during long sleep periods.',
         icon: Icons.water_drop_outlined,
         iconColor: const Color(0xFF0D9488),
@@ -532,7 +564,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       overallStatusText: 'Your baby\'s monitored patterns look stable.',
       overallLevel: RiskLevel.stable,
       lastAnalysisTimeStr: timeStr,
-      aiSummary: 'Heart rate and breathing patterns have remained relatively stable over the monitored period. Room conditions are well-regulated.',
+      aiSummary:
+          'Heart rate and breathing patterns have remained relatively stable over the monitored period. Room conditions are well-regulated.',
       riskInsights: riskInsights,
       monitoringFactors: factors,
       patternInsights: patternInsights,
@@ -547,7 +580,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
     state = state.copyWith(monitoringFactors: factors);
   }
 
-  List<MonitoringFactor> _buildMonitoringFactors(Map<SensorType, SensorPayload> telemetry) {
+  List<MonitoringFactor> _buildMonitoringFactors(
+    Map<SensorType, SensorPayload> telemetry,
+  ) {
     SensorPayload? getPayload(SensorType type) => telemetry[type];
 
     final hr = getPayload(SensorType.heartRate);
@@ -563,7 +598,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.heartRate,
         title: 'Heart Rate',
-        valueText: hr != null && hr.value != null ? '${hr.value!.round()} bpm' : '116 bpm',
+        valueText: hr != null && hr.value != null
+            ? '${hr.value!.round()} bpm'
+            : '116 bpm',
         statusTag: _getSensorStatusTag(SensorType.heartRate, hr?.value),
         statusLevel: RiskLevel.stable,
         icon: Icons.favorite_rounded,
@@ -573,7 +610,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.breathingRate,
         title: 'Breathing Rate',
-        valueText: resp != null && resp.value != null ? '${resp.value!.round()} rpm' : '38 rpm',
+        valueText: resp != null && resp.value != null
+            ? '${resp.value!.round()} rpm'
+            : '38 rpm',
         statusTag: 'Stable',
         statusLevel: RiskLevel.stable,
         icon: Icons.air_rounded,
@@ -586,8 +625,12 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
         valueText: roomTemp != null && roomTemp.value != null
             ? '${roomTemp.value!.toStringAsFixed(1)} °C'
             : '23.2 °C',
-        statusTag: (roomTemp?.value ?? 23.2) > 24.0 ? 'Slightly High' : 'Normal',
-        statusLevel: (roomTemp?.value ?? 23.2) > 24.0 ? RiskLevel.attention : RiskLevel.stable,
+        statusTag: (roomTemp?.value ?? 23.2) > 24.0
+            ? 'Slightly High'
+            : 'Normal',
+        statusLevel: (roomTemp?.value ?? 23.2) > 24.0
+            ? RiskLevel.attention
+            : RiskLevel.stable,
         icon: Icons.thermostat_rounded,
         iconColor: const Color(0xFFD97706),
         bgColor: const Color(0xFFFEF3C7),
@@ -607,9 +650,15 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.cryDetection,
         title: 'Cry Status',
-        valueText: cry != null && cry.value != null && cry.value! > 0 ? 'Cry Detected' : 'Calm',
-        statusTag: cry != null && cry.value != null && cry.value! > 0 ? 'Attention' : 'Quiet',
-        statusLevel: cry != null && cry.value != null && cry.value! > 0 ? RiskLevel.attention : RiskLevel.stable,
+        valueText: cry != null && cry.value != null && cry.value! > 0
+            ? 'Cry Detected'
+            : 'Calm',
+        statusTag: cry != null && cry.value != null && cry.value! > 0
+            ? 'Attention'
+            : 'Quiet',
+        statusLevel: cry != null && cry.value != null && cry.value! > 0
+            ? RiskLevel.attention
+            : RiskLevel.stable,
         icon: Icons.volume_up_rounded,
         iconColor: const Color(0xFF7C3AED),
         bgColor: const Color(0xFFF3E8FF),
@@ -617,7 +666,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.gasDetection,
         title: 'Gas / Air Quality',
-        valueText: gas != null && gas.value != null ? 'AQI ${gas.value!.round()}' : 'Normal',
+        valueText: gas != null && gas.value != null
+            ? 'AQI ${gas.value!.round()}'
+            : 'Normal',
         statusTag: 'Clear',
         statusLevel: RiskLevel.stable,
         icon: Icons.cloud_done_rounded,
@@ -627,7 +678,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.motion,
         title: 'Motion / Activity',
-        valueText: motion != null && motion.value != null && motion.value! > 0 ? 'Active' : 'Resting',
+        valueText: motion != null && motion.value != null && motion.value! > 0
+            ? 'Active'
+            : 'Resting',
         statusTag: 'Normal',
         statusLevel: RiskLevel.stable,
         icon: Icons.waves_rounded,
@@ -637,7 +690,9 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
       MonitoringFactor(
         sensorType: SensorType.swingSpeed,
         title: 'Cradle Motion',
-        valueText: swing != null && swing.value != null && swing.value! > 0 ? 'Gentle Rock' : 'Idle',
+        valueText: swing != null && swing.value != null && swing.value! > 0
+            ? 'Gentle Rock'
+            : 'Idle',
         statusTag: 'Normal',
         statusLevel: RiskLevel.stable,
         icon: Icons.bed_rounded,
@@ -679,6 +734,8 @@ class PredictiveHealthNotifier extends StateNotifier<PredictiveHealthState> {
 }
 
 final predictiveHealthProvider =
-    StateNotifierProvider<PredictiveHealthNotifier, PredictiveHealthState>((ref) {
-  return PredictiveHealthNotifier(ref);
-});
+    StateNotifierProvider<PredictiveHealthNotifier, PredictiveHealthState>((
+      ref,
+    ) {
+      return PredictiveHealthNotifier(ref);
+    });

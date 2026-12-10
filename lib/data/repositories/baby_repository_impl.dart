@@ -1,6 +1,7 @@
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/cache_service.dart';
+import '../../core/utils/app_log.dart';
 import '../../domain/repositories/baby_repository.dart';
 import '../../shared/models/baby_profile.dart';
 
@@ -9,11 +10,7 @@ class BabyRepositoryImpl implements BabyRepository {
   final ApiClient _apiClient;
   final CacheService? _cacheService;
 
-  const BabyRepositoryImpl({
-    required ApiClient apiClient,
-    CacheService? cacheService,
-  })  : _apiClient = apiClient,
-        _cacheService = cacheService;
+  const BabyRepositoryImpl({required this._apiClient, this._cacheService});
 
   @override
   Future<BabyProfile> createBaby({
@@ -32,7 +29,8 @@ class BabyRepositoryImpl implements BabyRepository {
           'name': name,
           'dateOfBirth': birthDate.toIso8601String().split('T')[0],
           'gender': gender,
-          if (bloodGroup != null && bloodGroup.isNotEmpty) 'bloodGroup': bloodGroup,
+          if (bloodGroup != null && bloodGroup.isNotEmpty)
+            'bloodGroup': bloodGroup,
           if (birthWeight != null) 'birthWeight': birthWeight,
           if (birthHeight != null) 'birthHeight': birthHeight,
           if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
@@ -49,7 +47,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.createBaby error: $e');
+      AppLog.e('createBaby error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',
@@ -81,7 +79,7 @@ class BabyRepositoryImpl implements BabyRepository {
       }
       return babies;
     } catch (e) {
-      print('BabyRepositoryImpl.getBabies error: $e');
+      AppLog.e('getBabies error', error: e, tag: 'BabyRepository');
       if (_cacheService != null) {
         final cachedMap = _cacheService.getCachedSelectedBaby();
         if (cachedMap != null) {
@@ -102,7 +100,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.getBabyById error: $e');
+      AppLog.e('getBabyById error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',
@@ -126,7 +124,8 @@ class BabyRepositoryImpl implements BabyRepository {
         '/babies/$id',
         body: {
           if (name != null) 'name': name,
-          if (birthDate != null) 'dateOfBirth': birthDate.toIso8601String().split('T')[0],
+          if (birthDate != null)
+            'dateOfBirth': birthDate.toIso8601String().split('T')[0],
           if (gender != null) 'gender': gender,
           if (bloodGroup != null) 'bloodGroup': bloodGroup,
           if (birthWeight != null) 'birthWeight': birthWeight,
@@ -140,7 +139,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.updateBaby error: $e');
+      AppLog.e('updateBaby error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',

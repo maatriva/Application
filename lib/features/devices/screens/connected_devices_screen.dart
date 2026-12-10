@@ -17,10 +17,12 @@ class ConnectedDevicesScreen extends ConsumerStatefulWidget {
   const ConnectedDevicesScreen({super.key});
 
   @override
-  ConsumerState<ConnectedDevicesScreen> createState() => _ConnectedDevicesScreenState();
+  ConsumerState<ConnectedDevicesScreen> createState() =>
+      _ConnectedDevicesScreenState();
 }
 
-class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen> {
+class _ConnectedDevicesScreenState
+    extends ConsumerState<ConnectedDevicesScreen> {
   List<BabyProfile> _babies = [];
   bool _loadingBabies = true;
   bool _isProcessing = false;
@@ -72,7 +74,7 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCD6E5),
+                  color: AppColors.roseClay.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -92,34 +94,66 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                   fontSize: 11.sp,
                 ),
               ),
-              const Divider(height: 24, color: Color(0xFFEFEAF5)),
+              Divider(
+                height: 24,
+                color: AppColors.roseClay.withValues(alpha: 0.3),
+              ),
               ListTile(
-                leading: const Icon(Icons.info_outline_rounded, color: AppColors.primary),
-                title: const Text('View Details', style: TextStyle(fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.terracotta,
+                ),
+                title: const Text(
+                  'View Details',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 onTap: () {
                   Navigator.pop(context);
-                  context.push('/profile/connected-devices/detail?id=${device.id}');
+                  context.push(
+                    '/profile/connected-devices/detail?id=${device.id}',
+                  );
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
-                title: const Text('Rename Device', style: TextStyle(fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.edit_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text(
+                  'Rename Device',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showRenameDialog(device);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
-                title: const Text('Assign to another Baby', style: TextStyle(fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.swap_horiz_rounded,
+                  color: AppColors.primary,
+                ),
+                title: const Text(
+                  'Assign to another Baby',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showReassignDialog(device);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.link_off_rounded, color: Colors.redAccent),
-                title: const Text('Unpair Device', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.link_off_rounded,
+                  color: Colors.redAccent,
+                ),
+                title: const Text(
+                  'Unpair Device',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showUnpairConfirm(device);
@@ -138,21 +172,32 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-          title: const Text('Rename Device', style: TextStyle(fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24.r),
+          ),
+          title: const Text(
+            'Rename Device',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           content: TextField(
             controller: controller,
             decoration: InputDecoration(
               filled: true,
               fillColor: AppColors.background,
               hintText: 'Enter new name',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -161,7 +206,9 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                 Navigator.pop(context);
                 setState(() => _isProcessing = true);
                 try {
-                  await ref.read(deviceProvider.notifier).renameDevice(device.deviceId, newName);
+                  await ref
+                      .read(deviceProvider.notifier)
+                      .renameDevice(device.deviceId, newName);
                   await ref.read(dashboardProvider.notifier).refresh();
                 } catch (e) {
                   _showErrorSnackBar(e.toString());
@@ -169,8 +216,16 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                   setState(() => _isProcessing = false);
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('Rename', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
+              ),
+              child: const Text(
+                'Rename',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -179,15 +234,23 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
   }
 
   void _showReassignDialog(dynamic device) {
-    BabyProfile? selected = _babies.firstWhere((b) => b.id == device.babyId, orElse: () => _babies.first);
+    BabyProfile? selected = _babies.firstWhere(
+      (b) => b.id == device.babyId,
+      orElse: () => _babies.first,
+    );
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-          title: const Text('Assign to Baby', style: TextStyle(fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24.r),
+          ),
+          title: const Text(
+            'Assign to Baby',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           content: DropdownButtonFormField<BabyProfile>(
-            value: selected,
+            initialValue: selected,
             items: _babies.map((b) {
               return DropdownMenuItem<BabyProfile>(
                 value: b,
@@ -200,13 +263,19 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
             decoration: InputDecoration(
               filled: true,
               fillColor: AppColors.background,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -214,7 +283,9 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                 Navigator.pop(context);
                 setState(() => _isProcessing = true);
                 try {
-                  await ref.read(deviceProvider.notifier).reassignBaby(device.deviceId, selected!.id);
+                  await ref
+                      .read(deviceProvider.notifier)
+                      .reassignBaby(device.deviceId, selected!.id);
                   await ref.read(dashboardProvider.notifier).refresh();
                 } catch (e) {
                   _showErrorSnackBar(e.toString());
@@ -222,8 +293,16 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                   setState(() => _isProcessing = false);
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('Reassign', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
+              ),
+              child: const Text(
+                'Reassign',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -236,20 +315,32 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-          title: const Text('Unpair Device', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Text('Are you sure you want to unpair ${device.name}? This will stop telemetry integration.'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24.r),
+          ),
+          title: const Text(
+            'Unpair Device',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Are you sure you want to unpair ${device.name}? This will stop telemetry integration.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             ElevatedButton(
               onPressed: () async {
                 Navigator.pop(context);
                 setState(() => _isProcessing = true);
                 try {
-                  await ref.read(deviceProvider.notifier).unpairDevice(device.deviceId);
+                  await ref
+                      .read(deviceProvider.notifier)
+                      .unpairDevice(device.deviceId);
                   await ref.read(dashboardProvider.notifier).refresh();
                 } catch (e) {
                   _showErrorSnackBar(e.toString());
@@ -257,8 +348,16 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                   setState(() => _isProcessing = false);
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-              child: const Text('Unpair', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+              ),
+              child: const Text(
+                'Unpair',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -272,20 +371,25 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
         content: Text(error.replaceAll('ApiException:', '').trim()),
         backgroundColor: Colors.redAccent,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final dashboardDevice = ref.watch(dashboardProvider.select((s) => s.device));
+    final dashboardDevice = ref.watch(
+      dashboardProvider.select((s) => s.device),
+    );
     final state = ref.watch(deviceProvider);
-    
+
     // Filter to include ONLY the logged-in registered cradle information
     final userDevices = state.devices.where((d) {
       if (dashboardDevice != null && dashboardDevice.deviceId.isNotEmpty) {
-        return d.deviceId == dashboardDevice.deviceId || d.id == dashboardDevice.deviceId;
+        return d.deviceId == dashboardDevice.deviceId ||
+            d.id == dashboardDevice.deviceId;
       }
       return d.type == 'Smart Cradle';
     }).toList();
@@ -294,28 +398,38 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
     final devices = userDevices.isNotEmpty
         ? userDevices
         : (dashboardDevice != null
-            ? [
-                DeviceModel(
-                  id: dashboardDevice.deviceId,
-                  name: dashboardDevice.deviceName.isNotEmpty ? dashboardDevice.deviceName : 'Smart Cradle',
-                  type: 'Smart Cradle',
-                  status: (dashboardDevice.status == 'online' || dashboardDevice.status == 'ONLINE' || dashboardDevice.status == 'Connected' || dashboardDevice.status == 'PAIRED') ? 'Connected' : 'Offline',
-                  lastSynced: 'Just now',
-                  firmwareVersion: dashboardDevice.firmwareVersion,
-                  latestFirmwareVersion: dashboardDevice.firmwareVersion,
-                  deviceId: dashboardDevice.deviceId,
-                  serialNumber: 'SN-DEV-${dashboardDevice.deviceId.hashCode.abs()}',
-                  lastConnected: 'Today, Just now',
-                  batteryStatus: -1,
-                  wifiSignal: 90,
-                  signalQuality: 'Excellent',
-                  description: 'Primary infant containment & sensory suite with automatic rocking.',
-                  hdReady: false,
-                  connectedNetwork: 'Maatriva_Nursery_5G',
-                  babyId: dashboardDevice.babyId,
-                )
-              ]
-            : <DeviceModel>[]);
+              ? [
+                  DeviceModel(
+                    id: dashboardDevice.deviceId,
+                    name: dashboardDevice.deviceName.isNotEmpty
+                        ? dashboardDevice.deviceName
+                        : 'Smart Cradle',
+                    type: 'Smart Cradle',
+                    status:
+                        (dashboardDevice.status == 'online' ||
+                            dashboardDevice.status == 'ONLINE' ||
+                            dashboardDevice.status == 'Connected' ||
+                            dashboardDevice.status == 'PAIRED')
+                        ? 'Connected'
+                        : 'Offline',
+                    lastSynced: 'Just now',
+                    firmwareVersion: dashboardDevice.firmwareVersion,
+                    latestFirmwareVersion: dashboardDevice.firmwareVersion,
+                    deviceId: dashboardDevice.deviceId,
+                    serialNumber:
+                        'SN-DEV-${dashboardDevice.deviceId.hashCode.abs()}',
+                    lastConnected: 'Today, Just now',
+                    batteryStatus: -1,
+                    wifiSignal: 90,
+                    signalQuality: 'Excellent',
+                    description:
+                        'Primary infant containment & sensory suite with automatic rocking.',
+                    hdReady: false,
+                    connectedNetwork: 'Maatriva_Nursery_5G',
+                    babyId: dashboardDevice.babyId,
+                  ),
+                ]
+              : <DeviceModel>[]);
 
     final cradle = devices.isNotEmpty ? devices.first : null;
 
@@ -353,14 +467,20 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
               child: devices.isEmpty
                   ? SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 40.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                        vertical: 40.h,
+                      ),
                       child: EmptyStateWidget(
                         onConnectPressed: _navigateToPairing,
                       ),
                     )
                   : SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                        vertical: 16.h,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -404,10 +524,18 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
                             itemBuilder: (context, index) {
                               final device = devices[index];
                               final assignedBabyName = _babies
-                                  .firstWhere((b) => b.id == device.babyId,
-                                      orElse: () => BabyProfile(id: '', parentId: '', name: '', birthDate: DateTime.now(), gender: ''))
+                                  .firstWhere(
+                                    (b) => b.id == device.babyId,
+                                    orElse: () => BabyProfile(
+                                      id: '',
+                                      parentId: '',
+                                      name: '',
+                                      birthDate: DateTime.now(),
+                                      gender: '',
+                                    ),
+                                  )
                                   .name;
-                              
+
                               return DeviceCard(
                                 device: device,
                                 assignedBabyName: assignedBabyName,
@@ -435,8 +563,8 @@ class _ConnectedDevicesScreenState extends ConsumerState<ConnectedDevicesScreen>
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _navigateToPairing,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.terracotta,
+        foregroundColor: AppColors.buttonTextLight,
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(30.r),

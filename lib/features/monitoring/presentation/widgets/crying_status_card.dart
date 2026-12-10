@@ -29,7 +29,9 @@ class CryingStatusCard extends ConsumerWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: isCrying ? const Color(0xFFFFEBEE) : const Color(0xFFE2F3EC),
+              color: isCrying
+                  ? const Color(0xFFFFEBEE)
+                  : const Color(0xFFE2F3EC),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -56,11 +58,15 @@ class CryingStatusCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isCrying ? 'Baby is crying!' : 'Silent • Last checked just now',
+                  isCrying
+                      ? 'Baby is crying!'
+                      : 'Silent • Last checked just now',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: isCrying ? const Color(0xFFD32F2F) : AppColors.textSecondary,
+                    color: isCrying
+                        ? const Color(0xFFD32F2F)
+                        : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -71,7 +77,9 @@ class CryingStatusCard extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: isCrying ? const Color(0xFFFFEBEE) : const Color(0xFFF0EBFC),
+              color: isCrying
+                  ? const Color(0xFFFFEBEE)
+                  : const Color(0xFFF0EBFC),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(

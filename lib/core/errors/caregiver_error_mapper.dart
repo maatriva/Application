@@ -96,9 +96,17 @@ class CaregiverErrorMapper {
   static String? _cleanMessage(String raw) {
     if (raw.trim().isEmpty) return null;
     var cleaned = raw
-        .replaceAll(RegExp(r'^(ApiException\s*\[\d+\]:\s*|Exception:\s*|Error:\s*)', caseSensitive: false), '')
+        .replaceAll(
+          RegExp(
+            r'^(ApiException\s*\[\d+\]:\s*|Exception:\s*|Error:\s*)',
+            caseSensitive: false,
+          ),
+          '',
+        )
         .trim();
-    if (cleaned.contains('Exception') || cleaned.contains('Stack trace') || cleaned.contains('{')) {
+    if (cleaned.contains('Exception') ||
+        cleaned.contains('Stack trace') ||
+        cleaned.contains('{')) {
       return null;
     }
     return cleaned;

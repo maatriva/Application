@@ -7,7 +7,8 @@ class NotificationModel extends Equatable {
   final String description;
   final DateTime timestamp;
   final bool isRead;
-  final String category; // 'critical', 'health', 'sleep', 'activity', 'caregiver', 'reports'
+  final String
+  category; // 'critical', 'health', 'sleep', 'activity', 'caregiver', 'reports'
   final String priority; // 'high', 'medium', 'low'
   final String deviceResponsible;
   final String sensorResponsible;
@@ -98,17 +99,17 @@ class NotificationModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        description,
-        timestamp,
-        isRead,
-        category,
-        priority,
-        deviceResponsible,
-        sensorResponsible,
-        detailedExplanation,
-        recommendedAction,
-        aiInsight,
-      ];
+    id,
+    title,
+    description,
+    timestamp,
+    isRead,
+    category,
+    priority,
+    deviceResponsible,
+    sensorResponsible,
+    detailedExplanation,
+    recommendedAction,
+    aiInsight,
+  ];
 }

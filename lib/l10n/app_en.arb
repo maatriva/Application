@@ -1,0 +1,144 @@
+{
+  "@@locale": "en",
+  "appName": "Maatriva",
+  "@appName": { "description": "Application title" },
+  "tagline": "Gentle Celestial Care for Your Little One",
+  "@tagline": { "description": "Tagline subtitle" },
+  
+  "skip": "Skip",
+  "next": "Next",
+  "back": "Back",
+  "continueButton": "Continue",
+  "finish": "Finish",
+  "save": "Save",
+  "cancel": "Cancel",
+  "retry": "Retry",
+  "done": "Done",
+
+  "onboardingWelcomeTitle": "Welcome to Maatriva",
+  "onboardingWelcomeSubtitle": "A warm night-sky nursery sculpted from soft clay to keep your baby safe, comforted, and peacefully asleep.",
+  "onboardingPairCradleTitle": "Pair Your Smart Cradle",
+  "onboardingPairCradleSubtitle": "Connect your Maatriva automated cradle to enable gentle rocking, nursery telemetry, and instant cries detection.",
+  "onboardingAddBabyTitle": "Meet Your Little One",
+  "onboardingAddBabySubtitle": "Personalize gentle care, tailored sleep insights, and milestones for your baby.",
+  "onboardingInviteFamilyTitle": "Share Care with Family",
+  "onboardingInviteFamilySubtitle": "Invite grandparents and trusted caretakers to watch over your baby with safe, time-limited access.",
+
+  "permissionTitle": "Why Maatriva Asks for Permissions",
+  "permissionNotificationDesc": "Instant alerts wake you gently if your baby fusses, rolls over, or if the cradle requires attention.",
+  "permissionCameraDesc": "Allows live nursery video streaming so you can check on your sleeping baby anytime.",
+  "permissionBluetoothDesc": "Quickly discovers and pairs your smart cradle device over low-energy connection.",
+  "grantPermissions": "Allow Permissions",
+  "maybeLater": "Maybe Later",
+
+  "babyNameLabel": "Baby's Name",
+  "babyNameHint": "e.g. Aarav or Ananya",
+  "babyDobLabel": "Date of Birth",
+  "babyDobHint": "Select baby's birthday",
+  "babyGenderLabel": "Gender",
+  "babyGenderGirl": "Girl",
+  "babyGenderBoy": "Boy",
+  "babyGenderOther": "Other",
+  "babyWeightLabel": "Birth Weight (kg)",
+  "babyWeightHint": "e.g. 3.2",
+  "babyHeightLabel": "Birth Height (cm)",
+  "babyHeightHint": "e.g. 49",
+  "babyBloodGroupLabel": "Blood Group (Optional)",
+
+  "parentNameLabel": "Parent's Name",
+  "parentNameHint": "Your full name",
+  "parentPhoneLabel": "Phone Number",
+  "parentPhoneHint": "+91 98765 43210",
+  "relationshipLabel": "Relationship to Baby",
+  "relationshipMother": "Parent",
+  "relationshipFather": "Father",
+  "relationshipGuardian": "Guardian",
+  "relationshipCaregiver": "Caregiver",
+
+  "deviceKeyLabel": "Cradle Registration Key",
+  "deviceKeyHint": "e.g. CRADLE-A1B2C3",
+  "deviceKeyHelper": "Printed on the bottom plate of your Maatriva cradle.",
+  "pairCradleButton": "Pair Smart Cradle",
+  "skipForNow": "Skip for now",
+
+  "loginTitle": "Welcome Back",
+  "loginSubtitle": "Your baby's comfort and care, all in one place.",
+  "registerTitle": "Begin Your Nursery Journey",
+  "registerSubtitle": "Create an account for serene, AI-guided baby care",
+  "emailLabel": "Email Address",
+  "emailHint": "parent@maatriva.com",
+  "passwordLabel": "Password",
+  "passwordHint": "At least 8 characters",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordHint": "Repeat your password",
+  "forgotPassword": "Forgot password?",
+  "signInButton": "Sign In",
+  "signUpButton": "Create Account",
+  "dontHaveAccount": "Don't have an account?",
+  "alreadyHaveAccount": "Already registered?",
+  "resetPasswordTitle": "Reset Password",
+  "resetPasswordSubtitle": "We will send gentle reset instructions to your email",
+  "sendResetLink": "Send Reset Link",
+
+  "homeCalmGreeting": "Everything is peaceful tonight",
+  "homeStatusSleeping": "{name} is sleeping peacefully",
+  "@homeStatusSleeping": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeStatusAwake": "{name} is awake and resting quietly",
+  "@homeStatusAwake": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeStatusFussing": "{name} is fussing gently — cradle is soothing",
+  "@homeStatusFussing": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeStatusOffline": "Cradle is offline — check power and Wi-Fi",
+
+  "actionViewCamera": "View Nursery",
+  "actionSoothe": "Soothe Baby",
+  "actionCallDoctor": "Call Paediatrician",
+  "actionNightWatch": "Night Watch",
+
+  "metricHeartRate": "Heart Rate",
+  "metricBreathing": "Breathing",
+  "metricRoomTemp": "Room Temp",
+  "metricHumidity": "Humidity",
+  "metricMovement": "Movement",
+  "metricComfortScore": "Comfort Score",
+
+  "nightWatchTitle": "Night Watch Mode",
+  "nightWatchSubtitle": "Ultra-dim celestial display keeping watch while you rest",
+  "nightWatchExit": "Tap anywhere to exit Night Watch",
+  "nightWatchSunsetSuggestion": "The sun has set. Would you like to enter Night Watch mode?",
+  "turnOn": "Turn On",
+  "dismiss": "Dismiss",
+
+  "severityInfo": "Info",
+  "severityNotice": "Notice",
+  "severityUrgent": "Urgent",
+  "severityEmergency": "Emergency Alert",
+
+  "emergencyCallPediatrician": "Call Paediatrician Now",
+  "emergencyViewLiveVideo": "Open Live Nursery Stream",
+  "emergencyDismiss": "I am with the baby",
+
+  "aiDisclaimer": "Maatriva AI reports are informational summaries and never substitute professional medical advice. Always contact your pediatrician or emergency services if you are concerned.",
+
+  "cradleOfflineTitle": "Cradle Disconnected",
+  "cradleOfflineInstructions": "We cannot receive nursery telemetry. Please ensure the cradle power cable is securely connected and your home Wi-Fi is active.",
+
+  "themeDawn": "Dawn Clay (Light)",
+  "themeMidnight": "Midnight Clay (Dark)",
+  "themeSystem": "Follow System",
+  "languageEnglish": "English",
+  "languageHindi": "हिंदी (Hindi)",
+  "reduceMotionLabel": "Reduce Celestial Animations",
+  "reduceMotionSubtitle": "Calms floating motions and particle effects for gentle comfort"
+}

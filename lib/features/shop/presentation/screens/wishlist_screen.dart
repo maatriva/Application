@@ -21,7 +21,8 @@ class WishlistScreen extends ConsumerWidget {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -57,13 +58,15 @@ class WishlistScreen extends ConsumerWidget {
                 width: 36.w,
                 height: 36.h,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.plumDusk
+                      : AppColors.warmWhite,
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.divider),
                 ),
                 child: const Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.terracotta,
                   size: 16,
                 ),
               ),

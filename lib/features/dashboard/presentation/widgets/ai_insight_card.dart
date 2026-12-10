@@ -59,7 +59,9 @@ class AIInsightCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.warmOrange.withValues(alpha: 0.2),
+                              color: AppColors.warmOrange.withValues(
+                                alpha: 0.2,
+                              ),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -83,10 +85,16 @@ class AIInsightCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       // AI Badge
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [AppColors.royalBlue, AppColors.lavenderAccent],
+                            colors: [
+                              AppColors.royalBlue,
+                              AppColors.lavenderAccent,
+                            ],
                           ),
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -115,7 +123,9 @@ class AIInsightCard extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.royalBlue.withValues(alpha: 0.15),
+                              color: AppColors.royalBlue.withValues(
+                                alpha: 0.15,
+                              ),
                             ),
                           ),
                           child: const Icon(

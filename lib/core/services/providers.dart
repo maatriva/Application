@@ -13,10 +13,10 @@ import '../../shared/models/user_session.dart';
 import 'iot_device_repository.dart';
 import 'websocket_service.dart';
 import 'webrtc_service.dart';
+import 'notification_service.dart';
 
 // Feature Providers
 import '../../features/music/providers/music_provider.dart';
-
 
 // Domain Repositories
 import '../../domain/repositories/auth_repository.dart';
@@ -103,7 +103,9 @@ final caregiverPermissionsProvider = StateProvider<Map<String, bool>>((ref) {
   final session = ref.watch(cacheServiceProvider).getCaregiverGrantedSession();
   final raw = session?['permissions'];
   if (raw is! Map) return {};
-  return Map<String, bool>.from(raw.map((key, value) => MapEntry(key.toString(), value == true)));
+  return Map<String, bool>.from(
+    raw.map((key, value) => MapEntry(key.toString(), value == true)),
+  );
 });
 
 /// Reactive session expiration timestamp for active caregiver session.
@@ -117,14 +119,19 @@ final caregiverSessionExpiryProvider = StateProvider<DateTime?>((ref) {
 // ApiClient provider
 final apiClientProvider = Provider<ApiClient>((ref) {
   final secureStorage = ref.watch(secureStorageServiceProvider);
-  return ApiClient(
-    baseUrl: AppConfig.apiBaseUrl,
-    secureStorage: secureStorage,
-  );
+  return ApiClient(baseUrl: AppConfig.apiBaseUrl, secureStorage: secureStorage);
+});
+
+// NotificationService provider
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  final service = NotificationService();
+  service.initialize();
+  return service;
 });
 
 // WebSocketService provider
-final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketService>((ref) {
+final Provider<WebSocketService>
+webSocketServiceProvider = Provider<WebSocketService>((ref) {
   final secureStorage = ref.watch(secureStorageServiceProvider);
   final service = WebSocketService(
     wsBaseUrl: AppConfig.wsBaseUrl,
@@ -137,50 +144,93 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
   }
 
   service.onSessionExpired = () {
-    debugPrint('[Auth] Session expired (token refresh failed). Logging out user...');
+    debugPrint(
+      '[Auth] Session expired (token refresh failed). Logging out user...',
+    );
     ref.read(authNotifierProvider.notifier).logout();
   };
 
   service.onAppResumed = () {
-    debugPrint('[AppResume] App resumed. Re-verifying caregiver permissions...');
-    ref.read(authNotifierProvider.notifier).verifyCaregiverActivePermissions(null, true).then((_) {
-      final raw = ref.read(cacheServiceProvider).getCaregiverGrantedSession()?['permissions'];
-      if (raw is Map) {
-        ref.read(caregiverPermissionsProvider.notifier).state = Map<String, bool>.from(
-          raw.map((key, value) => MapEntry(key.toString(), value == true)),
-        );
-      }
-      debugPrint('[CaregiverPermissions] Resume synchronization completed.');
-    });
+    final currentSession = ref.read(authNotifierProvider).session;
+    if (currentSession?.role != UserRole.caregiver) return;
+
+    debugPrint(
+      '[AppResume] App resumed. Re-verifying caregiver permissions...',
+    );
+    ref
+        .read(authNotifierProvider.notifier)
+        .verifyCaregiverActivePermissions(null, true)
+        .then((_) {
+          final raw = ref
+              .read(cacheServiceProvider)
+              .getCaregiverGrantedSession()?['permissions'];
+          if (raw is Map) {
+            ref
+                .read(caregiverPermissionsProvider.notifier)
+                .state = Map<String, bool>.from(
+              raw.map((key, value) => MapEntry(key.toString(), value == true)),
+            );
+          }
+          debugPrint(
+            '[CaregiverPermissions] Resume synchronization completed.',
+          );
+        });
   };
 
   ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-    if (previous?.status != AuthStatus.authenticated && next.status == AuthStatus.authenticated) {
+    if (previous?.status != AuthStatus.authenticated &&
+        next.status == AuthStatus.authenticated) {
       service.connect(force: true);
     } else if (next.status == AuthStatus.unauthenticated) {
       service.setSelectedBaby(null);
-      service.disconnect();
       try {
         ref.read(webrtcServiceProvider.notifier).disconnectStream();
       } catch (_) {}
+      service.disconnect();
     }
   });
 
   service.caregiverRevokedStream.listen((msg) async {
-    debugPrint('[CaregiverRevoked] Revocation or expiration event received. Clearing session & logging out...');
-    final cache = ref.read(cacheServiceProvider);
-    await cache.clearCaregiverGrantedSession();
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby');
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby_id');
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby_name');
-    await ref.read(authNotifierProvider.notifier).logout();
+    final currentSession = ref.read(authNotifierProvider).session;
+    if (currentSession == null || currentSession.role != UserRole.caregiver) {
+      return;
+    }
+
+    debugPrint(
+      '[CaregiverRevoked] Revocation or expiration event received. Revoking baby access...',
+    );
+    await ref.read(authNotifierProvider.notifier).revokeCaregiverBabyAccess();
 
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
-        content: Text(msg.isNotEmpty ? msg : 'Your caregiver access has been revoked by the parent.'),
+        content: Text(
+          msg.isNotEmpty
+              ? msg
+              : 'Your caregiver access has been revoked by the parent.',
+        ),
         backgroundColor: Colors.redAccent,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 5),
+      ),
+    );
+  });
+
+  service.joinErrorStream.listen((errData) {
+    debugPrint('[WebSocket] join:error event received: $errData');
+    final rawError = (errData['error'] ?? errData['message'])?.toString() ?? '';
+    final friendlyMsg =
+        rawError.toLowerCase().contains('denied') ||
+            rawError.toLowerCase().contains('unauthorized')
+        ? 'Access denied to baby monitor. Please verify permissions with the parent.'
+        : 'Unable to connect to live baby feed.';
+
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(friendlyMsg),
+        backgroundColor: Colors.redAccent.shade400,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        duration: const Duration(seconds: 4),
       ),
     );
   });
@@ -193,12 +243,18 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
     final permissions = data['permissions'];
 
     if (currentUserId == null || permissions is! Map) {
-      debugPrint('[CaregiverPermissionsUpdated] Ignored invalid event payload or unauthenticated state.');
+      debugPrint(
+        '[CaregiverPermissionsUpdated] Ignored invalid event payload or unauthenticated state.',
+      );
       return;
     }
 
-    if (eventCaregiverId != null && eventCaregiverId.isNotEmpty && eventCaregiverId != currentUserId) {
-      debugPrint('[CaregiverPermissionsUpdated] Ignored event targeting different caregiver user.');
+    if (eventCaregiverId != null &&
+        eventCaregiverId.isNotEmpty &&
+        eventCaregiverId != currentUserId) {
+      debugPrint(
+        '[CaregiverPermissionsUpdated] Ignored event targeting different caregiver user.',
+      );
       return;
     }
 
@@ -215,25 +271,49 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
       final keyStr = k.toString();
       final bool val = v == true || v == 'true' || v == 1;
       permissionMap[keyStr] = val;
-      if (keyStr == 'live_video' || keyStr == 'liveVideo' || keyStr == 'camera_snapshot' || keyStr == 'camera' || keyStr == 'cameraSnapshot') {
+      if (keyStr == 'live_video' ||
+          keyStr == 'liveVideo' ||
+          keyStr == 'camera_snapshot' ||
+          keyStr == 'camera' ||
+          keyStr == 'cameraSnapshot') {
         permissionMap['live_video'] = val;
       }
-      if (keyStr == 'health' || keyStr == 'health_data' || keyStr == 'health_reports' || keyStr == 'healthData' || keyStr == 'telemetry') {
+      if (keyStr == 'health' ||
+          keyStr == 'health_data' ||
+          keyStr == 'health_reports' ||
+          keyStr == 'healthData' ||
+          keyStr == 'telemetry') {
         permissionMap['health'] = val;
       }
-      if (keyStr == 'ai_monitoring' || keyStr == 'aiMonitoring' || keyStr == 'ai') {
+      if (keyStr == 'ai_monitoring' ||
+          keyStr == 'aiMonitoring' ||
+          keyStr == 'ai') {
         permissionMap['ai_monitoring'] = val;
       }
-      if (keyStr == 'ai_chatbot' || keyStr == 'aiChatbot' || keyStr == 'ai_assistant' || keyStr == 'aiAssistant') {
+      if (keyStr == 'ai_chatbot' ||
+          keyStr == 'aiChatbot' ||
+          keyStr == 'ai_assistant' ||
+          keyStr == 'aiAssistant') {
         permissionMap['ai_chatbot'] = val;
       }
-      if (keyStr == 'custom_parent_folder' || keyStr == 'customParentFolder' || keyStr == 'custom_music' || keyStr == 'customMusic' || keyStr == 'music') {
+      if (keyStr == 'custom_parent_folder' ||
+          keyStr == 'customParentFolder' ||
+          keyStr == 'custom_music' ||
+          keyStr == 'customMusic' ||
+          keyStr == 'music') {
         permissionMap['custom_parent_folder'] = val;
       }
-      if (keyStr == 'shop' || keyStr == 'shopAccess' || keyStr == 'canViewShop' || keyStr == 'shop_access') {
+      if (keyStr == 'shop' ||
+          keyStr == 'shopAccess' ||
+          keyStr == 'canViewShop' ||
+          keyStr == 'shop_access') {
         permissionMap['shop'] = val;
       }
-      if (keyStr == 'real_time_alerts' || keyStr == 'realTimeAlerts' || keyStr == 'emergency_alerts' || keyStr == 'alerts' || keyStr == 'notifications') {
+      if (keyStr == 'real_time_alerts' ||
+          keyStr == 'realTimeAlerts' ||
+          keyStr == 'emergency_alerts' ||
+          keyStr == 'alerts' ||
+          keyStr == 'notifications') {
         permissionMap['real_time_alerts'] = val;
       }
     });
@@ -243,11 +323,15 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
     permissionMap['health_data'] = permissionMap['health'] == true;
     permissionMap['health_reports'] = permissionMap['health'] == true;
     permissionMap['ai_assistant'] = permissionMap['ai_chatbot'] == true;
-    permissionMap['custom_music'] = permissionMap['custom_parent_folder'] == true;
-    permissionMap['emergency_alerts'] = permissionMap['real_time_alerts'] == true;
+    permissionMap['custom_music'] =
+        permissionMap['custom_parent_folder'] == true;
+    permissionMap['emergency_alerts'] =
+        permissionMap['real_time_alerts'] == true;
     permissionMap['notifications'] = permissionMap['real_time_alerts'] == true;
 
-    debugPrint('[CaregiverPermissionsUpdated] Valid event received for access ${data['caregiverAccessId'] ?? data['permissionId']}. Updated map: $permissionMap');
+    debugPrint(
+      '[CaregiverPermissionsUpdated] Valid event received for access ${data['caregiverAccessId'] ?? data['permissionId']}. Updated map: $permissionMap',
+    );
 
     // 1. Immediately update Riverpod state for reactive UI updates
     ref.read(caregiverPermissionsProvider.notifier).state = permissionMap;
@@ -256,49 +340,72 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
     final cache = ref.read(cacheServiceProvider);
     final cachedSession = cache.getCaregiverGrantedSession();
     if (cachedSession != null) {
-      cache.cacheCaregiverGrantedSession({...cachedSession, 'permissions': permissionMap});
+      cache.cacheCaregiverGrantedSession({
+        ...cachedSession,
+        'permissions': permissionMap,
+      });
     }
 
     // 3. Reconcile with authoritative server state
     if (isCaregiverRole) {
-      ref.read(authNotifierProvider.notifier).verifyCaregiverActivePermissions(null, true).then((_) {
-        debugPrint('[CaregiverPermissionsUpdated] Authoritative reconciliation completed.');
-      });
+      ref
+          .read(authNotifierProvider.notifier)
+          .verifyCaregiverActivePermissions(null, true)
+          .then((_) {
+            debugPrint(
+              '[CaregiverPermissionsUpdated] Authoritative reconciliation completed.',
+            );
+          });
     } else {
-      ref.read(caregiverAccessProvider.notifier).loadSessions(loadHistory: true);
+      ref
+          .read(caregiverAccessProvider.notifier)
+          .loadSessions(loadHistory: true);
     }
 
     ref.read(musicProvider.notifier).refreshLibrary();
   });
 
   service.caregiverGrantedStream.listen((data) {
-    debugPrint('[CaregiverGranted] Real-time caregiver access granted event received.');
-    ref.read(authNotifierProvider.notifier).verifyCaregiverActivePermissions(null, true);
+    debugPrint(
+      '[CaregiverGranted] Real-time caregiver access granted event received.',
+    );
+    ref
+        .read(authNotifierProvider.notifier)
+        .verifyCaregiverActivePermissions(null, true);
     ref.read(musicProvider.notifier).refreshLibrary();
     try {
-      ref.read(caregiverAccessProvider.notifier).loadSessions(loadHistory: true);
+      ref
+          .read(caregiverAccessProvider.notifier)
+          .loadSessions(loadHistory: true);
     } catch (_) {}
   });
 
   service.caregiverExtendedStream.listen((data) async {
-    debugPrint('[CaregiverExtended] Real-time caregiver access extended event received: $data');
+    debugPrint(
+      '[CaregiverExtended] Real-time caregiver access extended event received: $data',
+    );
 
     final session = ref.read(authNotifierProvider).session;
     final isCaregiverRole = session?.role == UserRole.caregiver;
 
     if (!isCaregiverRole) {
       try {
-        ref.read(caregiverAccessProvider.notifier).loadSessions(loadHistory: true);
+        ref
+            .read(caregiverAccessProvider.notifier)
+            .loadSessions(loadHistory: true);
       } catch (_) {}
       return;
     }
 
-    final rawEventId = data['eventId']?.toString() ??
+    final rawEventId =
+        data['eventId']?.toString() ??
         data['id']?.toString() ??
         '${data['permissionId'] ?? data['accessId']}_${data['expiresAt'] ?? data['newExpiresAt']}_${data['extensionMinutes'] ?? data['addedMinutes']}';
 
     if (_processedExtensionEvents.contains(rawEventId)) {
-      debugPrint('[CaregiverExtended] Duplicate extension event ignored: $rawEventId');
+      debugPrint(
+        '[CaregiverExtended] Duplicate extension event ignored: $rawEventId',
+      );
       return;
     }
     _processedExtensionEvents.add(rawEventId);
@@ -306,29 +413,57 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
       _processedExtensionEvents.remove(_processedExtensionEvents.first);
     }
 
-    final rawNewExpiresAtStr = data['expiresAt'] as String? ??
+    final rawNewExpiresAtStr =
+        data['expiresAt'] as String? ??
         data['newExpiresAt'] as String? ??
         data['sessionExpiresAt'] as String?;
 
-    final extMinsNum = data['extensionMinutes'] as num? ??
-        data['addedMinutes'] as num? ??
-        data['durationMinutes'] as num? ??
-        data['addMinutes'] as num? ??
-        30;
-    final extMins = extMinsNum.toInt();
+    final rawExtNum =
+        data['extensionMinutes'] ??
+        data['addedMinutes'] ??
+        data['durationMinutes'] ??
+        data['addMinutes'];
+    int? parsedExtMins;
+    if (rawExtNum is num) {
+      parsedExtMins = rawExtNum.round();
+    } else if (rawExtNum != null) {
+      parsedExtMins = int.tryParse(rawExtNum.toString());
+    }
 
     final cache = ref.read(cacheServiceProvider);
     final cachedSession = cache.getCaregiverGrantedSession();
     DateTime? currentExpiresAt;
     if (cachedSession != null && cachedSession['expiresAt'] != null) {
-      currentExpiresAt = DateTime.tryParse(cachedSession['expiresAt'] as String);
+      currentExpiresAt = DateTime.tryParse(
+        cachedSession['expiresAt'] as String,
+      );
     }
 
+    final parsedNewExpires = rawNewExpiresAtStr != null
+        ? DateTime.tryParse(rawNewExpiresAtStr)
+        : null;
+    if (parsedExtMins == null &&
+        parsedNewExpires != null &&
+        currentExpiresAt != null) {
+      final baseTime = currentExpiresAt.isBefore(DateTime.now())
+          ? DateTime.now()
+          : currentExpiresAt;
+      final diffMins =
+          (parsedNewExpires.toUtc().difference(baseTime.toUtc()).inSeconds / 60)
+              .round();
+      if (diffMins > 0) {
+        parsedExtMins = diffMins;
+      }
+    }
+    final extMins = parsedExtMins ?? 30;
+
     DateTime newExpiresAt;
-    if (rawNewExpiresAtStr != null && DateTime.tryParse(rawNewExpiresAtStr) != null) {
-      newExpiresAt = DateTime.tryParse(rawNewExpiresAtStr)!;
+    if (parsedNewExpires != null) {
+      newExpiresAt = parsedNewExpires;
     } else if (currentExpiresAt != null) {
-      final baseTime = currentExpiresAt.isBefore(DateTime.now()) ? DateTime.now() : currentExpiresAt;
+      final baseTime = currentExpiresAt.isBefore(DateTime.now())
+          ? DateTime.now()
+          : currentExpiresAt;
       newExpiresAt = baseTime.add(Duration(minutes: extMins));
     } else {
       newExpiresAt = DateTime.now().add(Duration(minutes: extMins));
@@ -343,7 +478,9 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
 
     ref.read(caregiverSessionExpiryProvider.notifier).state = newExpiresAt;
 
-    await ref.read(authNotifierProvider.notifier).verifyCaregiverActivePermissions(null, true);
+    await ref
+        .read(authNotifierProvider.notifier)
+        .verifyCaregiverActivePermissions(null, true);
 
     final extensionText = _formatExtensionText(extMins);
     final remainingDiff = newExpiresAt.difference(DateTime.now());
@@ -359,9 +496,6 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
     }
   });
 
-
-
-
   ref.onDispose(() {
     service.dispose();
   });
@@ -369,15 +503,11 @@ final Provider<WebSocketService> webSocketServiceProvider = Provider<WebSocketSe
 });
 
 // WebRTC Service StateNotifierProvider
-final webrtcServiceProvider = StateNotifierProvider<WebrtcNotifier, WebrtcState>((ref) {
-  final ws = ref.watch(webSocketServiceProvider);
-  final notifier = WebrtcNotifier(ws);
-
-  ref.onDispose(() {
-    notifier.dispose();
-  });
-  return notifier;
-});
+final webrtcServiceProvider =
+    StateNotifierProvider<WebrtcNotifier, WebrtcState>((ref) {
+      final ws = ref.watch(webSocketServiceProvider);
+      return WebrtcNotifier(ws);
+    });
 
 // IotDeviceRepository provider
 final iotDeviceRepositoryProvider = Provider<IotDeviceRepository>((ref) {
@@ -442,7 +572,10 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
 final monitoringRepositoryProvider = Provider<MonitoringRepository>((ref) {
   final iot = ref.watch(iotDeviceRepositoryProvider);
   final ws = ref.watch(webSocketServiceProvider);
-  return MonitoringRepositoryImpl(iotDeviceRepository: iot, webSocketService: ws);
+  return MonitoringRepositoryImpl(
+    iotDeviceRepository: iot,
+    webSocketService: ws,
+  );
 });
 
 // AiRepository provider

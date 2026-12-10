@@ -14,6 +14,7 @@ import '../../provider/shop_provider.dart';
 import '../../domain/product.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:maatriva/core/config/app_config.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:maatriva/shared/models/user_session.dart';
@@ -34,7 +35,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -43,6 +45,96 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       return CaretakerAccessRestrictedWidget.restricted(
         sectionName: 'Shop',
         tabIndex: 4,
+      );
+    }
+
+    if (!AppConfig.enableShop) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: const ShopHeader(),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32.w),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 80.w,
+                  height: 80.w,
+                  decoration: const BoxDecoration(
+                    color: AppColors.blush,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.storefront_rounded,
+                      size: 40,
+                      color: AppColors.terracotta,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 5.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.blush,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'COMING SOON',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.0,
+                      color: AppColors.terracotta,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Text(
+                  'Maatriva Nursery Store',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.playfairDisplay(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  'We are currently curating certified smart cradle accessories, pediatric organic bedding, and replacement sensor modules.\n\nIn-app purchasing will be unlocked as soon as our authorized payment gateway is certified.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+                SizedBox(height: 28.h),
+                ElevatedButton.icon(
+                  onPressed: () => context.go('/'),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                  label: const Text('Back to Dashboard'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 12.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: const BottomNavigation(currentIndex: -1),
       );
     }
 
@@ -117,8 +209,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                   '${filteredProducts.length} items found',
                                   style: TextStyle(
                                     fontSize: 11.sp,
-                                    color: AppColors.textSecondary.withOpacity(
-                                      0.6,
+                                    color: AppColors.textSecondary.withValues(
+                                      alpha: 0.6,
                                     ),
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -135,7 +227,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     padding: EdgeInsets.all(6.r),
                                     decoration: BoxDecoration(
                                       color: _isGridView
-                                          ? AppColors.primary.withOpacity(0.1)
+                                          ? AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            )
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
@@ -156,7 +250,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     padding: EdgeInsets.all(6.r),
                                     decoration: BoxDecoration(
                                       color: !_isGridView
-                                          ? AppColors.primary.withOpacity(0.1)
+                                          ? AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            )
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
@@ -258,12 +354,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.r),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.01),
+              color: AppColors.primary.withValues(alpha: 0.01),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -289,7 +385,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     product.category.toUpperCase(),
                     style: TextStyle(
                       fontSize: 8.sp,
-                      color: AppColors.textSecondary.withOpacity(0.5),
+                      color: AppColors.textSecondary.withValues(alpha: 0.5),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -320,7 +416,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         '(${product.reviewsCount} reviews)',
                         style: TextStyle(
                           fontSize: 9.sp,
-                          color: AppColors.textSecondary.withOpacity(0.6),
+                          color: AppColors.textSecondary.withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -351,7 +447,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     color:
                         ref.read(shopProvider.notifier).isInWishlist(product.id)
                         ? Colors.red
-                        : AppColors.textSecondary.withOpacity(0.4),
+                        : AppColors.textSecondary.withValues(alpha: 0.4),
                     size: 20.r,
                   ),
                 ),
@@ -364,19 +460,19 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         content: Text('${product.name} added to cart!'),
                         duration: const Duration(seconds: 1),
                         behavior: SnackBarBehavior.floating,
-                        backgroundColor: const Color(0xFF109F6E),
+                        backgroundColor: AppColors.statusNormal,
                       ),
                     );
                   },
                   child: Container(
                     padding: EdgeInsets.all(6.r),
                     decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                      color: AppColors.terracotta,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.add_shopping_cart_rounded,
-                      color: Colors.white,
+                      color: AppColors.buttonTextLight,
                       size: 14,
                     ),
                   ),

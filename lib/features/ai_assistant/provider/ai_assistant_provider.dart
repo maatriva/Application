@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/chat_message.dart';
 
@@ -33,31 +32,21 @@ class AiAssistantNotifier extends StateNotifier<AiAssistantState> {
           messages: [
             ChatMessage(
               text:
-                  "Hi Sarah! I've analyzed Leo's sleep patterns from last night. He slept for 6 hours straight, which is a great improvement.",
+                  "Welcome to Maatriva AI Pediatric Assistant.\n\n"
+                  "Interactive conversational AI is currently undergoing clinical validation and pediatric safety certification. "
+                  "Full interactive chat will be enabled in an upcoming update.\n\n"
+                  "⚠️ Medical Disclaimer: AI suggestions are for informational reference only and do not constitute medical advice or diagnoses. "
+                  "For immediate health concerns, abnormal vitals, or distress, please consult a certified pediatrician or emergency medical services immediately.",
               isUser: false,
-              timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
-            ),
-            ChatMessage(
-              text:
-                  "That's wonderful news! Why was he crying around 3 AM though?",
-              isUser: true,
-              timestamp: DateTime.now().subtract(const Duration(minutes: 3)),
-            ),
-            ChatMessage(
-              text:
-                  "Based on motion detection and sound analysis, your baby briefly woke due to discomfort before returning to sleep.",
-              isUser: false,
-              timestamp: DateTime.now().subtract(const Duration(minutes: 2)),
+              timestamp: DateTime.now(),
             ),
           ],
           isTyping: false,
           suggestions: [
-            "Why is my baby crying?",
-            "Explain today's health report.",
-            "Sleep analysis",
-            "Feeding schedule",
-            "Growth report",
-            "Temperature status",
+            "What features are coming soon?",
+            "How do I contact my pediatrician?",
+            "Where can I view live vitals?",
+            "Emergency medical contacts",
           ],
         ),
       );
@@ -71,67 +60,19 @@ class AiAssistantNotifier extends StateNotifier<AiAssistantState> {
       timestamp: DateTime.now(),
     );
 
-    // Update state with user's message and set typing indicator to true
-    state = state.copyWith(
-      messages: [...state.messages, userMessage],
-      isTyping: true,
+    // Provide an honest, immediate clinical safety reply without artificial delays or fabricated health data.
+    final honestNotice = ChatMessage(
+      text:
+          "Thank you for your inquiry. The Maatriva AI Pediatric Assistant is currently in clinical certification and does not yet generate real-time automated diagnostic responses.\n\n"
+          "To safeguard your baby's health, we never fabricate medical advice or vital metrics. Please check the real-time Vitals & Telemetry tab for live sensor readings from your smart cradle, or consult your pediatrician if you have health concerns.",
+      isUser: false,
+      timestamp: DateTime.now(),
     );
 
-    // Generate responsive mock reply after a short delay
-    _generateMockReply(text);
-  }
-
-  void _generateMockReply(String userQuery) {
-    String reply = "";
-    final query = userQuery.toLowerCase();
-
-    if (query.contains("why is my baby crying") ||
-        query.contains("cry") ||
-        query.contains("crying")) {
-      reply =
-          "Crying is Leo's natural way of communicating. Last night around 3 AM, our sound sensors detected a high-pitched cry lasting 4 minutes. Combined with motion telemetry, it suggests mild gas or a brief sleep-position change. He settled back down smoothly without intervention.";
-    } else if (query.contains("health report") ||
-        query.contains("report") ||
-        query.contains("health")) {
-      reply =
-          "Today's Health Report summary:\n• Heart Rate: 115 BPM (Highly Stable)\n• Body Temp: 36.5°C (Perfect Range)\n• Breathing Rate: 32 RPM (Normal & Steady)\n• Crying episodes: 2 short alerts, both resolved quickly. Overall, Leo's vitals are superb!";
-    } else if (query.contains("sleep analysis") ||
-        query.contains("sleep") ||
-        query.contains("asleep")) {
-      reply =
-          "Sleep Analysis for Leo:\n• Total Duration: 8.2 hours\n• Sleep Efficiency: 91%\n• Deep Sleep Cycles: 3 cycles (about 2.5 hours total)\n• Waking events: 1 brief event. He is developing a robust circadian rhythm. Great job sticking to the bedtime routine!";
-    } else if (query.contains("feeding") ||
-        query.contains("schedule") ||
-        query.contains("feed")) {
-      reply =
-          "Leo's recommended Feeding Schedule for today:\n• 7:00 AM: Milk (completed)\n• 10:30 AM: Milk (suggested)\n• 2:00 PM: Milk & pureed carrots\n• 5:30 PM: Milk\n• 8:30 PM: Milk (pre-sleep). Maintaining this spacing will aid his digestion and support longer night sleep.";
-    } else if (query.contains("growth") ||
-        query.contains("percentile") ||
-        query.contains("grow")) {
-      reply =
-          "According to Leo's last pediatrician check-in and active logs, Leo is in the 78th percentile for weight and 82nd percentile for height. He is gaining steady muscle mass and showing excellent active reflexes.";
-    } else if (query.contains("temp") ||
-        query.contains("temperature") ||
-        query.contains("room")) {
-      reply =
-          "Leo's current vitals and environment check out beautifully:\n• Body Temperature: 36.5°C (ideal and stable)\n• Nursery Temperature: 22.4°C (perfect sweet spot for babies is between 20°C and 22.2°C). Keep the room well-ventilated.";
-    } else {
-      reply =
-          "That's a great question, Sarah! I am continuously monitoring Leo's biometric sensors, breathing rhythms, and sleep cycles. Let me know if you would like me to compile a specific trend chart or check his live feed.";
-    }
-
-    Timer(const Duration(seconds: 2), () {
-      final aiMessage = ChatMessage(
-        text: reply,
-        isUser: false,
-        timestamp: DateTime.now(),
-      );
-
-      state = state.copyWith(
-        messages: [...state.messages, aiMessage],
-        isTyping: false,
-      );
-    });
+    state = state.copyWith(
+      messages: [...state.messages, userMessage, honestNotice],
+      isTyping: false,
+    );
   }
 }
 

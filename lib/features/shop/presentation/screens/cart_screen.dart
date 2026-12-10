@@ -36,7 +36,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Promo code applied: 20% discount!'),
-          backgroundColor: Color(0xFF109F6E),
+          backgroundColor: AppColors.statusNormal,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -53,80 +53,30 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
   }
 
-  void _showCheckoutDialog(double total) {
+  void _showCheckoutUnavailableNotice() {
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
+      builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28.r),
+          borderRadius: BorderRadius.circular(20.r),
         ),
-        child: Padding(
-          padding: EdgeInsets.all(24.r),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72.w,
-                height: 72.h,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE3F5EE),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF109F6E),
-                    size: 40,
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              Text(
-                'Order Placed Successfully!',
-                style: GoogleFonts.playfairDisplay(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'Thank you for shopping with Maatriva. Your total of \$${total.toStringAsFixed(2)} has been processed. We will monitor your nursery setup and shipping detail.',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    ref.read(shopProvider.notifier).clearCart();
-                    Navigator.pop(context); // Close dialog
-                    context.pop(); // Go back to shop catalog
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                  ),
-                  child: const Text(
-                    'Back to Shop',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
+        title: Row(
+          children: [
+            const Icon(Icons.info_outline_rounded, color: AppColors.primary),
+            SizedBox(width: 8.w),
+            const Text('Checkout Unavailable'),
+          ],
+        ),
+        content: const Text(
+          'In-app purchasing is currently disabled pending payment gateway certification. No orders or payments can be processed at this time.',
+          style: TextStyle(height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -136,7 +86,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsShop = !isCaregiver ||
+    final bool permsShop =
+        !isCaregiver ||
         (perms['shop'] == true ||
             perms['shop_access'] == true ||
             perms['canViewShop'] == true);
@@ -232,7 +183,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 16,
                           offset: const Offset(0, -4),
                         ),
@@ -258,8 +209,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   borderRadius: BorderRadius.circular(14.r),
                                   border: Border.all(
                                     color: _promoError != null
-                                        ? Colors.red.withOpacity(0.4)
-                                        : AppColors.primary.withOpacity(0.05),
+                                        ? Colors.red.withValues(alpha: 0.4)
+                                        : AppColors.primary.withValues(
+                                            alpha: 0.05,
+                                          ),
                                   ),
                                 ),
                                 child: TextField(
@@ -274,14 +227,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                         ? 'MAATRIVA20 applied'
                                         : 'Enter Promo Code (MAATRIVA20)',
                                     hintStyle: TextStyle(
-                                      color: AppColors.textSecondary
-                                          .withOpacity(0.4),
+                                      color: AppColors.textSecondary.withValues(
+                                        alpha: 0.4,
+                                      ),
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.normal,
                                     ),
                                     prefixIcon: Icon(
                                       Icons.local_offer_outlined,
-                                      color: AppColors.primary.withOpacity(0.5),
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.5,
+                                      ),
                                       size: 18.r,
                                     ),
                                     border: InputBorder.none,
@@ -296,8 +252,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             ElevatedButton(
                               onPressed: _isPromoApplied ? null : _applyPromo,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.terracotta,
+                                foregroundColor: AppColors.buttonTextLight,
                                 disabledBackgroundColor: Colors.grey[200],
                                 disabledForegroundColor: Colors.grey[400],
                                 padding: EdgeInsets.symmetric(
@@ -393,23 +349,23 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () => _showCheckoutDialog(total),
+                            onPressed: _showCheckoutUnavailableNotice,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.terracotta,
+                              foregroundColor: AppColors.buttonTextLight,
                               padding: EdgeInsets.symmetric(vertical: 16.h),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               elevation: 4,
-                              shadowColor: AppColors.primary.withOpacity(0.3),
+                              shadowColor: AppColors.plumShadow,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const Icon(
                                   Icons.payment_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.buttonTextLight,
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
@@ -448,7 +404,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           val,
           style: TextStyle(
             fontSize: 13.sp,
-            color: isGreen ? const Color(0xFF109F6E) : AppColors.textPrimary,
+            color: isGreen ? AppColors.statusNormal : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -468,12 +424,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.04),
+          color: AppColors.primary.withValues(alpha: 0.04),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.01),
+            color: AppColors.primary.withValues(alpha: 0.01),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -512,7 +468,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   'Category: ${item.product.category}',
                   style: TextStyle(
                     fontSize: 10.sp,
-                    color: AppColors.textSecondary.withOpacity(0.6),
+                    color: AppColors.textSecondary.withValues(alpha: 0.6),
                   ),
                 ),
                 SizedBox(height: 6.h),
@@ -560,12 +516,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         width: 24.w,
                         height: 24.h,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFF3EDFA),
+                          color: AppColors.blush,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.remove,
-                          color: AppColors.primary,
+                          color: AppColors.terracotta,
                           size: 12,
                         ),
                       ),

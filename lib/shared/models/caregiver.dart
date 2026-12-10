@@ -20,7 +20,14 @@ class CaregiverPermission extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, title, description, icon, iconColor, iconBgColor];
+  List<Object?> get props => [
+    id,
+    title,
+    description,
+    icon,
+    iconColor,
+    iconBgColor,
+  ];
 }
 
 /// Represents caregiver access session durations.
@@ -125,7 +132,17 @@ class ActiveSession extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, relationship, imageUrl, expiresAt, status, permissions, isOnline, lastSeen];
+  List<Object?> get props => [
+    id,
+    name,
+    relationship,
+    imageUrl,
+    expiresAt,
+    status,
+    permissions,
+    isOnline,
+    lastSeen,
+  ];
 }
 
 /// Represents caregiver access history.
@@ -214,6 +231,15 @@ class AccessHistory extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, relationship, date, timeRange, durationText, isExpired, status, timestamp];
+  List<Object?> get props => [
+    id,
+    name,
+    relationship,
+    date,
+    timeRange,
+    durationText,
+    isExpired,
+    status,
+    timestamp,
+  ];
 }
-

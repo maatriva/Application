@@ -15,16 +15,13 @@ class SmartCradleCard extends ConsumerWidget {
   final ClientDeviceInfo? device;
   final bool isRestricted;
 
-  const SmartCradleCard({
-    super.key,
-    this.device,
-    this.isRestricted = false,
-  });
+  const SmartCradleCard({super.key, this.device, this.isRestricted = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final musicState = ref.watch(musicProvider);
-    final isConnected = device != null &&
+    final isConnected =
+        device != null &&
         (device!.status == 'online' ||
             device!.status == 'ONLINE' ||
             device!.status == 'Connected' ||
@@ -73,14 +70,19 @@ class SmartCradleCard extends ConsumerWidget {
 
               // Connection Status Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: isConnected ? AppColors.softMint : const Color(0xFFFFEBEE),
+                  color: isConnected
+                      ? AppColors.blush
+                      : const Color(0xFFFFEBEE),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isConnected
-                        ? const Color(0xFF80DFCA)
-                        : const Color(0xFFFFCDD2),
+                        ? AppColors.statusNormal.withValues(alpha: 0.3)
+                        : AppColors.statusCritical.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -92,7 +94,9 @@ class SmartCradleCard extends ConsumerWidget {
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isConnected ? const Color(0xFF10B981) : Colors.redAccent,
+                        color: isConnected
+                            ? AppColors.statusNormal
+                            : AppColors.statusCritical,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -101,7 +105,9 @@ class SmartCradleCard extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: isConnected ? const Color(0xFF047857) : Colors.red.shade800,
+                        color: isConnected
+                            ? AppColors.statusNormal
+                            : AppColors.statusCritical,
                       ),
                     ),
                   ],
@@ -240,16 +246,18 @@ class SmartCradleCard extends ConsumerWidget {
             child: ElevatedButton(
               onPressed: () {
                 if (device != null && device!.deviceId.isNotEmpty) {
-                  context.push('/profile/connected-devices/detail?id=${device!.deviceId}');
+                  context.push(
+                    '/profile/connected-devices/detail?id=${device!.deviceId}',
+                  );
                 } else {
                   context.push('/profile/connected-devices');
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.royalBlue,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
                 elevation: 2,
-                shadowColor: AppColors.royalBlue.withValues(alpha: 0.3),
+                shadowColor: AppColors.terracotta.withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -263,14 +271,14 @@ class SmartCradleCard extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.buttonTextLight,
                     ),
                   ),
                   const SizedBox(width: 6),
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: AppColors.buttonTextLight,
                   ),
                 ],
               ),

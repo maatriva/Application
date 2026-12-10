@@ -1,11 +1,11 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Offline cache service for saving last known device status, sensor values, theme preferences, and baby metadata.
 class CacheService {
   final SharedPreferences _prefs;
 
-  const CacheService(this._prefs);
+  CacheService(this._prefs);
 
   SharedPreferences get sharedPreferences => _prefs;
 
@@ -14,6 +14,8 @@ class CacheService {
   static const String _userProfileKey = 'maatriva_cache_user_profile';
   static const String _selectedBabyIdKey = 'maatriva_cache_selected_baby_id';
   static const String _themeModeKey = 'maatriva_cache_theme_mode';
+  static const String _reduceMotionKey = 'maatriva_cache_reduce_motion';
+  static const String _localeKey = 'maatriva_cache_locale';
 
   /// Save latest telemetry payload map for a device.
   Future<void> cacheVitals(
@@ -80,7 +82,8 @@ class CacheService {
   }
 
   static const String _selectedBabyKey = 'maatriva_cache_selected_baby';
-  static const String _telemetryHistoryCacheKeyPrefix = 'maatriva_cache_telemetry_history_';
+  static const String _telemetryHistoryCacheKeyPrefix =
+      'maatriva_cache_telemetry_history_';
   static const String _alertsCacheKey = 'maatriva_cache_alerts';
 
   /// Cache theme mode preference.
@@ -91,6 +94,26 @@ class CacheService {
   /// Retrieve cached theme mode preference.
   String? getCachedThemeMode() {
     return _prefs.getString(_themeModeKey);
+  }
+
+  /// Cache reduce motion preference.
+  Future<void> cacheReduceMotion(bool reduceMotion) async {
+    await _prefs.setBool(_reduceMotionKey, reduceMotion);
+  }
+
+  /// Retrieve cached reduce motion preference. Returns null if not explicitly set.
+  bool? getCachedReduceMotion() {
+    return _prefs.getBool(_reduceMotionKey);
+  }
+
+  /// Cache locale language code ('en' or 'hi').
+  Future<void> cacheLocaleCode(String languageCode) async {
+    await _prefs.setString(_localeKey, languageCode);
+  }
+
+  /// Retrieve cached locale language code.
+  String? getCachedLocaleCode() {
+    return _prefs.getString(_localeKey);
   }
 
   /// Cache list of alerts.
@@ -148,11 +171,17 @@ class CacheService {
     }
   }
 
-  static const String _caregiverGrantedSessionKey = 'maatriva_caregiver_granted_session';
+  static const String _caregiverGrantedSessionKey =
+      'maatriva_caregiver_granted_session';
 
   /// Save caregiver granted active session metadata (retained across logouts until expired/revoked)
-  Future<void> cacheCaregiverGrantedSession(Map<String, dynamic> sessionData) async {
-    await _prefs.setString(_caregiverGrantedSessionKey, jsonEncode(sessionData));
+  Future<void> cacheCaregiverGrantedSession(
+    Map<String, dynamic> sessionData,
+  ) async {
+    await _prefs.setString(
+      _caregiverGrantedSessionKey,
+      jsonEncode(sessionData),
+    );
   }
 
   /// Retrieve cached caregiver granted active session metadata
@@ -171,10 +200,17 @@ class CacheService {
     await _prefs.remove(_caregiverGrantedSessionKey);
   }
 
-  /// Clears cache completely on logout or account switch.
+  /// Clears user-specific cache on logout or account switch while preserving app config and onboarding status.
   Future<void> clearCache() async {
     try {
-      await _prefs.clear();
+      await _prefs.remove(_devicesCacheKey);
+      await _prefs.remove(_userProfileKey);
+      await _prefs.remove(_selectedBabyIdKey);
+      await _prefs.remove(_caregiverGrantedSessionKey);
+      final keys = _prefs.getKeys().where((k) => k.startsWith(_vitalsCacheKeyPrefix)).toList();
+      for (final k in keys) {
+        await _prefs.remove(k);
+      }
     } catch (_) {}
   }
 }

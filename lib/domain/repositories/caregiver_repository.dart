@@ -36,9 +36,15 @@ abstract class CaregiverRepository {
 
   Future<void> revokeTemporaryPermission(String permissionId);
 
-  Future<Map<String, dynamic>> updatePermissions(String permissionId, Map<String, bool> permissions);
+  Future<Map<String, dynamic>> updatePermissions(
+    String permissionId,
+    Map<String, bool> permissions,
+  );
 
-  Future<Map<String, dynamic>> extendAccess(String permissionId, int extensionMinutes);
+  Future<Map<String, dynamic>> extendAccess(
+    String permissionId,
+    int extensionMinutes,
+  );
 
   Future<Map<String, dynamic>?> getCaregiverAccess();
 }

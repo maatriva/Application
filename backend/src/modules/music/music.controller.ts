@@ -1,6 +1,13 @@
 import { Request, Response } from 'express';
+import path from 'path';
+import fs from 'fs';
+import { prisma } from '../../config/database';
+import { getRecordingsUploadsDirectory } from '../../config/uploads.config';
+import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { MusicService } from './music.service';
 import { MusicFilterQuery, BatchOperationPayload } from './music.types';
+import { validateAudioBuffer, validateAudioFile } from '../../utils/fileValidator';
+import { AuditService } from '../../services/auditService';
 
 const musicService = new MusicService();
 
@@ -115,6 +122,18 @@ export class MusicController {
           error: 'No audio files provided. Please upload between 1 and 500 audio/zip files.',
         });
         return;
+      }
+
+      // Magic-byte validation: verify actual audio bytes using file-type
+      for (const fileItem of filesToProcess) {
+        const val = await validateAudioBuffer(fileItem.buffer);
+        if (!val.isValid) {
+          res.status(400).json({
+            success: false,
+            error: `File '${fileItem.originalname}' rejected: ${val.error || 'Invalid audio magic bytes.'}`,
+          });
+          return;
+        }
       }
 
       const jobStatus = await musicService.processBulkUpload(filesToProcess, category, language, userId);
@@ -239,6 +258,19 @@ export class MusicController {
       }
 
       if (req.file) {
+        // Magic-byte verification using file-type
+        const validation = await validateAudioFile(req.file.path);
+        if (!validation.isValid) {
+          try {
+            fs.unlinkSync(req.file.path);
+          } catch {}
+          res.status(400).json({
+            success: false,
+            error: `File upload rejected: ${validation.error || 'File failed audio magic bytes verification.'}`,
+          });
+          return;
+        }
+
         const savedFilename = req.file.filename;
         console.log(`[Music] Saving File: ${savedFilename} (destination: ${prefix})`);
         storageUrl = `${prefix}${savedFilename}`;
@@ -333,5 +365,128 @@ export class MusicController {
         code: err.code || 'ACCESS_DENIED',
       });
     }
+  }
+
+  // GET /uploads/recordings/:filename (Protected Private Recordings Endpoint)
+  static async getRecordingFile(req: AuthenticatedRequest, res: Response): Promise<void> {
+    const userId = req.user?.userId;
+    if (!userId) {
+      res.status(401).json({ success: false, error: 'Unauthorized: Authentication required.' });
+      return;
+    }
+
+    const filename = req.params.filename;
+    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\') || filename.includes('\0')) {
+      res.status(400).json({ success: false, error: 'Invalid recording filename or path traversal detected.' });
+      return;
+    }
+
+    const recordingsDirectory = path.resolve(getRecordingsUploadsDirectory());
+    const resolvedFilePath = path.resolve(recordingsDirectory, filename);
+
+    // Prevent path traversal: ensure resolved path remains strictly inside the recordings directory
+    if (!resolvedFilePath.startsWith(recordingsDirectory + path.sep)) {
+      res.status(400).json({ success: false, error: 'Path traversal forbidden.' });
+      return;
+    }
+
+    // Look up the MusicTrack using storageUrl
+    const targetUrl = `/uploads/recordings/${filename}`;
+    const track = await prisma.musicTrack.findFirst({
+      where: {
+        OR: [
+          { storageUrl: targetUrl },
+          { storageUrl: filename },
+        ],
+      },
+    });
+
+    // If no track exists, return 404
+    if (!track) {
+      res.status(404).json({ success: false, error: 'Recording track not found.' });
+      return;
+    }
+
+    // If ownerId ?? uploadedBy is missing, return 404. Never serve ownerless files.
+    const trackOwnerId = track.ownerId ?? track.uploadedBy;
+    if (!trackOwnerId) {
+      res.status(404).json({ success: false, error: 'Ownerless recording cannot be accessed.' });
+      return;
+    }
+
+    // Access must be restricted to:
+    // 1. Track owner
+    // 2. ADMIN
+    // 3. Caregiver explicitly granted access by that owner
+    let isAuthorized = false;
+
+    if (req.user?.role === 'ADMIN' || trackOwnerId === userId) {
+      isAuthorized = true;
+    } else {
+      // Temporary caregiver access must:
+      // - Be active
+      // - Match parentId to the track owner
+      // - Have canViewCustomLullabies or canPlayMusic enabled
+      const tempCaregiver = await (prisma as any).temporaryCaregiverPermission.findFirst({
+        where: {
+          caregiverId: userId,
+          parentId: trackOwnerId,
+          status: 'ACTIVE',
+          revoked: false,
+          expiresAt: { gt: new Date() },
+          OR: [
+            { canViewCustomLullabies: true },
+            { canPlayMusic: true },
+          ],
+        },
+      });
+
+      if (tempCaregiver) {
+        isAuthorized = true;
+      } else {
+        // Permanent caregiver access must:
+        // - Be accepted
+        // - Be connected to the owner's baby
+        const permanentCaregiver = await prisma.caregiver.findFirst({
+          where: {
+            userId,
+            status: 'accepted',
+            baby: {
+              parentId: trackOwnerId,
+              deletedAt: null,
+            },
+          },
+        });
+
+        if (permanentCaregiver) {
+          isAuthorized = true;
+        }
+      }
+    }
+
+    if (!isAuthorized) {
+      res.status(403).json({ success: false, error: 'Access denied to private recording.' });
+      return;
+    }
+
+    if (!fs.existsSync(resolvedFilePath)) {
+      res.status(404).json({ success: false, error: 'Recording audio file not found on disk.' });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    res.setHeader('Content-Type', 'audio/mpeg');
+
+    await AuditService.log({
+      userId,
+      action: 'RECORDING_ACCESSED',
+      targetTable: 'music_tracks',
+      targetId: track.id,
+      details: { filename, trackTitle: track.title, ownerId: trackOwnerId },
+      ipAddress: req.ip || undefined,
+    });
+
+    res.sendFile(resolvedFilePath);
   }
 }

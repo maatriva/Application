@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../../core/config/api_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/services/providers.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 
@@ -17,7 +18,8 @@ class JoinSharedBabyScreen extends ConsumerStatefulWidget {
   const JoinSharedBabyScreen({super.key});
 
   @override
-  ConsumerState<JoinSharedBabyScreen> createState() => _JoinSharedBabyScreenState();
+  ConsumerState<JoinSharedBabyScreen> createState() =>
+      _JoinSharedBabyScreenState();
 }
 
 class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
@@ -66,6 +68,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
   }
 
   void _showServerConfigDialog() {
+    if (!kDebugMode) return;
     final controller = TextEditingController(text: ApiConfig.baseUrl);
     showDialog(
       context: context,
@@ -75,7 +78,13 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           children: [
             const Icon(Icons.dns_rounded, color: AppColors.primary, size: 24),
             const SizedBox(width: 8),
-            Text('Server IP / URL', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18)),
+            Text(
+              'Server IP / URL',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
           ],
         ),
         content: Column(
@@ -84,7 +93,11 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           children: [
             Text(
               'Active Base URL:\n${ApiConfig.baseUrl}',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(height: 12),
             const Text(
@@ -96,8 +109,13 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
               controller: controller,
               decoration: InputDecoration(
                 hintText: 'http://192.168.1.5:3000',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
               ),
               keyboardType: TextInputType.url,
             ),
@@ -109,11 +127,14 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
               final prefs = ref.read(sharedPreferencesProvider);
               await prefs.remove('custom_base_url');
               ApiConfig.setCustomBaseUrl(null);
+              ref.read(apiClientProvider).setBaseUrl(ApiConfig.baseUrl);
               if (mounted && dialogCtx.mounted) {
                 Navigator.pop(dialogCtx);
                 setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Server URL reset to default LAN IP.')),
+                  const SnackBar(
+                    content: Text('Server URL reset to default LAN IP.'),
+                  ),
                 );
               }
             },
@@ -122,7 +143,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () async {
               final newUrl = controller.text.trim();
@@ -130,11 +153,14 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                 final prefs = ref.read(sharedPreferencesProvider);
                 await prefs.setString('custom_base_url', newUrl);
                 ApiConfig.setCustomBaseUrl(newUrl);
+                ref.read(apiClientProvider).setBaseUrl(ApiConfig.baseUrl);
                 if (mounted && dialogCtx.mounted) {
                   Navigator.pop(dialogCtx);
                   setState(() {});
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Server URL set to ${ApiConfig.baseUrl}')),
+                    SnackBar(
+                      content: Text('Server URL set to ${ApiConfig.baseUrl}'),
+                    ),
                   );
                 }
               }
@@ -146,6 +172,10 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
     );
   }
 
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   Future<void> _processQRData(String jsonString) async {
     if (_isProcessing) return;
     setState(() => _isProcessing = true);
@@ -153,59 +183,79 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
     // Stop camera to prevent duplicate detections while processing
     _cameraController.stop();
 
-    print('[DEBUG] QR scanned raw value: $jsonString');
+    AppLog.d('Processing scanned QR code...', tag: 'QR_JOIN');
 
     try {
       Map<String, dynamic> data;
       try {
         data = jsonDecode(jsonString) as Map<String, dynamic>;
       } catch (parseErr) {
-        print('[DEBUG] JSON parse error: $parseErr');
-        throw const FormatException('QR is not valid JSON.');
+        throw const FormatException(
+          'Invalid QR code format. Please scan a valid Maatriva invitation.',
+        );
       }
 
-      print('[DEBUG] Parsed QR data keys: ${data.keys.toList()}');
-
-      var server = data['server'] as String?;
       final token = data['token'] as String?;
       final babyId = data['babyId'] as String?;
 
-      print('[DEBUG] server=$server | token=${token != null ? '***' : 'NULL'} | babyId=$babyId');
-
-      if (server == null || token == null || babyId == null) {
-        throw const FormatException('Invalid QR code format. Missing keys: server, token or babyId.');
+      // Validate QR structure strictly
+      if (token == null ||
+          token.trim().length < 8 ||
+          token.trim().length > 512) {
+        throw const FormatException(
+          'Invalid QR code format. Missing or invalid invitation token.',
+        );
       }
 
-      if (data['isUsed'] == true || data['claimed'] == true || data['used'] == true) {
-        throw const FormatException('This QR code has already been used by another caretaker. Each QR code works for one person only.');
+      if (babyId == null || !_uuidRegex.hasMatch(babyId.trim())) {
+        throw const FormatException(
+          'Invalid QR code format. Missing or invalid baby identifier.',
+        );
+      }
+
+      // Client-side UX hints (The backend remains authoritative and enforces expiry and single-use)
+      if (data['isUsed'] == true ||
+          data['claimed'] == true ||
+          data['used'] == true) {
+        throw const FormatException(
+          'This QR code appears to have been used. Each invitation code works for one person only.',
+        );
       }
 
       final expiresAtStr = data['expiresAt'] as String?;
       if (expiresAtStr != null) {
         final expiresAt = DateTime.tryParse(expiresAtStr)?.toUtc();
         if (expiresAt != null && DateTime.now().toUtc().isAfter(expiresAt)) {
-          throw const FormatException('QR Code has expired. Please ask the parent for a new QR code.');
+          throw const FormatException(
+            'QR Code has expired. Please ask the parent for a new QR code.',
+          );
         }
       }
-
-      final resolvedServer = ApiConfig.resolveServerUrl(server);
-      print('[DEBUG] Resolved server URL for client: $resolvedServer');
 
       final authState = ref.read(authNotifierProvider);
       final prefs = ref.read(sharedPreferencesProvider);
       final secureStorage = ref.read(secureStorageServiceProvider);
       final accessToken = await secureStorage.getAccessToken();
 
-      if (authState.status != AuthStatus.authenticated || accessToken == null || accessToken.trim().isEmpty) {
+      if (authState.status != AuthStatus.authenticated ||
+          accessToken == null ||
+          accessToken.trim().isEmpty) {
         await prefs.setString('pending_qr_join_data', jsonString);
-        print('[DEBUG] Caregiver not logged in or missing access token. Saved QR join data. Navigating to login...');
+        AppLog.d(
+          'Caregiver not logged in. Saved QR join data. Navigating to login...',
+          tag: 'QR_JOIN',
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Authentication required. Invitation saved! Please log in to complete caregiver authorization.'),
+              content: const Text(
+                'Authentication required. Invitation saved! Please log in to complete caregiver authorization.',
+              ),
               backgroundColor: AppColors.primary,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
           );
           context.go('/login');
@@ -213,44 +263,17 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
         return;
       }
 
-      final candidateServers = <String>{
-        ApiConfig.baseUrl,
-        if (ApiConfig.customBaseUrl != null && ApiConfig.customBaseUrl!.isNotEmpty) ApiConfig.customBaseUrl!,
-        resolvedServer,
-        if (defaultTargetPlatform == TargetPlatform.android) 'http://10.0.2.2:3000',
-        'http://localhost:3000',
-        ApiConfig.prodBaseUrl,
-        ApiConfig.stagingBaseUrl,
-      }.where((s) => s.trim().isNotEmpty).toList();
+      // Security requirement: Always use ApiConfig.baseUrl. Never allow QR to override the backend URL.
+      final activeApiUrl = ApiConfig.baseUrl;
+      ref.read(apiClientProvider).setBaseUrl(activeApiUrl);
 
-      print('[DEBUG] Candidate servers for invitation accept: $candidateServers');
-
-      dynamic response;
-      Object? lastError;
-      String? workingServer;
-
-      for (final candidateUrl in candidateServers) {
-        try {
-          print('[DEBUG] Attempting POST /caregivers/accept on: $candidateUrl');
-          ref.read(apiClientProvider).setBaseUrl(candidateUrl);
-          response = await ref.read(apiClientProvider).post(
-            '/caregivers/accept',
-            body: {'token': token},
-          );
-          workingServer = candidateUrl;
-          print('[DEBUG] Accept SUCCESS on candidate server: $workingServer response: $response');
-          ApiConfig.setCustomBaseUrl(workingServer);
-          break;
-        } catch (candidateErr) {
-          print('[DEBUG] Candidate server $candidateUrl failed: $candidateErr');
-          lastError = candidateErr;
-        }
-      }
-
-      if (workingServer == null) {
-        print('[DEBUG] All candidate servers failed. Rethrowing last error: $lastError');
-        throw lastError ?? Exception('Could not reach any backend server.');
-      }
+      AppLog.d(
+        'Submitting invitation accept request to active API base URL.',
+        tag: 'QR_JOIN',
+      );
+      final dynamic response = await ref
+          .read(apiClientProvider)
+          .post('/caregivers/accept', body: {'token': token.trim()});
 
       await prefs.remove('pending_qr_join_data');
 
@@ -259,45 +282,64 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
         final cacheService = ref.read(cacheServiceProvider);
         await cacheService.clearCaregiverGrantedSession();
 
-        final Map<String, dynamic>? resMap = (response is Map) ? Map<String, dynamic>.from(response) : null;
-        final caregiverAccessMap = (resMap?['caregiverAccess'] as Map<String, dynamic>?) ??
+        final Map<String, dynamic>? resMap = (response is Map)
+            ? Map<String, dynamic>.from(response)
+            : null;
+        final caregiverAccessMap =
+            (resMap?['caregiverAccess'] as Map<String, dynamic>?) ??
             (resMap?['data'] as Map<String, dynamic>?);
-        final String? expiresAtStr = caregiverAccessMap?['expiresAt'] as String? ?? resMap?['expiresAt'] as String?;
+        final String? expiresAtVal =
+            caregiverAccessMap?['expiresAt'] as String? ??
+            resMap?['expiresAt'] as String?;
 
-        if (expiresAtStr != null) {
+        if (expiresAtVal != null) {
           final sessionData = {
-            'server': workingServer,
-            'token': token,
-            'babyId': babyId,
-            'expiresAt': expiresAtStr,
-            'permissions': caregiverAccessMap?['permissions'] ?? data['permissions'] ?? {},
+            'server': activeApiUrl,
+            'token': token.trim(),
+            'babyId': babyId.trim(),
+            'expiresAt': expiresAtVal,
+            'permissions':
+                caregiverAccessMap?['permissions'] ?? data['permissions'] ?? {},
             'createdAt': DateTime.now().toIso8601String(),
-            'baby': caregiverAccessMap?['baby'] ?? {
-              'id': babyId,
-              'name': 'Baby',
-              'dateOfBirth': '2024-01-01',
-              'gender': 'female',
-            },
+            'baby':
+                caregiverAccessMap?['baby'] ??
+                {
+                  'id': babyId.trim(),
+                  'name': 'Baby',
+                  'dateOfBirth': '2024-01-01',
+                  'gender': 'female',
+                },
           };
           await cacheService.cacheCaregiverGrantedSession(sessionData);
-          print('[DEBUG] Caregiver granted session cached persistently until: $expiresAtStr');
+          AppLog.d(
+            'Caregiver granted session cached persistently until: $expiresAtVal',
+            tag: 'QR_JOIN',
+          );
         }
       } catch (cacheErr) {
-        print('[DEBUG] Failed to cache caregiver granted session: $cacheErr');
+        AppLog.w(
+          'Failed to cache caregiver granted session: $cacheErr',
+          tag: 'QR_JOIN',
+        );
       }
 
       // Refresh auth state with active caregiver permission status from backend
       try {
-        await ref.read(authNotifierProvider.notifier).verifyCaregiverActivePermissions(null, true);
+        await ref
+            .read(authNotifierProvider.notifier)
+            .verifyCaregiverActivePermissions(null, true);
       } catch (_) {}
 
       // Refresh dashboard — wrapped separately so it doesn't block success dialog
       try {
-        print('[DEBUG] Refreshing dashboard...');
+        AppLog.d('Refreshing dashboard...', tag: 'QR_JOIN');
         await ref.read(dashboardProvider.notifier).refresh();
-        print('[DEBUG] Dashboard refreshed.');
+        AppLog.d('Dashboard refreshed.', tag: 'QR_JOIN');
       } catch (refreshErr) {
-        print('[DEBUG] Dashboard refresh failed (non-critical): $refreshErr');
+        AppLog.w(
+          'Dashboard refresh non-critical error: $refreshErr',
+          tag: 'QR_JOIN',
+        );
       }
 
       if (mounted) {
@@ -305,7 +347,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           context: context,
           barrierDismissible: false,
           builder: (context) => Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -314,12 +358,12 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE8F5E9),
+                      color: AppColors.blush,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.check_circle_outline_rounded,
-                      color: Colors.green,
+                      color: AppColors.statusNormal,
                       size: 48,
                     ),
                   ),
@@ -345,13 +389,18 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                       context.go('/');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.terracotta,
+                      foregroundColor: AppColors.buttonTextLight,
                       minimumSize: const Size(double.infinity, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       elevation: 0,
                     ),
-                    child: const Text('Go to Dashboard', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Go to Dashboard',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -359,11 +408,11 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           ),
         );
       }
-    } catch (e, stackTrace) {
-      print('[DEBUG] ❌ Error processing QR: $e');
-      print('[DEBUG] StackTrace: $stackTrace');
+    } catch (e) {
+      AppLog.w('Error processing QR invitation: $e', tag: 'QR_JOIN');
 
-      bool isAuthError = e.toString().contains('Access token required') ||
+      bool isAuthError =
+          e.toString().contains('Access token required') ||
           e.toString().contains('401') ||
           e.toString().contains('Unauthorized') ||
           e.toString().contains('jwt') ||
@@ -374,36 +423,49 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
         await prefs.setString('pending_qr_join_data', jsonString);
       }
 
-      bool isNetworkErr = e.toString().contains('SocketException') ||
+      bool isNetworkErr =
+          e.toString().contains('SocketException') ||
           e.toString().contains('Connection refused') ||
           e.toString().contains('connectionError') ||
           e.toString().contains('500') ||
           e.toString().contains('502') ||
           e.toString().contains('503');
 
-      String errMsg = e.toString().replaceAll('ApiException: ', '').replaceAll('Exception: ', '');
+      String errMsg = e
+          .toString()
+          .replaceAll('ApiException: ', '')
+          .replaceAll('Exception: ', '');
       final lowerErr = errMsg.toLowerCase();
       if (lowerErr.contains('used') || lowerErr.contains('invalid token')) {
-        errMsg = 'Invitation Already Used.\n\nThis caregiver invitation has already been accepted or is no longer valid. Ask the parent for a new invitation.';
-      } else if (lowerErr.contains('active caregiver') || lowerErr.contains('limit')) {
-        errMsg = 'An Active Caregiver Already Exists.\n\nOnly one caregiver can have active access at a time. The parent must revoke existing access before adding a new caregiver.';
+        errMsg =
+            'Invitation Already Used.\n\nThis caregiver invitation has already been accepted or is no longer valid. Ask the parent for a new invitation.';
+      } else if (lowerErr.contains('active caregiver') ||
+          lowerErr.contains('limit')) {
+        errMsg =
+            'An Active Caregiver Already Exists.\n\nOnly one caregiver can have active access at a time. The parent must revoke existing access before adding a new caregiver.';
       } else if (isAuthError) {
-        errMsg = 'Caregiver login is required to accept access.\n\nYour scanned invitation has been saved. Please log in to complete access.';
+        errMsg =
+            'Caregiver login is required to accept access.\n\nYour scanned invitation has been saved. Please log in to complete access.';
       } else if (e is FormatException) {
-        errMsg = 'Invalid QR structure: ${e.message}\n\nPlease scan a valid MAATRIVA invite.';
+        errMsg = e.message;
       } else if (isNetworkErr) {
-        errMsg = 'Backend server is offline or unreachable.\n\nMake sure the backend server is running on host PC (port 3000) and both devices are on the same Wi-Fi.\n\nIf your parent/host server IP has changed, tap "Set Server IP" below.';
+        errMsg =
+            'Backend server is unreachable.\n\nPlease check network connectivity and try again.';
       }
 
       if (mounted) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
             title: Row(
               children: [
                 Icon(
-                  isAuthError ? Icons.lock_outline_rounded : Icons.error_outline_rounded,
+                  isAuthError
+                      ? Icons.lock_outline_rounded
+                      : Icons.error_outline_rounded,
                   color: isAuthError ? AppColors.primary : Colors.redAccent,
                 ),
                 const SizedBox(width: 8),
@@ -415,7 +477,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
             ),
             content: SingleChildScrollView(child: Text(errMsg)),
             actions: [
-              if (isNetworkErr)
+              if (isNetworkErr && kDebugMode)
                 TextButton.icon(
                   onPressed: () {
                     Navigator.pop(context);
@@ -438,11 +500,16 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     context.go('/login');
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    backgroundColor: AppColors.terracotta,
+                    foregroundColor: AppColors.buttonTextLight,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Text('Login First', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Login First',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
             ],
           ),
@@ -511,9 +578,12 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
               maxLines: 5,
               style: const TextStyle(fontSize: 14, fontFamily: 'monospace'),
               decoration: InputDecoration(
-                hintText: '{\n  "server": "http://192.168.1.15:3000",\n  "token": "...",\n  "babyId": "..."\n}',
+                hintText:
+                    '{\n  "server": "http://192.168.1.15:3000",\n  "token": "...",\n  "babyId": "..."\n}',
                 filled: true,
-                fillColor: const Color(0xFFF7F5FB),
+                fillColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.plumDuskLight
+                    : AppColors.blush,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -533,9 +603,11 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   elevation: 0,
                 ),
                 child: const Text(
@@ -570,7 +642,10 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () {
             if (!isAuthenticated) {
               context.go('/login');
@@ -582,11 +657,12 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
           },
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.dns_rounded, color: AppColors.primary),
-            tooltip: 'Configure Server IP',
-            onPressed: _showServerConfigDialog,
-          ),
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.dns_rounded, color: AppColors.primary),
+              tooltip: 'Configure Server IP',
+              onPressed: _showServerConfigDialog,
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -595,7 +671,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
             const SizedBox(height: 24),
             Center(
               child: Text(
-                isAuthenticated ? 'Scan Parent\'s QR Code' : 'Authorization Required',
+                isAuthenticated
+                    ? 'Scan Parent\'s QR Code'
+                    : 'Authorization Required',
                 style: GoogleFonts.outfit(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -611,7 +689,10 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     ? 'Point camera at the QR code displayed on the parent\'s screen.'
                     : 'Unauthorized persons cannot scan QR codes. Please log in or authorize your account first to scan.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -626,14 +707,16 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(28.r),
                     boxShadow: AppColors.softShadow,
-                    border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Column(
                     children: [
                       Container(
                         padding: EdgeInsets.all(16.r),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
+                          color: AppColors.primary.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -655,18 +738,30 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                       Text(
                         'You must be logged in and authorized before scanning the parent\'s QR code.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       SizedBox(height: 20.h),
                       ElevatedButton.icon(
                         onPressed: () => context.go('/login'),
-                        icon: const Icon(Icons.login_rounded, color: Colors.white, size: 18),
-                        label: const Text('Login First', style: TextStyle(fontWeight: FontWeight.bold)),
+                        icon: const Icon(
+                          Icons.login_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'Login First',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.terracotta,
+                          foregroundColor: AppColors.buttonTextLight,
                           minimumSize: Size(double.infinity, 48.h),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
                           elevation: 0,
                         ),
                       ),
@@ -696,7 +791,8 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                             if (_isProcessing) return;
                             final List<Barcode> barcodes = capture.barcodes;
                             for (final barcode in barcodes) {
-                              if (barcode.rawValue != null && barcode.rawValue!.isNotEmpty) {
+                              if (barcode.rawValue != null &&
+                                  barcode.rawValue!.isNotEmpty) {
                                 _processQRData(barcode.rawValue!);
                                 break;
                               }
@@ -709,12 +805,19 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.camera_alt_outlined, size: 40.r, color: Colors.white54),
+                                    Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 40.r,
+                                      color: Colors.white54,
+                                    ),
                                     SizedBox(height: 8.h),
                                     Text(
                                       'Camera access unavailable or permission required',
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(color: Colors.white70, fontSize: 11.sp),
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 11.sp,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -736,7 +839,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                                   borderRadius: BorderRadius.circular(2.r),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.redAccent.withValues(alpha: 0.8),
+                                      color: Colors.redAccent.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       blurRadius: 10,
                                       spreadRadius: 2,
                                     ),
@@ -750,7 +855,9 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                           Container(
                             color: Colors.black.withValues(alpha: 0.6),
                             child: const Center(
-                              child: CircularProgressIndicator(color: AppColors.primary),
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
                       ],
@@ -766,13 +873,19 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                 children: [
                   IconButton(
                     onPressed: () => _cameraController.toggleTorch(),
-                    icon: const Icon(Icons.flash_on_rounded, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.flash_on_rounded,
+                      color: AppColors.primary,
+                    ),
                     tooltip: 'Toggle Flash',
                   ),
                   SizedBox(width: 24.w),
                   IconButton(
                     onPressed: () => _cameraController.switchCamera(),
-                    icon: const Icon(Icons.cameraswitch_rounded, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.cameraswitch_rounded,
+                      color: AppColors.primary,
+                    ),
                     tooltip: 'Switch Camera',
                   ),
                 ],
@@ -789,12 +902,17 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                     icon: const Icon(Icons.paste_rounded, color: Colors.white),
                     label: const Text(
                       'Simulate Scan (Enter QR Data)',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      backgroundColor: AppColors.terracotta,
+                      foregroundColor: AppColors.buttonTextLight,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                       elevation: 2,
                     ),
                   ),

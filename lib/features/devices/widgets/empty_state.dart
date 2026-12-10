@@ -16,7 +16,7 @@ class EmptyStateWidget extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(28.r),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.05),
+          color: AppColors.primary.withValues(alpha: 0.05),
           width: 1.5,
         ),
         boxShadow: AppColors.softShadow,
@@ -32,7 +32,7 @@ class EmptyStateWidget extends StatelessWidget {
                 width: 110.r,
                 height: 110.r,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight.withOpacity(0.3),
+                  color: AppColors.primaryLight.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -40,7 +40,7 @@ class EmptyStateWidget extends StatelessWidget {
                 width: 80.r,
                 height: 80.r,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight.withOpacity(0.6),
+                  color: AppColors.primaryLight.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                 ),
               ),

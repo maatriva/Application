@@ -48,9 +48,10 @@ class _ClayContainerState extends State<ClayContainer>
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.985).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.985,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -79,10 +80,16 @@ class _ClayContainerState extends State<ClayContainer>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveBgColor = (widget.color == Colors.white)
+        ? (isDark ? AppColors.plumDusk : AppColors.warmWhite)
+        : widget.color;
     final effectiveShadows = widget.shadows ?? AppColors.clayShadow;
-    final effectiveBorder = widget.border ??
+    final effectiveBorder =
+        widget.border ??
         Border.all(
-          color: AppColors.softTeal.withValues(alpha: 0.35),
+          color: (isDark ? AppColors.plumDuskLight : AppColors.blush)
+              .withValues(alpha: 0.8),
           width: 1.2,
         );
 
@@ -100,7 +107,7 @@ class _ClayContainerState extends State<ClayContainer>
         margin: widget.margin,
         padding: widget.padding ?? const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: widget.gradient == null ? widget.color : null,
+          color: widget.gradient == null ? effectiveBgColor : null,
           gradient: widget.gradient,
           borderRadius: BorderRadius.circular(widget.borderRadius),
           border: effectiveBorder,

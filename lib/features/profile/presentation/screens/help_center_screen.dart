@@ -112,7 +112,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                     Text(
                       'Search our smart pairing guides, FAQs, or contact active support.',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.85),
+                        color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 12.sp,
                       ),
                     ),
@@ -133,7 +133,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                       decoration: InputDecoration(
                         hintText: 'Search queries, Wi-Fi, sensors...',
                         hintStyle: TextStyle(
-                          color: AppColors.textSecondary.withOpacity(0.5),
+                          color: AppColors.textSecondary.withValues(alpha: 0.5),
                         ),
                         prefixIcon: const Icon(
                           Icons.search_rounded,
@@ -241,7 +241,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         Icon(
                           Icons.search_off_rounded,
                           size: 40.r,
-                          color: AppColors.textSecondary.withOpacity(0.4),
+                          color: AppColors.textSecondary.withValues(alpha: 0.4),
                         ),
                         SizedBox(height: 12.h),
                         Text(
@@ -329,7 +329,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.r),
           boxShadow: AppColors.softShadow,
-          border: Border.all(color: color.withOpacity(0.04), width: 1.5),
+          border: Border.all(color: color.withValues(alpha: 0.04), width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,7 +337,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             Container(
               padding: EdgeInsets.all(8.r),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.08),
+                color: color.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: color, size: 20.r),

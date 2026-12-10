@@ -66,32 +66,30 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
   StreamSubscription<String>? _revokedSubscription;
   StreamSubscription<WsConnectionState>? _connectionSubscription;
 
-  CaregiverAccessNotifier({required CaregiverRepository caregiverRepo, WebSocketService? webSocket})
-      : _caregiverRepo = caregiverRepo,
-        _webSocket = webSocket,
-        super(
-          CaregiverAccessState(
-            permissions: {
-              'live_video': true,
-              'health': true,
-              'ai_monitoring': true,
-              'ai_chatbot': true,
-              'custom_parent_folder': true,
-              'shop': true,
-              'real_time_alerts': true,
-              'camera_snapshot': true,
-              'health_data': true,
-              'ai_assistant': true,
-              'custom_music': true,
-              'emergency_alerts': true,
-            },
-            selectedDurationLabel: '30 Mins',
-            activeSessions: [],
-            accessHistory: [],
-            qrToken: '',
-            isGeneratingQR: false,
-          ),
-        ) {
+  CaregiverAccessNotifier({required this._caregiverRepo, this._webSocket})
+    : super(
+        CaregiverAccessState(
+          permissions: {
+            'live_video': true,
+            'health': true,
+            'ai_monitoring': true,
+            'ai_chatbot': true,
+            'custom_parent_folder': true,
+            'shop': true,
+            'real_time_alerts': true,
+            'camera_snapshot': true,
+            'health_data': true,
+            'ai_assistant': true,
+            'custom_music': false,
+            'emergency_alerts': true,
+          },
+          selectedDurationLabel: '30 Mins',
+          activeSessions: [],
+          accessHistory: [],
+          qrToken: '',
+          isGeneratingQR: false,
+        ),
+      ) {
     loadSessions(loadHistory: true);
     _startTimer();
     _listenForAccessEvents();
@@ -100,30 +98,44 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
   void _listenForAccessEvents() {
     if (_webSocket == null) return;
 
-    _acceptedSubscription = _webSocket.caregiverAccessAcceptedStream.listen((data) {
-      debugPrint('[CaregiverAccessNotifier] Real-time socket event caregiver.access.accepted: $data');
-      final permId = data['accessId'] as String? ?? data['permissionId'] as String? ?? '';
+    _acceptedSubscription = _webSocket.caregiverAccessAcceptedStream.listen((
+      data,
+    ) {
+      debugPrint(
+        '[CaregiverAccessNotifier] Real-time socket event caregiver.access.accepted: $data',
+      );
+      final permId =
+          data['accessId'] as String? ?? data['permissionId'] as String? ?? '';
       final caregiverName = data['caregiverName'] as String? ?? 'Caregiver';
       final expiresAtStr = data['expiresAt'] as String?;
       final expiresAt = expiresAtStr != null
-          ? DateTime.tryParse(expiresAtStr) ?? DateTime.now().add(const Duration(minutes: 30))
+          ? DateTime.tryParse(expiresAtStr) ??
+                DateTime.now().add(const Duration(minutes: 30))
           : DateTime.now().add(const Duration(minutes: 30));
 
       final Map<String, bool> perms = data['permissions'] is Map
-          ? Map<String, bool>.from((data['permissions'] as Map).map((k, v) => MapEntry(k.toString(), v == true)))
+          ? Map<String, bool>.from(
+              (data['permissions'] as Map).map(
+                (k, v) => MapEntry(k.toString(), v == true),
+              ),
+            )
           : state.permissions;
 
       final newSession = ActiveSession(
         id: permId,
         name: caregiverName,
         relationship: 'Caregiver',
-        imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+        imageUrl:
+            'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
         expiresAt: expiresAt,
         status: SessionStatus.active,
         permissions: perms,
       );
 
-      final updated = [newSession, ...state.activeSessions.where((s) => s.id != permId)];
+      final updated = [
+        newSession,
+        ...state.activeSessions.where((s) => s.id != permId),
+      ];
       state = state.copyWith(
         activeSessions: updated,
         qrToken: '',
@@ -133,20 +145,29 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
       loadSessions(loadHistory: true);
     });
 
-    _permissionsSubscription = _webSocket.caregiverPermissionsUpdatedStream.listen((data) {
-      final permId = data['accessId'] as String? ?? data['permissionId'] as String? ?? '';
-      if (permId.isNotEmpty && data['permissions'] is Map) {
-        final updatedPerms = Map<String, bool>.from((data['permissions'] as Map).map((k, v) => MapEntry(k.toString(), v == true)));
-        final updatedSessions = state.activeSessions.map((s) {
-          return s.id == permId ? s.copyWith(permissions: updatedPerms) : s;
-        }).toList();
-        state = state.copyWith(activeSessions: updatedSessions);
-      }
-      loadSessions();
-    });
+    _permissionsSubscription = _webSocket.caregiverPermissionsUpdatedStream
+        .listen((data) {
+          final permId =
+              data['accessId'] as String? ??
+              data['permissionId'] as String? ??
+              '';
+          if (permId.isNotEmpty && data['permissions'] is Map) {
+            final updatedPerms = Map<String, bool>.from(
+              (data['permissions'] as Map).map(
+                (k, v) => MapEntry(k.toString(), v == true),
+              ),
+            );
+            final updatedSessions = state.activeSessions.map((s) {
+              return s.id == permId ? s.copyWith(permissions: updatedPerms) : s;
+            }).toList();
+            state = state.copyWith(activeSessions: updatedSessions);
+          }
+          loadSessions();
+        });
 
     _extendedSubscription = _webSocket.caregiverExtendedStream.listen((data) {
-      final permId = data['accessId'] as String? ?? data['permissionId'] as String? ?? '';
+      final permId =
+          data['accessId'] as String? ?? data['permissionId'] as String? ?? '';
       final newExpiresAtStr = data['expiresAt'] as String?;
       if (permId.isNotEmpty && newExpiresAtStr != null) {
         final newExpiresAt = DateTime.tryParse(newExpiresAtStr);
@@ -160,16 +181,22 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
       loadSessions();
     });
 
-    _revokedSubscription = _webSocket.caregiverRevokedStream.listen((revokedId) {
+    _revokedSubscription = _webSocket.caregiverRevokedStream.listen((
+      revokedId,
+    ) {
       if (revokedId.isNotEmpty) {
-        final updated = state.activeSessions.where((s) => s.id != revokedId).toList();
+        final updated = state.activeSessions
+            .where((s) => s.id != revokedId)
+            .toList();
         state = state.copyWith(activeSessions: updated);
       }
       loadSessions(loadHistory: true);
     });
 
     _connectionSubscription = _webSocket.stateStream.listen((connection) {
-      if (connection == WsConnectionState.connected) loadSessions(loadHistory: true);
+      if (connection == WsConnectionState.connected) {
+        loadSessions(loadHistory: true);
+      }
     });
   }
 
@@ -263,7 +290,11 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
   }
 
   void cancelPendingQR() {
-    state = state.copyWith(qrToken: '', isGeneratingQR: false, clearQrError: true);
+    state = state.copyWith(
+      qrToken: '',
+      isGeneratingQR: false,
+      clearQrError: true,
+    );
   }
 
   void generateNewQR() {
@@ -272,11 +303,7 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
 
   void shareLiveMonitoring() {
     state = state.copyWith(selectedDurationLabel: '24 Hours');
-    _generateNewQR(
-      silent: false,
-      email: '*',
-      role: 'LIVE_MONITOR_ONLY',
-    );
+    _generateNewQR(silent: false, email: '*', role: 'LIVE_MONITOR_ONLY');
   }
 
   Future<void> _generateNewQR({
@@ -297,8 +324,10 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
         email: email,
         role: role,
       );
-      debugPrint('[QR] Token generated successfully with duration: ${duration.inMinutes}m. Data length: ${token.length}');
-      
+      debugPrint(
+        '[QR] Token generated successfully with duration: ${duration.inMinutes}m. Data length: ${token.length}',
+      );
+
       state = state.copyWith(
         qrToken: token,
         isGeneratingQR: false,
@@ -308,10 +337,7 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
     } catch (e, stackTrace) {
       debugPrint('[QR] ❌ generateInviteToken FAILED: $e\n$stackTrace');
       final userMessage = CaregiverErrorMapper.map(e);
-      state = state.copyWith(
-        isGeneratingQR: false,
-        qrError: userMessage,
-      );
+      state = state.copyWith(isGeneratingQR: false, qrError: userMessage);
     }
   }
 
@@ -351,8 +377,9 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
       timestamp: now,
     );
 
-    final updatedActive =
-        state.activeSessions.where((s) => s.id != sessionId).toList();
+    final updatedActive = state.activeSessions
+        .where((s) => s.id != sessionId)
+        .toList();
     final updatedHistory = [historyEntry, ...state.accessHistory];
 
     state = state.copyWith(
@@ -389,11 +416,7 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
       role = 'SECONDARY_PARENT';
     }
 
-    _generateNewQR(
-      silent: false,
-      email: '*',
-      role: role,
-    );
+    _generateNewQR(silent: false, email: '*', role: role);
   }
 
   Future<bool> grantTemporaryAccess({
@@ -423,7 +446,9 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
       await loadSessions();
       return true;
     } catch (e) {
-      debugPrint('[CaregiverAccessNotifier] revokeTemporaryPermission error: $e');
+      debugPrint(
+        '[CaregiverAccessNotifier] revokeTemporaryPermission error: $e',
+      );
       return false;
     }
   }
@@ -441,11 +466,18 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
     required String permissionId,
     required Map<String, bool> permissions,
   }) async {
-    debugPrint('[CaregiverAccessNotifier] Permission update requested for access $permissionId');
+    debugPrint(
+      '[CaregiverAccessNotifier] Permission update requested for access $permissionId',
+    );
     state = state.copyWith(
       permissions: permissions,
-      activeSessions: state.activeSessions.map((session) =>
-          session.id == permissionId ? session.copyWith(permissions: permissions) : session).toList(),
+      activeSessions: state.activeSessions
+          .map(
+            (session) => session.id == permissionId
+                ? session.copyWith(permissions: permissions)
+                : session,
+          )
+          .toList(),
     );
 
     if (permissionId.trim().isEmpty || permissionId.startsWith('h_')) {
@@ -453,18 +485,30 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
     }
 
     try {
-      final updated = await _caregiverRepo.updatePermissions(permissionId, permissions);
+      final updated = await _caregiverRepo.updatePermissions(
+        permissionId,
+        permissions,
+      );
       final persistedPermissions = updated['permissions'] is Map
-          ? Map<String, bool>.from((updated['permissions'] as Map).map(
-              (key, value) => MapEntry(key.toString(), value == true),
-            ))
+          ? Map<String, bool>.from(
+              (updated['permissions'] as Map).map(
+                (key, value) => MapEntry(key.toString(), value == true),
+              ),
+            )
           : permissions;
       state = state.copyWith(
         permissions: persistedPermissions,
-        activeSessions: state.activeSessions.map((session) =>
-            session.id == permissionId ? session.copyWith(permissions: persistedPermissions) : session).toList(),
+        activeSessions: state.activeSessions
+            .map(
+              (session) => session.id == permissionId
+                  ? session.copyWith(permissions: persistedPermissions)
+                  : session,
+            )
+            .toList(),
       );
-      debugPrint('[CaregiverAccessNotifier] Permission update succeeded for access $permissionId');
+      debugPrint(
+        '[CaregiverAccessNotifier] Permission update succeeded for access $permissionId',
+      );
       return true;
     } catch (e) {
       debugPrint('[CaregiverAccessNotifier] Remote permission sync notice: $e');
@@ -489,8 +533,12 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
   Duration parseCustomDuration(String label) {
     final lower = label.toLowerCase().trim();
     final daysMatch = RegExp(r'(\d+)\s*(?:days|day|d)\b').firstMatch(lower);
-    final hoursMatch = RegExp(r'(\d+)\s*(?:hours|hour|hrs|hr|h)\b').firstMatch(lower);
-    final minsMatch = RegExp(r'(\d+)\s*(?:minutes|minute|mins|min|m)\b').firstMatch(lower);
+    final hoursMatch = RegExp(
+      r'(\d+)\s*(?:hours|hour|hrs|hr|h)\b',
+    ).firstMatch(lower);
+    final minsMatch = RegExp(
+      r'(\d+)\s*(?:minutes|minute|mins|min|m)\b',
+    ).firstMatch(lower);
 
     int days = 0;
     int hours = 0;
@@ -537,7 +585,10 @@ class CaregiverAccessNotifier extends StateNotifier<CaregiverAccessState> {
 
 final caregiverAccessProvider =
     StateNotifierProvider<CaregiverAccessNotifier, CaregiverAccessState>((ref) {
-  final caregiverRepo = ref.watch(caregiverRepositoryProvider);
-  final webSocket = ref.watch(webSocketServiceProvider);
-  return CaregiverAccessNotifier(caregiverRepo: caregiverRepo, webSocket: webSocket);
-});
+      final caregiverRepo = ref.watch(caregiverRepositoryProvider);
+      final webSocket = ref.watch(webSocketServiceProvider);
+      return CaregiverAccessNotifier(
+        caregiverRepo: caregiverRepo,
+        webSocket: webSocket,
+      );
+    });

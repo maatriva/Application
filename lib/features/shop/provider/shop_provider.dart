@@ -48,15 +48,8 @@ class ShopNotifier extends StateNotifier<ShopState> {
         ShopState(
           products: initialMockProducts,
           categories: initialCategories,
-          cart: [
-            CartItem(
-              product: initialMockProducts[1],
-              quantity: 2,
-            ), // Pre-load Soft Touch Pacifier with qty 2 as in screenshot badge
-          ],
-          wishlist: [
-            initialMockProducts[1].id,
-          ], // Pacifier preloaded in wishlist (red heart)
+          cart: [],
+          wishlist: [],
           searchQuery: '',
           selectedCategory: 'All',
           filter: const ProductFilter(),

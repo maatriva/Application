@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -27,7 +28,9 @@ import '../widgets/ai_feature_detail_sheet.dart';
 class AiMonitoringScreen extends ConsumerWidget {
   const AiMonitoringScreen({super.key});
 
-  List<AiFeatureModel> _buildFeaturesWithLiveTelemetry(DashboardState dashboardState) {
+  List<AiFeatureModel> _buildFeaturesWithLiveTelemetry(
+    DashboardState dashboardState,
+  ) {
     final telemetry = dashboardState.latestTelemetry;
 
     final hrVal = telemetry?['heart_rate']?.value.toInt();
@@ -41,52 +44,66 @@ class AiMonitoringScreen extends ConsumerWidget {
     final sleepStatusText = sleepVal > 0 ? 'Deep Sleep' : 'Good';
 
     return [
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'posture_detection',
         name: 'Posture',
-        description: 'Real-time infant sleeping posture & roll-over safety monitoring.',
+        description:
+            'Real-time infant sleeping posture & roll-over safety monitoring.',
         icon: Icons.child_care_rounded,
         emoji: '🧑‍🍼',
         status: 'Normal',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.high,
         category: 'Safety & Motion',
         analysis: 'Baby is sleeping safely on back posture.',
-        detailedInsight: 'Computer vision camera tracks baby body axis to alert parents if baby rolls onto stomach.',
+        detailedInsight:
+            'Computer vision camera tracks baby body axis to alert parents if baby rolls onto stomach.',
         metrics: {'Posture': 'On Back', 'Safety': 'Optimal'},
       ),
       AiFeatureModel(
         id: 'cry_analysis',
         name: 'Cry Analysis',
-        description: 'Acoustic spectral classification of crying patterns & discomfort levels.',
+        description:
+            'Acoustic spectral classification of crying patterns & discomfort levels.',
         icon: Icons.record_voice_over_rounded,
         emoji: '😭',
         status: cryStatusText,
-        statusColor: cryVal > 0 ? const Color(0xFFE53935) : const Color(0xFF2E7D32),
+        statusColor: cryVal > 0
+            ? const Color(0xFFE53935)
+            : const Color(0xFF2E7D32),
         priority: AiFeaturePriority.high,
         category: 'Acoustics',
-        analysis: cryVal > 0 ? 'Cry detected — reviewing acoustic discomfort frequency.' : 'No pain or fatigue cry patterns detected.',
-        detailedInsight: 'AI audio analyzer categorizes infant cries into hunger, fatigue, diaper discomfort, or pain.',
-        metrics: {'Cry Index': '${cryVal.toStringAsFixed(1)}', 'Pattern': cryVal > 0 ? 'Active' : 'Quiet'},
+        analysis: cryVal > 0
+            ? 'Cry detected — reviewing acoustic discomfort frequency.'
+            : 'No pain or fatigue cry patterns detected.',
+        detailedInsight:
+            'AI audio analyzer categorizes infant cries into hunger, fatigue, diaper discomfort, or pain.',
+        metrics: {
+          'Cry Index': cryVal.toStringAsFixed(1),
+          'Pattern': cryVal > 0 ? 'Active' : 'Quiet',
+        },
       ),
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'movement_monitoring',
         name: 'Movement',
-        description: 'Micro-motion tracking of arm & leg restlessness during sleep.',
+        description:
+            'Micro-motion tracking of arm & leg restlessness during sleep.',
         icon: Icons.directions_run_rounded,
         emoji: '🚶',
         status: 'Normal',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.medium,
         category: 'Activity',
         analysis: 'Restlessness is minimal and steady.',
-        detailedInsight: 'Radar and video movement sensors monitor nocturnal motor activity and startle reflexes.',
+        detailedInsight:
+            'Radar and video movement sensors monitor nocturnal motor activity and startle reflexes.',
         metrics: {'Motion Level': '12%', 'Rest Index': 'High'},
       ),
       AiFeatureModel(
         id: 'sleep_analysis',
         name: 'Sleep',
-        description: 'Sleep cycle stage segmentation & deep sleep efficiency metrics.',
+        description:
+            'Sleep cycle stage segmentation & deep sleep efficiency metrics.',
         icon: Icons.nights_stay_rounded,
         emoji: '😴',
         status: sleepStatusText,
@@ -94,27 +111,31 @@ class AiMonitoringScreen extends ConsumerWidget {
         priority: AiFeaturePriority.medium,
         category: 'Sleep',
         analysis: 'Deep sleep ratio is 89%.',
-        detailedInsight: 'Tracks circadian sleep quality, REM stages, light sleep, and sleep interruption counts.',
+        detailedInsight:
+            'Tracks circadian sleep quality, REM stages, light sleep, and sleep interruption counts.',
         metrics: {'Duration': '8h 24m', 'Efficiency': '89%'},
       ),
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'facial_state_analysis',
         name: 'Facial State',
-        description: 'Landmark camera analysis for infant emotional distress & comfort.',
+        description:
+            'Landmark camera analysis for infant emotional distress & comfort.',
         icon: Icons.face_rounded,
         emoji: '🙂',
         status: 'Calm',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.medium,
         category: 'Vision',
         analysis: 'Facial muscle tone is relaxed.',
-        detailedInsight: 'Detects eye closure, forehead tension, and smile landmarks during wakefulness and sleep.',
+        detailedInsight:
+            'Detects eye closure, forehead tension, and smile landmarks during wakefulness and sleep.',
         metrics: {'Expression': 'Calm', 'Tension': 'Low'},
       ),
       AiFeatureModel(
         id: 'heart_rate_detection',
         name: 'Heart Rate',
-        description: 'Optical sensor pulse analysis & abnormal rhythm detection.',
+        description:
+            'Optical sensor pulse analysis & abnormal rhythm detection.',
         icon: Icons.favorite_rounded,
         emoji: '❤️',
         status: hrText,
@@ -122,7 +143,8 @@ class AiMonitoringScreen extends ConsumerWidget {
         priority: AiFeaturePriority.medium,
         category: 'Vitals',
         analysis: 'Heart rate is $hrText (normal infant range).',
-        detailedInsight: 'Monitors cardiac rate and heart rate variability (HRV) for early illness detection.',
+        detailedInsight:
+            'Monitors cardiac rate and heart rate variability (HRV) for early illness detection.',
         metrics: {'BPM': hrText, 'Rhythm': 'Regular'},
       ),
       AiFeatureModel(
@@ -136,49 +158,55 @@ class AiMonitoringScreen extends ConsumerWidget {
         priority: AiFeaturePriority.medium,
         category: 'Vitals',
         analysis: 'Breathing rate is $respText.',
-        detailedInsight: 'Uses micro-radar to monitor chest rise and fall, detecting apnea pauses or shallow breathing.',
+        detailedInsight:
+            'Uses micro-radar to monitor chest rise and fall, detecting apnea pauses or shallow breathing.',
         metrics: {'RPM': respText, 'Airway': 'Clear'},
       ),
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'sentiment_engine',
         name: 'Behavior',
-        description: 'Long-term emotional balance & environmental mood tracking.',
+        description:
+            'Long-term emotional balance & environmental mood tracking.',
         icon: Icons.mood_rounded,
         emoji: '😊',
         status: 'Content',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.low,
         category: 'Behavior',
         analysis: 'Positive mood stability score.',
-        detailedInsight: 'Synthesizes diurnal crying, sleep, and interaction events to estimate nursery contentment.',
+        detailedInsight:
+            'Synthesizes diurnal crying, sleep, and interaction events to estimate nursery contentment.',
         metrics: {'Mood': 'Content', 'Score': '9.4/10'},
       ),
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'gases_analysis',
         name: 'Gases & Air',
         description: 'Air quality, VOC & CO2 toxic gas safety monitoring.',
         icon: Icons.co2_rounded,
         emoji: '😷',
         status: 'Safe Air',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.low,
         category: 'Environment',
         analysis: 'Air quality is clean.',
-        detailedInsight: 'IoT sensor continuously checks VOCs, carbon dioxide, ambient temperature, and humidity.',
+        detailedInsight:
+            'IoT sensor continuously checks VOCs, carbon dioxide, ambient temperature, and humidity.',
         metrics: {'CO2': '412 ppm', 'Air Quality': 'Clean'},
       ),
-      AiFeatureModel(
+      const AiFeatureModel(
         id: 'voice_assistant',
         name: 'Voice Agent',
-        description: 'Interactive AI pediatrician voice agent & automatic lullaby soothing.',
+        description:
+            'Interactive AI pediatrician voice agent & automatic lullaby soothing.',
         icon: Icons.smart_toy_rounded,
         emoji: '🤖',
         status: 'Ready',
-        statusColor: const Color(0xFF2E7D32),
+        statusColor: Color(0xFF2E7D32),
         priority: AiFeaturePriority.low,
         category: 'AI Agent',
         analysis: 'Interactive pediatrician agent standby.',
-        detailedInsight: 'Conversational AI agent capable of answering pediatric queries and playing soothing lullabies.',
+        detailedInsight:
+            'Conversational AI agent capable of answering pediatric queries and playing soothing lullabies.',
         metrics: {'Status': 'Ready', 'Agent': 'Online'},
       ),
     ];
@@ -189,7 +217,8 @@ class AiMonitoringScreen extends ConsumerWidget {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool hasAiPerm = !isCaregiver ||
+    final bool hasAiPerm =
+        !isCaregiver ||
         (perms['ai_monitoring'] == true ||
             perms['ai'] == true ||
             perms['canViewAiMonitoring'] == true);
@@ -204,34 +233,50 @@ class AiMonitoringScreen extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final features = _buildFeaturesWithLiveTelemetry(dashboardState);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallPhone = screenWidth < 360;
-    final gridChildAspectRatio = isSmallPhone ? 1.15 : 1.25;
+    final gridChildAspectRatio = isSmallPhone ? 1.45 : 1.55;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, color: AppColors.royalBlue, size: 22),
+            const Icon(
+              Icons.auto_awesome_rounded,
+              color: AppColors.terracotta,
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Text(
-              'AI Monitoring',
+              'AI Health Insights',
               style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold,
-                color: AppColors.navyDeep,
+                color: isDark ? AppColors.cream : AppColors.deepPlum,
                 fontSize: 20.sp,
               ),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'AI Assistant Chat',
+            icon: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: AppColors.terracotta,
+            ),
+            onPressed: () => context.push('/ai-assistant'),
+          ),
           if (!isCaregiver)
             IconButton(
-              icon: const Icon(Icons.help_outline_rounded, color: AppColors.textSecondary),
+              icon: Icon(
+                Icons.help_outline_rounded,
+                color: isDark ? AppColors.cream : AppColors.textSecondary,
+              ),
               onPressed: () => context.push('/ai-subscription'),
             ),
         ],
@@ -243,21 +288,30 @@ class AiMonitoringScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!isCaregiver)
+              if (kDebugMode && !isCaregiver)
                 Container(
                   margin: EdgeInsets.only(bottom: 12.h),
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: AppColors.royalBlue.withValues(alpha: 0.15)),
+                    border: Border.all(
+                      color: AppColors.royalBlue.withValues(alpha: 0.15),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: Color(0xFF2E7D32), size: 15),
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: Color(0xFF2E7D32),
+                            size: 15,
+                          ),
                           SizedBox(width: 6.w),
                           Text(
                             'AI Subscribed (Simulated)',
@@ -276,7 +330,9 @@ class AiMonitoringScreen extends ConsumerWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         onPressed: () async {
-                          await ref.read(aiSubscriptionProvider.notifier).resetSubscription();
+                          await ref
+                              .read(aiSubscriptionProvider.notifier)
+                              .resetSubscription();
                           if (context.mounted) {
                             context.go('/ai-subscription');
                           }
@@ -295,7 +351,7 @@ class AiMonitoringScreen extends ConsumerWidget {
                 ),
 
               // 1. AI STATUS SUMMARY CARD
-              _buildUltraSmallAiStatusCard(context),
+              _buildUltraSmallAiStatusCard(context, dashboardState),
 
               SizedBox(height: 24.h),
 
@@ -335,7 +391,23 @@ class AiMonitoringScreen extends ConsumerWidget {
   }
 
   /// AI STATUS SUMMARY CARD
-  Widget _buildUltraSmallAiStatusCard(BuildContext context) {
+  Widget _buildUltraSmallAiStatusCard(BuildContext context, DashboardState dashboardState) {
+    final device = dashboardState.device;
+    final isOffline = device == null ||
+        (device.status != 'online' &&
+            device.status != 'ONLINE' &&
+            device.status != 'Connected' &&
+            device.status != 'PAIRED');
+
+    final statusText = isOffline ? 'Standby' : 'Active';
+    final statusColor = isOffline ? AppColors.statusCaution : AppColors.statusNormal;
+    final statusBg = isOffline ? AppColors.blush : const Color(0xFFE8F5E9);
+    final summaryMessage = isOffline
+        ? 'Awaiting live nursery telemetry stream'
+        : 'Posture, acoustic crying and vitals monitored';
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return ClayContainer(
       borderRadius: 18,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -344,12 +416,12 @@ class AiMonitoringScreen extends ConsumerWidget {
           Container(
             padding: EdgeInsets.all(8.r),
             decoration: BoxDecoration(
-              color: AppColors.royalBlue.withValues(alpha: 0.1),
+              color: AppColors.terracotta.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.auto_awesome_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.terracotta,
               size: 20.r,
             ),
           ),
@@ -361,26 +433,29 @@ class AiMonitoringScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Text(
-                      '✨ AI Status',
+                      'AI Nursery Engine',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: isDark ? AppColors.cream.withValues(alpha: 0.7) : AppColors.textSecondary,
                       ),
                     ),
                     SizedBox(width: 8.w),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
+                        color: statusBg,
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Text(
-                        '92 • Stable',
+                        statusText,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF2E7D32),
+                          color: statusColor,
                         ),
                       ),
                     ),
@@ -388,11 +463,11 @@ class AiMonitoringScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'No major concerns detected',
+                  summaryMessage,
                   style: GoogleFonts.outfit(
-                    fontSize: 14.sp,
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.navyDeep,
+                    color: isDark ? AppColors.cream : AppColors.deepPlum,
                   ),
                 ),
               ],

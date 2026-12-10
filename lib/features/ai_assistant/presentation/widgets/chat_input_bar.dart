@@ -43,7 +43,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.transparent, // Let parent handle background or shadow
       ),
       child: SafeArea(
@@ -60,7 +60,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   ), // Soft background matching design
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.08),
+                    color: AppColors.primary.withValues(alpha: 0.08),
                     width: 1.2,
                   ),
                 ),
@@ -99,7 +99,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                           Icons.send_rounded,
                           color: _hasText
                               ? AppColors.primary
-                              : AppColors.primary.withOpacity(0.4),
+                              : AppColors.primary.withValues(alpha: 0.4),
                           size: 20,
                         ),
                       ),
@@ -133,7 +133,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.24),
+                      color: AppColors.primary.withValues(alpha: 0.24),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),

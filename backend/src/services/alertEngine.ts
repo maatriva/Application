@@ -12,7 +12,7 @@ export interface TelemetryPacket {
   signalStrength: number;
   status: string;
   cradleId: string;
-  sequenceNumber: number;
+  sequenceNumber?: number;
 }
 
 export interface AlertTrigger {

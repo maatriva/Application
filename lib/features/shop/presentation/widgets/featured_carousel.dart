@@ -111,7 +111,7 @@ class _FeaturedCarouselState extends ConsumerState<FeaturedCarousel> {
                 borderRadius: BorderRadius.circular(3.r),
                 color: _currentPage == index
                     ? AppColors.primary
-                    : AppColors.primary.withOpacity(0.2),
+                    : AppColors.primary.withValues(alpha: 0.2),
               ),
             ),
           ),
@@ -129,10 +129,10 @@ class _FeaturedCarouselState extends ConsumerState<FeaturedCarousel> {
         margin: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24.r),
-          color: AppColors.primaryLight.withOpacity(0.4),
+          color: AppColors.primaryLight.withValues(alpha: 0.4),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.04),
+              color: AppColors.primary.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -151,7 +151,7 @@ class _FeaturedCarouselState extends ConsumerState<FeaturedCarousel> {
                   height: 150.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary.withOpacity(0.06),
+                    color: AppColors.primary.withValues(alpha: 0.06),
                   ),
                 ),
               ),
@@ -163,7 +163,7 @@ class _FeaturedCarouselState extends ConsumerState<FeaturedCarousel> {
                   height: 100.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                   ),
                 ),
               ),
@@ -282,7 +282,7 @@ class _FeaturedCarouselState extends ConsumerState<FeaturedCarousel> {
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,
                                 colors: [
-                                  AppColors.primaryLight.withOpacity(0.0),
+                                  AppColors.primaryLight.withValues(alpha: 0.0),
                                   Colors.transparent,
                                 ],
                               ),

@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { AiService } from './ai.service';
+import { AiService, AI_MEDICAL_DISCLAIMER } from './ai.service';
 import { prisma } from '../../config/database';
 import { AuthenticatedRequest } from '../auth/auth.types';
 import { Logger } from '../../utils/logger';
@@ -17,7 +17,10 @@ export class AiController {
         sleepHours,
         cryCount,
       });
-      res.json({ insight });
+      res.json({
+        insight,
+        disclaimer: AI_MEDICAL_DISCLAIMER,
+      });
     } catch (error: any) {
       Logger.error('Gemini Insight Generation Error:', { error });
       res.status(500).json({

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
@@ -23,9 +23,14 @@ class WellnessSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heartRate = telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
-    final breathingRate = telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
-    final roomTemp = telemetry?['room_temperature']?.value.toStringAsFixed(1) ?? telemetry?['body_temperature']?.value.toStringAsFixed(1) ?? '--';
+    final heartRate =
+        telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
+    final breathingRate =
+        telemetry?['breathing_rate']?.value.toInt().toString() ?? '--';
+    final roomTemp =
+        telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
+        telemetry?['body_temperature']?.value.toStringAsFixed(1) ??
+        '--';
     final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '--';
 
     final screenWidth = MediaQuery.of(context).size.width;
@@ -109,8 +114,8 @@ class WellnessSection extends StatelessWidget {
               value: breathingRate,
               unit: '/min',
               icon: Icons.air_rounded,
-              iconBgColor: const Color(0xFFEBF3FF),
-              iconColor: const Color(0xFF3B82F6),
+              iconBgColor: AppColors.blush,
+              iconColor: AppColors.terracotta,
               trend: 'Normal rhythm',
               sensorType: 'breathing_rate',
             ),
@@ -131,8 +136,8 @@ class WellnessSection extends StatelessWidget {
               value: humidity == '--' ? '--' : '$humidity%',
               unit: '',
               icon: Icons.water_drop_rounded,
-              iconBgColor: const Color(0xFFE0F7FA),
-              iconColor: const Color(0xFF00ACC1),
+              iconBgColor: AppColors.blush,
+              iconColor: AppColors.roseClay,
               trend: 'Ideal range',
               sensorType: 'humidity',
             ),
@@ -154,9 +159,7 @@ class WellnessSection extends StatelessWidget {
     required String sensorType,
   }) {
     return ClayContainer(
-      onTap: isRestricted
-          ? null
-          : () => context.push('/wellness-monitoring'),
+      onTap: isRestricted ? null : () => context.push('/wellness-monitoring'),
       borderRadius: 22,
       padding: const EdgeInsets.all(12),
       shadows: AppColors.clayShadow,
@@ -186,20 +189,24 @@ class WellnessSection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.softMint,
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.trending_flat_rounded, size: 11, color: Color(0xFF059669)),
+                    const Icon(
+                      Icons.trending_flat_rounded,
+                      size: 11,
+                      color: AppColors.statusNormal,
+                    ),
                     const SizedBox(width: 2),
                     Text(
                       'Live',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF047857),
+                        color: AppColors.statusNormal,
                       ),
                     ),
                   ],

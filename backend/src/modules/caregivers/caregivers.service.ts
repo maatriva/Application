@@ -4,6 +4,76 @@ import { WebsocketServerManager } from '../../websocket/websocketServer';
 
 export class CaregiversService {
   /**
+   * Maps incoming permission keys from both Flutter ('live_video', 'health',
+   * 'ai_monitoring', 'real_time_alerts', 'custom_parent_folder') and backend
+   * ('camera_snapshot', 'health_data', 'ai_assistant', 'emergency_alerts',
+   * 'custom_music', 'canViewCamera', ...) into unified capability booleans.
+   */
+  private resolvePermissionCapabilities(
+    perms: Record<string, any> | undefined | null,
+    defaults: {
+      canViewLiveMonitoring: boolean;
+      canViewCamera: boolean;
+      canReceiveAlerts: boolean;
+      canViewTelemetry: boolean;
+      canViewCustomLullabies: boolean;
+      canPlayMusic: boolean;
+      canControlCradle: boolean;
+      canViewHealthHistory: boolean;
+      canUseAI: boolean;
+    }
+  ) {
+    const p = perms && typeof perms === 'object' ? perms : {};
+    const firstBool = (keys: string[], fallback: boolean): boolean => {
+      for (const k of keys) {
+        if (typeof p[k] === 'boolean') return p[k];
+      }
+      return fallback;
+    };
+
+    const canViewCamera = firstBool(
+      ['live_video', 'camera_snapshot', 'camera', 'canViewCamera'],
+      defaults.canViewCamera
+    );
+    const canViewTelemetry = firstBool(
+      ['health_data', 'health', 'telemetry', 'canViewTelemetry'],
+      defaults.canViewTelemetry
+    );
+    const canReceiveAlerts = firstBool(
+      ['emergency_alerts', 'real_time_alerts', 'alerts', 'notifications', 'canReceiveAlerts'],
+      defaults.canReceiveAlerts
+    );
+    const canPlayMusic = firstBool(
+      ['custom_music', 'custom_parent_folder', 'music', 'canPlayMusic', 'canViewCustomLullabies'],
+      defaults.canPlayMusic
+    );
+    const canUseAI = firstBool(
+      ['ai_assistant', 'ai_monitoring', 'ai_chatbot', 'canUseAI'],
+      defaults.canUseAI
+    );
+    const canControlCradle = firstBool(
+      ['cradle_controls', 'canControlCradle'],
+      defaults.canControlCradle
+    );
+    const canViewLiveMonitoring = firstBool(
+      ['live_monitoring', 'liveMonitoring', 'canViewLiveMonitoring'],
+      canViewCamera || canViewTelemetry || defaults.canViewLiveMonitoring
+    );
+
+    return {
+      canViewLiveMonitoring,
+      canViewCamera,
+      canReceiveAlerts,
+      canViewTelemetry,
+      canViewCustomLullabies: canPlayMusic,
+      canPlayMusic,
+      canControlCradle,
+      canViewHealthHistory: firstBool(['health_data', 'health', 'canViewHealthHistory'], defaults.canViewHealthHistory),
+      canUseAI,
+    };
+  }
+
+  /**
    * Helper to verify if user is parent or authorized caregiver for a baby.
    */
   private async isAuthorizedForBaby(babyId: string, userId: string): Promise<boolean> {
@@ -175,7 +245,7 @@ export class CaregiversService {
           });
         }
         return access;
-      }, { isolationLevel: 'Serializable' });
+      }, { isolationLevel: 'Serializable', timeout: 15000, maxWait: 10000 });
 
       // Audit Log
       await prisma.auditLog.create({
@@ -592,6 +662,18 @@ export class CaregiversService {
       cradle_controls: false,   // Cradle controls (Default: OFF)
     };
 
+    const resolvedCaps = this.resolvePermissionCapabilities(permsObj, {
+      canViewLiveMonitoring: true,
+      canViewCamera: false,
+      canReceiveAlerts: true,
+      canViewTelemetry: true,
+      canViewCustomLullabies: false,
+      canPlayMusic: false,
+      canControlCradle: false,
+      canViewHealthHistory: false,
+      canUseAI: true,
+    });
+
     const tempPermission = await (prisma as any).$transaction(async (tx: any) => {
       const active = await tx.temporaryCaregiverPermission.findFirst({
         where: { parentId: data.parentId, babyId: data.babyId, status: 'ACTIVE', revoked: false, expiresAt: { gt: now } },
@@ -627,21 +709,13 @@ export class CaregiversService {
           expiresAt,
           status: 'PENDING',
           revoked: false,
-          canViewLiveMonitoring: permsObj.camera_snapshot ?? permsObj.health_data ?? true,
-          canViewCamera: permsObj.camera_snapshot ?? false,
-          canReceiveAlerts: permsObj.emergency_alerts ?? true,
-          canViewTelemetry: permsObj.health_data ?? true,
-          canViewCustomLullabies: permsObj.custom_music ?? false,
-          canPlayMusic: permsObj.custom_music ?? false,
-          canControlCradle: permsObj.cradle_controls ?? false,
-          canViewHealthHistory: false, // Live data only, no history
-          canUseAI: permsObj.ai_assistant ?? true,
+          ...resolvedCaps,
         },
         include: {
           baby: { select: { id: true, name: true, gender: true, birthDate: true, photoUrl: true } },
         },
       });
-    }, { isolationLevel: 'Serializable' });
+    }, { isolationLevel: 'Serializable', timeout: 15000, maxWait: 10000 });
 
     await prisma.auditLog.create({
       data: {
@@ -865,19 +939,23 @@ export class CaregiversService {
       throw { statusCode: 404, message: 'Caregiver access record not found.' };
     }
 
+    const resolvedUpdateCaps = this.resolvePermissionCapabilities(permissions, {
+      canViewLiveMonitoring: record.canViewLiveMonitoring,
+      canViewCamera: record.canViewCamera,
+      canReceiveAlerts: record.canReceiveAlerts,
+      canViewTelemetry: record.canViewTelemetry,
+      canViewCustomLullabies: record.canViewCustomLullabies,
+      canPlayMusic: record.canPlayMusic,
+      canControlCradle: record.canControlCradle,
+      canViewHealthHistory: record.canViewHealthHistory,
+      canUseAI: record.canUseAI,
+    });
+
     const updated = await (prisma as any).temporaryCaregiverPermission.update({
       where: { id: record.id },
       data: {
         permissions,
-        canViewLiveMonitoring: permissions.live_monitoring ?? record.canViewLiveMonitoring,
-        canViewCamera: permissions.camera_snapshot ?? record.canViewCamera,
-        canReceiveAlerts: permissions.emergency_alerts ?? record.canReceiveAlerts,
-        canViewTelemetry: permissions.health_data ?? record.canViewTelemetry,
-        canViewCustomLullabies: permissions.custom_music ?? record.canViewCustomLullabies,
-        canPlayMusic: permissions.music ?? record.canPlayMusic,
-        canControlCradle: permissions.cradle_controls ?? record.canControlCradle,
-        canViewHealthHistory: permissions.health_data ?? record.canViewHealthHistory,
-        canUseAI: permissions.ai_assistant ?? record.canUseAI,
+        ...resolvedUpdateCaps,
       },
     });
 
@@ -992,6 +1070,8 @@ export class CaregiversService {
           permissionId: record.id,
           babyId: record.babyId,
           expiresAt: newExpiresAt.toISOString(),
+          extensionMinutes,
+          addedMinutes: extensionMinutes,
         };
         WebsocketServerManager.getInstance().emitToUser(record.caregiverId, 'caregiver_access_extended', payload);
         WebsocketServerManager.getInstance().emitToUser(record.caregiverId, 'caregiver:access_extended', payload);

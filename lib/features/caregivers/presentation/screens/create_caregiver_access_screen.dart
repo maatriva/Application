@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -29,7 +29,7 @@ class _CreateCaregiverAccessScreenState
   String _selectedDurationLabel = '30 Mins';
   int _selectedMinutes = 30;
 
-  Map<String, bool> _permissions = {
+  final Map<String, bool> _permissions = {
     'live_video': true,
     'health': true,
     'ai_monitoring': true,
@@ -96,7 +96,9 @@ class _CreateCaregiverAccessScreenState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Row(
             children: [
               const Icon(Icons.info_outline_rounded, color: AppColors.primary),
@@ -156,7 +158,8 @@ class _CreateCaregiverAccessScreenState
             color: AppColors.textPrimary,
           ),
           onPressed: () {
-            if (ref.read(authNotifierProvider).status != AuthStatus.authenticated) {
+            if (ref.read(authNotifierProvider).status !=
+                AuthStatus.authenticated) {
               context.go('/login');
             } else if (_currentStep > 1 && _currentStep < 4) {
               setState(() {
@@ -180,7 +183,8 @@ class _CreateCaregiverAccessScreenState
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: ref.watch(authNotifierProvider).status != AuthStatus.authenticated
+        child:
+            ref.watch(authNotifierProvider).status != AuthStatus.authenticated
             ? const UnauthorizedCaretakerCard()
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,8 +238,8 @@ class _CreateCaregiverAccessScreenState
           height: 32,
           decoration: BoxDecoration(
             color: isCompleted
-                ? const Color(0xFF00B894)
-                : (isActive ? AppColors.primary : const Color(0xFFE2E8F0)),
+                ? AppColors.statusNormal
+                : (isActive ? AppColors.terracotta : AppColors.blush),
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -244,7 +248,9 @@ class _CreateCaregiverAccessScreenState
                 : Text(
                     '$stepNumber',
                     style: GoogleFonts.plusJakartaSans(
-                      color: isActive ? Colors.white : const Color(0xFF64748B),
+                      color: isActive
+                          ? AppColors.buttonTextLight
+                          : AppColors.textSecondary,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -270,7 +276,9 @@ class _CreateCaregiverAccessScreenState
       child: Container(
         height: 2,
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        color: isDone ? const Color(0xFF00B894) : const Color(0xFFE2E8F0),
+        color: isDone
+            ? AppColors.statusNormal
+            : AppColors.roseClay.withValues(alpha: 0.3),
       ),
     );
   }
@@ -405,13 +413,17 @@ class _CreateCaregiverAccessScreenState
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isEnabled
-                        ? AppColors.primary.withValues(alpha: 0.1)
-                        : const Color(0xFFF1F5F9),
+                        ? AppColors.blush
+                        : (Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.plumDuskLight
+                            : AppColors.cream),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
-                    color: isEnabled ? AppColors.primary : const Color(0xFF94A3B8),
+                    color: isEnabled
+                        ? AppColors.terracotta
+                        : AppColors.textSecondary,
                     size: 22,
                   ),
                 ),
@@ -441,7 +453,7 @@ class _CreateCaregiverAccessScreenState
                 ),
                 Switch(
                   value: isEnabled,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                   onChanged: (val) {
                     setState(() {
                       _permissions[key] = val;
@@ -607,16 +619,17 @@ class _CreateCaregiverAccessScreenState
                             : Icons.cancel_rounded,
                         size: 18,
                         color: isGranted
-                            ? const Color(0xFF00B894)
-                            : const Color(0xFF94A3B8),
+                            ? AppColors.statusNormal
+                            : AppColors.textSecondary,
                       ),
                       const SizedBox(width: 10),
                       Text(
                         title,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
-                          fontWeight:
-                              isGranted ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isGranted
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           color: isGranted
                               ? AppColors.textPrimary
                               : AppColors.textSecondary,
@@ -637,20 +650,26 @@ class _CreateCaregiverAccessScreenState
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF5F5),
+              color: AppColors.blush,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFFCDD2)),
+              border: Border.all(
+                color: AppColors.statusCritical.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 20),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.statusCritical,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     state.qrError!,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      color: const Color(0xFFC62828),
+                      color: AppColors.statusCritical,
                     ),
                   ),
                 ),
@@ -688,7 +707,9 @@ class _CreateCaregiverAccessScreenState
                       const Icon(Icons.qr_code_2_rounded, size: 22),
                       const SizedBox(width: 8),
                       Text(
-                        state.qrError != null ? 'Retry Generating QR' : 'Generate Secure QR',
+                        state.qrError != null
+                            ? 'Retry Generating QR'
+                            : 'Generate Secure QR',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -717,24 +738,32 @@ class _CreateCaregiverAccessScreenState
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E1),
+                  color: AppColors.blush,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFFE082)),
+                  border: Border.all(
+                    color: AppColors.roseClay.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.sync_rounded,
-                        size: 16, color: Color(0xFFF57F17)),
+                    const Icon(
+                      Icons.sync_rounded,
+                      size: 16,
+                      color: AppColors.honeyGoldDark,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Waiting for caregiver to scan...',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFF57F17),
+                        color: AppColors.honeyGoldDark,
                       ),
                     ),
                   ],

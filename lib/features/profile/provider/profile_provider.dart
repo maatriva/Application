@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/providers.dart';
 import '../../../../domain/repositories/profile_repository.dart';
@@ -7,41 +7,46 @@ import '../../../../shared/models/profile.dart';
 class ProfileNotifier extends StateNotifier<ProfileState> {
   final ProfileRepository _profileRepo;
 
-  ProfileNotifier({required ProfileRepository profileRepo})
-      : _profileRepo = profileRepo,
-        super(
-          const ProfileState(
-            parentName: '',
-            parentEmail: '',
-            parentPhone: '',
-            parentAvatar: '',
-            relationship: '',
-            partnerName: '',
-            partnerPhone: '',
-            emergencyContactName: '',
-            emergencyContactPhone: '',
-            babyName: '',
-            babyDob: '',
-            babyGender: '',
-            babyWeight: 0.0,
-            babyHeight: 0.0,
-            babyAvatar: '',
-            allergies: '',
-            pediatricianName: '',
-            pediatricianPhone: '',
-            vaccines: [],
-            devices: [],
-            cryAlerts: true,
-            tempAlerts: true,
-            feedingReminders: false,
-            sleepAnalysisWeekly: true,
-            abnormalHeartRateAlerts: true,
-            twoFactorAuth: false,
-            biometricLogin: true,
-            shareDataWithPediatrician: true,
-          ),
-        ) {
-    loadProfile();
+  ProfileNotifier({
+    required this._profileRepo,
+    ProfileState? initialState,
+    bool autoLoad = true,
+  }) : super(
+         initialState ??
+             const ProfileState(
+               parentName: '',
+               parentEmail: '',
+               parentPhone: '',
+               parentAvatar: '',
+               relationship: '',
+               partnerName: '',
+               partnerPhone: '',
+               emergencyContactName: '',
+               emergencyContactPhone: '',
+               babyName: '',
+               babyDob: '',
+               babyGender: '',
+               babyWeight: 0.0,
+               babyHeight: 0.0,
+               babyAvatar: '',
+               allergies: '',
+               pediatricianName: '',
+               pediatricianPhone: '',
+               vaccines: [],
+               devices: [],
+               cryAlerts: true,
+               tempAlerts: true,
+               feedingReminders: false,
+               sleepAnalysisWeekly: true,
+               abnormalHeartRateAlerts: true,
+               twoFactorAuth: false,
+               biometricLogin: true,
+               shareDataWithPediatrician: true,
+             ),
+       ) {
+    if (autoLoad) {
+      loadProfile();
+    }
   }
 
   Future<void> loadProfile() async {
@@ -49,7 +54,9 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       final profile = await _profileRepo.getProfile();
       if (mounted) {
         state = profile;
-        debugPrint('[PROFILE] ProfileNotifier state updated with profile for ${profile.parentName}.');
+        debugPrint(
+          '[PROFILE] ProfileNotifier state updated with profile for ${profile.parentName}.',
+        );
       }
     } catch (e) {
       debugPrint('[PROFILE] ProfileNotifier loadProfile error: $e');
@@ -201,7 +208,9 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 }
 
-final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>((ref) {
+final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>((
+  ref,
+) {
   final profileRepo = ref.watch(profileRepositoryProvider);
   return ProfileNotifier(profileRepo: profileRepo);
 });

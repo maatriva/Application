@@ -51,12 +51,12 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(28.r),
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.08),
+                  color: AppColors.primary.withValues(alpha: 0.08),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.02),
+                    color: AppColors.primary.withValues(alpha: 0.02),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -75,13 +75,13 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
                 decoration: InputDecoration(
                   hintText: 'Search baby essentials...',
                   hintStyle: TextStyle(
-                    color: AppColors.textSecondary.withOpacity(0.5),
+                    color: AppColors.textSecondary.withValues(alpha: 0.5),
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w400,
                   ),
                   prefixIcon: Icon(
                     Icons.search_rounded,
-                    color: AppColors.primary.withOpacity(0.6),
+                    color: AppColors.primary.withValues(alpha: 0.6),
                     size: 22.r,
                   ),
                   suffixIcon: _controller.text.isNotEmpty
@@ -94,7 +94,9 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
                           },
                           child: Icon(
                             Icons.close_rounded,
-                            color: AppColors.textSecondary.withOpacity(0.6),
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.6,
+                            ),
                             size: 18.r,
                           ),
                         )
@@ -124,7 +126,7 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
                 borderRadius: BorderRadius.circular(16.r),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.3),
+                    color: AppColors.primary.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

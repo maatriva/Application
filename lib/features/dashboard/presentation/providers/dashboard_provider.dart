@@ -1,12 +1,14 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/api_config.dart';
+import '../../../../core/errors/api_exception.dart';
 import '../../../../core/services/providers.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../domain/repositories/baby_repository.dart';
 import '../../../../domain/repositories/device_repository.dart';
 import '../../../../domain/repositories/profile_repository.dart';
@@ -57,13 +59,13 @@ class DashboardState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isLoading,
-        errorMessage,
-        profile,
-        baby,
-        device,
-        latestTelemetry,
-      ];
+    isLoading,
+    errorMessage,
+    profile,
+    baby,
+    device,
+    latestTelemetry,
+  ];
 }
 
 class DashboardNotifier extends StateNotifier<DashboardState> {
@@ -84,39 +86,65 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   static const Duration _heartbeatTimeout = Duration(seconds: 15);
 
   DashboardNotifier({
-    required ProfileRepository profileRepo,
-    required BabyRepository babyRepo,
-    required DeviceRepository deviceRepo,
-    required WebSocketService wsService,
-    required IotDeviceRepository iotRepo,
-    required CacheService cacheService,
-    required ApiClient apiClient,
-  })  : _profileRepo = profileRepo,
-        _babyRepo = babyRepo,
-        _deviceRepo = deviceRepo,
-        _wsService = wsService,
-        _iotRepo = iotRepo,
-        _cacheService = cacheService,
-        _apiClient = apiClient,
-        super(DashboardState.initial()) {
-    loadDashboard();
-    _subscribeToStreams();
-    _startSessionExpiryCheck();
-    _startTelemetryPolling();
+    required this._profileRepo,
+    required this._babyRepo,
+    required this._deviceRepo,
+    required this._wsService,
+    required this._iotRepo,
+    required this._cacheService,
+    required this._apiClient,
+    DashboardState? initialState,
+    bool autoLoad = true,
+  }) : super(initialState ?? DashboardState.initial()) {
+    if (autoLoad) {
+      loadDashboard();
+      _subscribeToStreams();
+      _startSessionExpiryCheck();
+      _startTelemetryPolling();
+    }
   }
 
   void _startTelemetryPolling() {
     _telemetryPollTimer?.cancel();
     _telemetryPollTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
-      if (mounted && state.device != null && state.device!.deviceId.isNotEmpty) {
+      if (mounted &&
+          state.device != null &&
+          state.device!.deviceId.isNotEmpty) {
         try {
-          final telemetryList = await _deviceRepo.getLatestTelemetry(state.device!.deviceId);
+          final telemetryList = await _deviceRepo.getLatestTelemetry(
+            state.device!.deviceId,
+          );
           if (telemetryList.isNotEmpty && mounted) {
-            final updatedTelemetry = Map<String, VitalsTelemetry>.from(state.latestTelemetry ?? {});
+            final updatedTelemetry = Map<String, VitalsTelemetry>.from(
+              state.latestTelemetry ?? {},
+            );
+            DateTime? newestTimestamp;
             for (var v in telemetryList) {
               updatedTelemetry[v.sensorType] = v;
+              if (newestTimestamp == null || v.timestamp.isAfter(newestTimestamp)) {
+                newestTimestamp = v.timestamp;
+              }
             }
-            state = state.copyWith(latestTelemetry: updatedTelemetry);
+            final isRecent = newestTimestamp != null &&
+                DateTime.now().toUtc().difference(newestTimestamp.toUtc()).abs() <
+                    const Duration(minutes: 3);
+            ClientDeviceInfo? updatedDevice = state.device;
+            if (isRecent && updatedDevice != null) {
+              _resetHeartbeatTimer();
+              if (updatedDevice.status == 'offline' ||
+                  updatedDevice.status == 'OFFLINE') {
+                updatedDevice = updatedDevice.copyWith(status: 'ONLINE');
+              }
+            }
+            state = state.copyWith(
+              latestTelemetry: updatedTelemetry,
+              device: updatedDevice,
+            );
+          }
+        } on ApiException catch (apiErr) {
+          if (apiErr.statusCode == 401 || apiErr.statusCode == 403) {
+            // Stop polling immediately if unauthorized/forbidden to prevent error loops
+            _telemetryPollTimer?.cancel();
           }
         } catch (_) {}
       }
@@ -128,7 +156,9 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     _heartbeatTimer = Timer(_heartbeatTimeout, () {
       if (state.device != null && state.device!.status != 'offline') {
         if (kDebugMode) {
-          print('[DashboardNotifier] Device heartbeat timeout: marking cradle device as offline');
+          print(
+            '[DashboardNotifier] Device heartbeat timeout: marking cradle device as offline',
+          );
         }
         final updatedDevice = state.device!.copyWith(status: 'offline');
         state = state.copyWith(device: updatedDevice);
@@ -138,7 +168,9 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
   void _startSessionExpiryCheck() {
     _sessionExpiryTimer?.cancel();
-    _sessionExpiryTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
+    _sessionExpiryTimer = Timer.periodic(const Duration(seconds: 10), (
+      _,
+    ) async {
       final session = _cacheService.getCaregiverGrantedSession();
       if (session != null) {
         final expiresAtStr = session['expiresAt'] as String?;
@@ -146,14 +178,21 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
           final expiresAt = DateTime.tryParse(expiresAtStr);
           if (expiresAt != null && DateTime.now().isAfter(expiresAt)) {
             if (kDebugMode) {
-              print('[DashboardNotifier] Active caregiver session time expired. Clearing access.');
+              print(
+                '[DashboardNotifier] Active caregiver session time expired. Clearing access.',
+              );
             }
             await _cacheService.clearCaregiverGrantedSession();
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby');
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_id');
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby',
+            );
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby_id',
+            );
             state = state.copyWith(
               baby: null,
-              errorMessage: 'Caregiver access time granted by parent has expired.',
+              errorMessage:
+                  'Caregiver access time granted by parent has expired.',
             );
           }
         }
@@ -166,10 +205,14 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   StreamSubscription? _caregiverExtendedSubscription;
 
   void _subscribeToStreams() {
-    _telemetrySubscription = _iotRepo.telemetryStateStream.listen((telemetryMap) {
+    _telemetrySubscription = _iotRepo.telemetryStateStream.listen((
+      telemetryMap,
+    ) {
       _resetHeartbeatTimer();
       final currentTelemetry = state.latestTelemetry ?? {};
-      final updatedTelemetry = Map<String, VitalsTelemetry>.from(currentTelemetry);
+      final updatedTelemetry = Map<String, VitalsTelemetry>.from(
+        currentTelemetry,
+      );
 
       telemetryMap.forEach((sensorType, sensorPayload) {
         updatedTelemetry[sensorType.jsonValue] = VitalsTelemetry(
@@ -186,14 +229,18 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       state = state.copyWith(latestTelemetry: updatedTelemetry);
     });
 
-    _deviceStatusSubscription = _wsService.deviceStatusStream.listen((statusData) {
+    _deviceStatusSubscription = _wsService.deviceStatusStream.listen((
+      statusData,
+    ) {
       _resetHeartbeatTimer();
       final deviceId = statusData['deviceId'] as String?;
       final status = statusData['status'] as String?;
-      
+
       if (state.device != null && state.device!.deviceId == deviceId) {
         final lastSeenStr = statusData['lastSeen'] as String?;
-        final lastSeen = lastSeenStr != null ? DateTime.parse(lastSeenStr) : DateTime.now();
+        final lastSeen = lastSeenStr != null
+            ? DateTime.parse(lastSeenStr)
+            : DateTime.now();
         final battery = statusData['battery'] as int?;
 
         final updatedDevice = state.device!.copyWith(
@@ -205,30 +252,44 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       }
     });
 
-    _caregiverRevokedSubscription = _wsService.caregiverRevokedStream.listen((msg) async {
+    _caregiverRevokedSubscription = _wsService.caregiverRevokedStream.listen((
+      msg,
+    ) async {
       if (kDebugMode) {
         print('[DashboardNotifier] Caregiver access revoked by parent: $msg');
       }
       await clearCaregiverStateAndShowScanQR(msg);
     });
 
-    _caregiverGrantedSubscription = _wsService.caregiverGrantedStream.listen((data) async {
+    _caregiverGrantedSubscription = _wsService.caregiverGrantedStream.listen((
+      data,
+    ) async {
       if (kDebugMode) {
-        print('[DashboardNotifier] Caregiver access granted event received: $data');
+        print(
+          '[DashboardNotifier] Caregiver access granted event received: $data',
+        );
       }
       await loadDashboard(isRefreshing: true);
     });
 
-    _caregiverPermissionsUpdatedSubscription = _wsService.caregiverPermissionsUpdatedStream.listen((data) async {
-      if (kDebugMode) {
-        print('[DashboardNotifier] Caregiver permissions updated event received: $data');
-      }
-      await loadDashboard(isRefreshing: true);
-    });
+    _caregiverPermissionsUpdatedSubscription = _wsService
+        .caregiverPermissionsUpdatedStream
+        .listen((data) async {
+          if (kDebugMode) {
+            print(
+              '[DashboardNotifier] Caregiver permissions updated event received: $data',
+            );
+          }
+          await loadDashboard(isRefreshing: true);
+        });
 
-    _caregiverExtendedSubscription = _wsService.caregiverExtendedStream.listen((data) async {
+    _caregiverExtendedSubscription = _wsService.caregiverExtendedStream.listen((
+      data,
+    ) async {
       if (kDebugMode) {
-        print('[DashboardNotifier] Caregiver access extended event received: $data');
+        print(
+          '[DashboardNotifier] Caregiver access extended event received: $data',
+        );
       }
       await loadDashboard(isRefreshing: true);
     });
@@ -236,12 +297,20 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
   Future<void> clearCaregiverStateAndShowScanQR([String? msg]) async {
     if (kDebugMode) {
-      print('[DashboardNotifier] Clearing all caregiver state and resetting to Scan QR mode: $msg');
+      print(
+        '[DashboardNotifier] Clearing all caregiver state and resetting to Scan QR mode: $msg',
+      );
     }
     await _cacheService.clearCaregiverGrantedSession();
-    await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby');
-    await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_id');
-    await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_name');
+    await _cacheService.sharedPreferences.remove(
+      'maatriva_cache_selected_baby',
+    );
+    await _cacheService.sharedPreferences.remove(
+      'maatriva_cache_selected_baby_id',
+    );
+    await _cacheService.sharedPreferences.remove(
+      'maatriva_cache_selected_baby_name',
+    );
     _telemetrySubscription?.cancel();
     _wsService.setSelectedBaby('');
     state = DashboardState(
@@ -285,13 +354,17 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
           final candidateServers = <String>{
             resolvedServer,
             ApiConfig.baseUrl,
-            if (defaultTargetPlatform == TargetPlatform.android) 'http://10.0.2.2:3000',
+            if (defaultTargetPlatform == TargetPlatform.android)
+              'http://10.0.2.2:3000',
             'http://localhost:3000',
             ApiConfig.prodBaseUrl,
             ApiConfig.stagingBaseUrl,
           }.where((s) => s.trim().isNotEmpty).toList();
 
-          print('[DEBUG] Auto-resuming QR join with candidate servers: $candidateServers');
+          AppLog.d(
+            'Auto-resuming QR join with candidate servers: $candidateServers',
+            tag: 'DashboardProvider',
+          );
           for (final candidateUrl in candidateServers) {
             try {
               _apiClient.setBaseUrl(candidateUrl);
@@ -299,17 +372,23 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
                 '/caregivers/accept',
                 body: {'token': token},
               );
-              print('[DEBUG] Auto-resume invitation ACCEPTED on server: $candidateUrl');
+              AppLog.i(
+                'Auto-resume invitation ACCEPTED on server: $candidateUrl',
+                tag: 'DashboardProvider',
+              );
               ApiConfig.setCustomBaseUrl(candidateUrl);
               await prefs.remove('pending_qr_join_data');
               break;
             } catch (e) {
-              print('[DEBUG] Auto-resume candidate server $candidateUrl failed: $e');
+              AppLog.w(
+                'Auto-resume candidate server $candidateUrl failed: $e',
+                tag: 'DashboardProvider',
+              );
             }
           }
         }
       } catch (e) {
-        print('[DEBUG] Auto-resume join failed: $e');
+        AppLog.e('Auto-resume join failed', error: e, tag: 'DashboardProvider');
       }
     }
 
@@ -335,11 +414,15 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
       Map<String, VitalsTelemetry>? cachedTelemetryMap;
       if (cachedDevice != null) {
-        final cachedVitals = _cacheService.getCachedVitals(cachedDevice.deviceId);
+        final cachedVitals = _cacheService.getCachedVitals(
+          cachedDevice.deviceId,
+        );
         if (cachedVitals != null) {
           cachedTelemetryMap = {
             for (var entry in cachedVitals.entries)
-              entry.key: VitalsTelemetry.fromJson(entry.value as Map<String, dynamic>)
+              entry.key: VitalsTelemetry.fromJson(
+                entry.value as Map<String, dynamic>,
+              ),
           };
         }
       }
@@ -352,7 +435,11 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
           device: cachedDevice,
           latestTelemetry: cachedTelemetryMap,
         );
-        if (cachedDevice != null && (cachedDevice.status == 'online' || cachedDevice.status == 'ONLINE' || cachedDevice.status == 'Connected' || cachedDevice.status == 'PAIRED')) {
+        if (cachedDevice != null &&
+            (cachedDevice.status == 'online' ||
+                cachedDevice.status == 'ONLINE' ||
+                cachedDevice.status == 'Connected' ||
+                cachedDevice.status == 'PAIRED')) {
           _resetHeartbeatTimer();
         }
       } else {
@@ -393,24 +480,35 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
           if (isExpired) {
             if (kDebugMode) {
-              print('[DashboardNotifier] Caregiver session has EXPIRED. Clearing access.');
+              print(
+                '[DashboardNotifier] Caregiver session has EXPIRED. Clearing access.',
+              );
             }
             await _cacheService.clearCaregiverGrantedSession();
             baby = null;
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby');
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_id');
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby',
+            );
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby_id',
+            );
           } else {
             if (kDebugMode) {
-              print('[DashboardNotifier] Active caregiver session found with remaining time! Auto-selecting shared baby.');
+              print(
+                '[DashboardNotifier] Active caregiver session found with remaining time! Auto-selecting shared baby.',
+              );
             }
-            final realBabyId = (caregiverSession['babyId'] as String?) ??
+            final realBabyId =
+                (caregiverSession['babyId'] as String?) ??
                 (caregiverSession['baby']?['id'] as String?);
-            final babyMap = caregiverSession['baby'] as Map<String, dynamic>? ?? {
-              'id': realBabyId ?? 'shared_baby_01',
-              'name': caregiverSession['babyName'] ?? 'Shared Baby',
-              'dateOfBirth': '2024-01-01',
-              'gender': 'female',
-            };
+            final babyMap =
+                caregiverSession['baby'] as Map<String, dynamic>? ??
+                {
+                  'id': realBabyId ?? 'shared_baby_01',
+                  'name': caregiverSession['babyName'] ?? 'Shared Baby',
+                  'dateOfBirth': '2024-01-01',
+                  'gender': 'female',
+                };
             baby = BabyProfile.fromJson(babyMap);
             _wsService.setSelectedBaby(baby.id);
             await _cacheService.cacheSelectedBaby(baby.toJson());
@@ -419,17 +517,24 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         } else {
           // Fallback: Query backend for active caregiver permissions directly
           try {
-            final activePermsRes = await _apiClient.get('/caregivers/active-permissions');
-            if (activePermsRes != null && activePermsRes['data'] != null && (activePermsRes['data'] as List).isNotEmpty) {
+            final activePermsRes = await _apiClient.get(
+              '/caregivers/active-permissions',
+            );
+            if (activePermsRes != null &&
+                activePermsRes['data'] != null &&
+                (activePermsRes['data'] as List).isNotEmpty) {
               final activePerm = (activePermsRes['data'] as List).first;
-              final realBabyId = (activePerm['babyId'] as String?) ??
+              final realBabyId =
+                  (activePerm['babyId'] as String?) ??
                   (activePerm['baby']?['id'] as String?);
-              final babyMap = activePerm['baby'] as Map<String, dynamic>? ?? {
-                'id': realBabyId ?? 'shared_baby_01',
-                'name': activePerm['babyName'] ?? 'Shared Baby',
-                'dateOfBirth': '2024-01-01',
-                'gender': 'female',
-              };
+              final babyMap =
+                  activePerm['baby'] as Map<String, dynamic>? ??
+                  {
+                    'id': realBabyId ?? 'shared_baby_01',
+                    'name': activePerm['babyName'] ?? 'Shared Baby',
+                    'dateOfBirth': '2024-01-01',
+                    'gender': 'female',
+                  };
               baby = BabyProfile.fromJson(babyMap);
               _wsService.setSelectedBaby(baby.id);
               await _cacheService.cacheSelectedBaby(baby.toJson());
@@ -438,18 +543,27 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
               await _cacheService.cacheCaregiverGrantedSession({
                 'babyId': baby.id,
                 'expiresAt': activePerm['expiresAt'],
-                'permissions': activePerm['permissions'] ?? {'live_monitoring': true},
+                'permissions':
+                    activePerm['permissions'] ?? {'live_monitoring': true},
                 'baby': babyMap,
               });
             } else {
               baby = null;
-              await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby');
-              await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_id');
+              await _cacheService.sharedPreferences.remove(
+                'maatriva_cache_selected_baby',
+              );
+              await _cacheService.sharedPreferences.remove(
+                'maatriva_cache_selected_baby_id',
+              );
             }
           } catch (_) {
             baby = null;
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby');
-            await _cacheService.sharedPreferences.remove('maatriva_cache_selected_baby_id');
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby',
+            );
+            await _cacheService.sharedPreferences.remove(
+              'maatriva_cache_selected_baby_id',
+            );
           }
         }
       }
@@ -461,7 +575,8 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       if (cachedMap != null) {
         baby = BabyProfile.fromJson(cachedMap);
       } else {
-        babyFetchError = 'Unable to fetch baby profile from server. Please check your network connection.';
+        babyFetchError =
+            'Unable to fetch baby profile from server. Please check your network connection.';
       }
     }
 
@@ -472,9 +587,13 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       device = devices.isNotEmpty ? devices.first : null;
 
       if (device != null) {
-        final telemetryList = await _deviceRepo.getLatestTelemetry(device.deviceId);
+        final telemetryList = await _deviceRepo.getLatestTelemetry(
+          device.deviceId,
+        );
         telemetryMap = {for (var v in telemetryList) v.sensorType: v};
-        await _cacheService.cacheDevices(devices.map((d) => d.toJson()).toList());
+        await _cacheService.cacheDevices(
+          devices.map((d) => d.toJson()).toList(),
+        );
       }
     } catch (e) {
       if (kDebugMode) {
@@ -483,12 +602,15 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     }
 
     final finalProfile = profile ?? state.profile;
-    final hasCaregiverSession = _cacheService.getCaregiverGrantedSession() != null;
+    final hasCaregiverSession =
+        _cacheService.getCaregiverGrantedSession() != null;
     final finalBaby = (baby == null && !hasCaregiverSession)
         ? null
         : (baby ?? state.baby);
     final finalDevice = finalBaby == null ? null : (device ?? state.device);
-    final finalTelemetry = finalBaby == null ? null : (telemetryMap ?? state.latestTelemetry);
+    final finalTelemetry = finalBaby == null
+        ? null
+        : (telemetryMap ?? state.latestTelemetry);
 
     final hasNoDataAtAll = finalProfile == null && finalBaby == null;
 
@@ -498,9 +620,11 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       baby: finalBaby,
       device: finalDevice,
       latestTelemetry: finalTelemetry,
-      errorMessage: babyFetchError ?? ((hasNoDataAtAll && hasCaregiverSession)
-          ? 'Unable to connect to server. Please check your network connection.'
-          : null),
+      errorMessage:
+          babyFetchError ??
+          ((hasNoDataAtAll && hasCaregiverSession)
+              ? 'Unable to connect to server. Please check your network connection.'
+              : null),
     );
 
     if (finalDevice != null &&
@@ -517,7 +641,11 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   }
 
   /// Exposes a public method to let future Socket.IO telemetry feeds inject updates in real-time.
-  void updateRealTimeTelemetry(String sensorType, double value, {String? unit}) {
+  void updateRealTimeTelemetry(
+    String sensorType,
+    double value, {
+    String? unit,
+  }) {
     final currentTelemetry = state.latestTelemetry;
     final updatedTelemetry = currentTelemetry != null
         ? Map<String, VitalsTelemetry>.from(currentTelemetry)
@@ -538,21 +666,21 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
 final dashboardProvider =
     StateNotifierProvider<DashboardNotifier, DashboardState>((ref) {
-  final profileRepo = ref.watch(profileRepositoryProvider);
-  final babyRepo = ref.watch(babyRepositoryProvider);
-  final deviceRepo = ref.watch(deviceRepositoryProvider);
-  final wsService = ref.watch(webSocketServiceProvider);
-  final iotRepo = ref.watch(iotDeviceRepositoryProvider);
-  final cacheService = ref.watch(cacheServiceProvider);
-  final apiClient = ref.watch(apiClientProvider);
+      final profileRepo = ref.watch(profileRepositoryProvider);
+      final babyRepo = ref.watch(babyRepositoryProvider);
+      final deviceRepo = ref.watch(deviceRepositoryProvider);
+      final wsService = ref.watch(webSocketServiceProvider);
+      final iotRepo = ref.watch(iotDeviceRepositoryProvider);
+      final cacheService = ref.watch(cacheServiceProvider);
+      final apiClient = ref.watch(apiClientProvider);
 
-  return DashboardNotifier(
-    profileRepo: profileRepo,
-    babyRepo: babyRepo,
-    deviceRepo: deviceRepo,
-    wsService: wsService,
-    iotRepo: iotRepo,
-    cacheService: cacheService,
-    apiClient: apiClient,
-  );
-});
+      return DashboardNotifier(
+        profileRepo: profileRepo,
+        babyRepo: babyRepo,
+        deviceRepo: deviceRepo,
+        wsService: wsService,
+        iotRepo: iotRepo,
+        cacheService: cacheService,
+        apiClient: apiClient,
+      );
+    });

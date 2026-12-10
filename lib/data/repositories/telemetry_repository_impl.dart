@@ -10,10 +10,9 @@ class TelemetryRepositoryImpl implements TelemetryRepository {
   final CacheService _cacheService;
 
   const TelemetryRepositoryImpl({
-    required ApiClient apiClient,
-    required CacheService cacheService,
-  })  : _apiClient = apiClient,
-        _cacheService = cacheService;
+    required this._apiClient,
+    required this._cacheService,
+  });
 
   @override
   Future<List<TelemetryRecord>> getTelemetryHistory(

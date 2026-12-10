@@ -3,36 +3,46 @@ class Song {
   final String title;
   final String artist;
   final Duration duration;
-  final String category;    // specific sub-category (Lullabies, Rain Sounds, etc.)
-  final String genre;       // broad genre label (Classic Lullabies, White Noise, etc.)
+  final String category; // specific sub-category (Lullabies, Rain Sounds, etc.)
+  final String
+  genre; // broad genre label (Classic Lullabies, White Noise, etc.)
   final bool isFavorite;
   final String albumArtColor;
-  final String audioPath;         // asset path, file URL, data URL, or local disk path
-  final String sourceType;        // 'ASSET', 'UPLOADED', 'RECORDED'
+  final String audioPath; // asset path, file URL, data URL, or local disk path
+  final String sourceType; // 'ASSET', 'UPLOADED', 'RECORDED'
   final DateTime? recentlyPlayedAt; // updated each time the song is played
-  final bool isCustomParentSong;   // true if imported/custom parent music
-  final bool isSharedWithCaregiver; // true if parent gave permission for caregiver to view/play
-  final String visibility;        // 'PRIVATE', 'SHARED_WITH_CAREGIVERS', 'PUBLIC_LIBRARY'
+  final bool isCustomParentSong; // true if imported/custom parent music
+  final bool
+  isSharedWithCaregiver; // true if parent gave permission for caregiver to view/play
+  final String
+  visibility; // 'PRIVATE', 'SHARED_WITH_CAREGIVERS', 'PUBLIC_LIBRARY'
   final String? ownerId;
-  final String? babyId;            // Target baby ID for the recording
-  final String? aiBadge;           // e.g. 'Recommended for Deep Sleep', 'Best for Crying', 'Sleeping Now'
-  final int fileSize;              // File size in bytes
-  final DateTime? createdAt;       // Creation timestamp
+  final String? babyId; // Target baby ID for the recording
+  final String?
+  aiBadge; // e.g. 'Recommended for Deep Sleep', 'Best for Crying', 'Sleeping Now'
+  final int fileSize; // File size in bytes
+  final DateTime? createdAt; // Creation timestamp
 
   // Audio Editor Metadata
-  final String? voiceFileUrl;      // Raw original parent voice recording URL/path
-  final String? mixedFileUrl;      // Final mixed/blended audio track URL/path
-  final String? backgroundTrack;   // Selected ambient track name ('Soft Piano', 'White Noise', etc.)
-  final String? bgAudioPath;       // Background audio track URL/path for blended voice recordings
-  final double bgMusicVolume;      // Volume level for background music layer (0.0 to 1.0)
-  final double voiceVolume;        // Volume level for recorded parent voice layer (0.0 to 1.0)
-  final double trimStartSeconds;   // Audio trim start point in seconds
-  final double? trimEndSeconds;    // Audio trim end point in seconds
-  final String? introChime;        // Selected intro chime preset ('Music Box', 'Sweet Bell', 'Harp Prelude', 'None')
-  final String? voicePreset;       // Voice tone filter preset ('Bedtime Warmth', 'Whisper Boost', 'Natural')
-  final double fadeIn;             // Fade-in duration in seconds (0.0 to 5.0)
-  final double fadeOut;            // Fade-out duration in seconds (0.0 to 5.0)
-  final bool noiseReduction;       // Noise reduction filter toggle
+  final String? voiceFileUrl; // Raw original parent voice recording URL/path
+  final String? mixedFileUrl; // Final mixed/blended audio track URL/path
+  final String?
+  backgroundTrack; // Selected ambient track name ('Soft Piano', 'White Noise', etc.)
+  final String?
+  bgAudioPath; // Background audio track URL/path for blended voice recordings
+  final double
+  bgMusicVolume; // Volume level for background music layer (0.0 to 1.0)
+  final double
+  voiceVolume; // Volume level for recorded parent voice layer (0.0 to 1.0)
+  final double trimStartSeconds; // Audio trim start point in seconds
+  final double? trimEndSeconds; // Audio trim end point in seconds
+  final String?
+  introChime; // Selected intro chime preset ('Music Box', 'Sweet Bell', 'Harp Prelude', 'None')
+  final String?
+  voicePreset; // Voice tone filter preset ('Bedtime Warmth', 'Whisper Boost', 'Natural')
+  final double fadeIn; // Fade-in duration in seconds (0.0 to 5.0)
+  final double fadeOut; // Fade-out duration in seconds (0.0 to 5.0)
+  final bool noiseReduction; // Noise reduction filter toggle
 
   // STEP 2 Aliases & Schema Getters
   String get songId => id;
@@ -126,7 +136,8 @@ class Song {
           ? null
           : (recentlyPlayedAt ?? this.recentlyPlayedAt),
       isCustomParentSong: isCustomParentSong ?? this.isCustomParentSong,
-      isSharedWithCaregiver: isSharedWithCaregiver ?? this.isSharedWithCaregiver,
+      isSharedWithCaregiver:
+          isSharedWithCaregiver ?? this.isSharedWithCaregiver,
       visibility: visibility ?? this.visibility,
       ownerId: ownerId ?? this.ownerId,
       babyId: babyId ?? this.babyId,
@@ -167,7 +178,8 @@ class Song {
       'fileUrl': audioPath,
       'sourceType': sourceType,
       'isCustomParentSong': isCustomParentSong,
-      'isSharedWithCaregiver': isSharedWithCaregiver || visibility == 'SHARED_WITH_CAREGIVERS',
+      'isSharedWithCaregiver':
+          isSharedWithCaregiver || visibility == 'SHARED_WITH_CAREGIVERS',
       'visibility': visibility,
       'ownerId': ownerId,
       'babyId': babyId,
@@ -193,26 +205,39 @@ class Song {
 
   factory Song.fromJson(Map<String, dynamic> json) {
     final rawGenre = json['genre'] as String?;
-    final rawCategory = json['category'] as String? ?? json['type'] as String? ?? 'Lullabies';
+    final rawCategory =
+        json['category'] as String? ?? json['type'] as String? ?? 'Lullabies';
     final artistStr = json['artist'] as String? ?? '';
     final idStr = json['id'] as String? ?? json['songId'] as String? ?? '';
-    final uploadedBy = json['uploadedBy'] as String? ?? json['ownerId'] as String?;
-    final visibilityStr = json['visibility'] as String? ?? (json['isSharedWithCaregiver'] == true ? 'SHARED_WITH_CAREGIVERS' : 'PRIVATE');
-    final audioPathVal = json['audioPath'] as String? ?? json['fileUrl'] as String? ?? json['storageUrl'] as String? ?? 'audio/lullaby_classic.wav';
+    final uploadedBy =
+        json['uploadedBy'] as String? ?? json['ownerId'] as String?;
+    final visibilityStr =
+        json['visibility'] as String? ??
+        (json['isSharedWithCaregiver'] == true
+            ? 'SHARED_WITH_CAREGIVERS'
+            : 'PRIVATE');
+    final audioPathVal =
+        json['audioPath'] as String? ??
+        json['fileUrl'] as String? ??
+        json['storageUrl'] as String? ??
+        'audio/lullaby_classic.wav';
 
-    final bool isCustom = (json['isCustomParentSong'] as bool?) ??
+    final bool isCustom =
+        (json['isCustomParentSong'] as bool?) ??
         (rawGenre == "Parent's Melody Vault" ||
-         rawGenre == 'Custom Parent Folder' ||
-         rawGenre == 'Custom Parent Lullabies' ||
-         rawCategory == 'Parent Voice' ||
-         rawCategory == 'Parent Recordings' ||
-         rawCategory == 'CUSTOM_PARENT' ||
-         artistStr.toLowerCase().contains('custom parent') ||
-         artistStr.toLowerCase().contains('my custom lullaby') ||
-         idStr.startsWith('parent_custom_') ||
-         idStr.startsWith('parent_recording_'));
+            rawGenre == 'Custom Parent Folder' ||
+            rawGenre == 'Custom Parent Lullabies' ||
+            rawCategory == 'Parent Voice' ||
+            rawCategory == 'Parent Recordings' ||
+            rawCategory == 'CUSTOM_PARENT' ||
+            artistStr.toLowerCase().contains('custom parent') ||
+            artistStr.toLowerCase().contains('my custom lullaby') ||
+            idStr.startsWith('parent_custom_') ||
+            idStr.startsWith('parent_recording_'));
 
-    final genreStr = (rawGenre == 'Custom Parent Folder' || rawGenre == 'Custom Parent Lullabies')
+    final genreStr =
+        (rawGenre == 'Custom Parent Folder' ||
+            rawGenre == 'Custom Parent Lullabies')
         ? "Parent's Melody Vault"
         : (rawGenre ?? (isCustom ? "Parent's Melody Vault" : rawCategory));
 
@@ -224,7 +249,9 @@ class Song {
         rawCategory == 'Parent Recordings' ||
         idStr.startsWith('parent_recording_') ||
         artistStr.toLowerCase().contains('parent voice') ||
-        (json['aiBadge'] as String? ?? '').toLowerCase().contains('parent recording')) {
+        (json['aiBadge'] as String? ?? '').toLowerCase().contains(
+          'parent recording',
+        )) {
       resolvedSourceType = 'RECORDED';
     } else if (isCustom ||
         (uploadedBy != null && uploadedBy.isNotEmpty) ||
@@ -241,7 +268,8 @@ class Song {
       resolvedSourceType = 'ASSET';
     }
 
-    final createdAtStr = json['createdAt'] as String? ?? json['uploadedAt'] as String?;
+    final createdAtStr =
+        json['createdAt'] as String? ?? json['uploadedAt'] as String?;
 
     double parseDouble(dynamic val, double fallback) {
       if (val is num) return val.toDouble();
@@ -250,14 +278,25 @@ class Song {
     }
 
     return Song(
-      id: idStr.isNotEmpty ? idStr : 'song_${DateTime.now().millisecondsSinceEpoch}',
+      id: idStr.isNotEmpty
+          ? idStr
+          : 'song_${DateTime.now().millisecondsSinceEpoch}',
       title: json['title'] as String? ?? 'Untitled Lullaby',
-      artist: json['artist'] as String? ?? (isCustom ? 'My Custom Lullaby (Parent)' : 'Maatriva Sound Studio'),
-      duration: Duration(seconds: json['durationSeconds'] as int? ?? (json['duration'] as int? ?? 210)),
+      artist:
+          json['artist'] as String? ??
+          (isCustom ? 'My Custom Lullaby (Parent)' : 'Maatriva Sound Studio'),
+      duration: Duration(
+        seconds:
+            json['durationSeconds'] as int? ??
+            (json['duration'] as int? ?? 210),
+      ),
       category: rawCategory,
       genre: genreStr,
       isFavorite: json['isFavorite'] as bool? ?? false,
-      albumArtColor: json['albumArtColor'] as String? ?? json['thumbnail'] as String? ?? 'violet',
+      albumArtColor:
+          json['albumArtColor'] as String? ??
+          json['thumbnail'] as String? ??
+          'violet',
       audioPath: audioPathVal,
       sourceType: resolvedSourceType,
       isCustomParentSong: isCustom,
@@ -272,7 +311,10 @@ class Song {
       mixedFileUrl: json['mixedFileUrl'] as String? ?? audioPathVal,
       backgroundTrack: json['backgroundTrack'] as String?,
       bgAudioPath: json['bgAudioPath'] as String?,
-      bgMusicVolume: (json['bgMusicVolume'] as num?)?.toDouble() ?? (json['musicVolume'] as num?)?.toDouble() ?? 0.4,
+      bgMusicVolume:
+          (json['bgMusicVolume'] as num?)?.toDouble() ??
+          (json['musicVolume'] as num?)?.toDouble() ??
+          0.4,
       voiceVolume: (json['voiceVolume'] as num?)?.toDouble() ?? 0.8,
       trimStartSeconds: (json['trimStartSeconds'] as num?)?.toDouble() ?? 0.0,
       trimEndSeconds: (json['trimEndSeconds'] as num?)?.toDouble(),

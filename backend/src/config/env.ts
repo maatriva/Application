@@ -15,8 +15,8 @@ const nodeEnv = (process.env.NODE_ENV || 'development').toLowerCase().trim();
 const isProduction = nodeEnv === 'production';
 const isDebugMode = process.env.DEBUG_MODE === 'true';
 
-// Debug routes are allowed in development mode or when DEBUG_MODE is explicitly set to 'true'.
-const isDebugEnabled = !isProduction || isDebugMode;
+// Debug routes are allowed in development mode when DEBUG_MODE is explicitly set to 'true'. Never in production.
+const isDebugEnabled = !isProduction && isDebugMode;
 
 function parseCorsOrigins(isProd: boolean): string[] {
   const raw = process.env.CORS_ORIGINS;
@@ -64,6 +64,9 @@ export const env = {
 
   // Gemini API
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
+
+  // Device Provisioning
+  DEVICE_PROVISIONING_KEY: process.env.DEVICE_PROVISIONING_KEY || undefined,
 
   // Rate Limiting & Security Limits
   JSON_BODY_LIMIT: process.env.JSON_BODY_LIMIT || '2mb',

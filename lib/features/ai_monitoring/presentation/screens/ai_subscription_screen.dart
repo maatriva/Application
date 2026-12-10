@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +22,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
     AiFeatureModel(
       id: 'posture_detection',
       name: 'Posture Detection',
-      description: 'Real-time infant sleeping posture & roll-over safety monitoring.',
+      description:
+          'Real-time infant sleeping posture & roll-over safety monitoring.',
       icon: Icons.child_care_rounded,
       emoji: '🧑‍🍼',
       status: 'Normal',
@@ -29,13 +31,15 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.high,
       category: 'Safety & Motion',
       analysis: 'Baby is sleeping safely on back.',
-      detailedInsight: 'Computer vision camera tracks baby body axis to alert parents if baby rolls onto stomach.',
+      detailedInsight:
+          'Computer vision camera tracks baby body axis to alert parents if baby rolls onto stomach.',
       metrics: {'Posture': 'On Back', 'Safety': 'Optimal'},
     ),
     AiFeatureModel(
       id: 'cry_analysis',
       name: 'Cry Analysis',
-      description: 'Acoustic spectral classification of crying patterns & discomfort levels.',
+      description:
+          'Acoustic spectral classification of crying patterns & discomfort levels.',
       icon: Icons.record_voice_over_rounded,
       emoji: '😭',
       status: 'Low Concern',
@@ -43,14 +47,16 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.high,
       category: 'Acoustics',
       analysis: 'No pain or fatigue cry patterns detected.',
-      detailedInsight: 'AI audio analyzer categorizes infant cries into hunger, fatigue, diaper discomfort, or pain.',
+      detailedInsight:
+          'AI audio analyzer categorizes infant cries into hunger, fatigue, diaper discomfort, or pain.',
       metrics: {'Cry Index': '0.0', 'Frequency': 'Quiet'},
     ),
     // Medium Priority
     AiFeatureModel(
       id: 'movement_monitoring',
       name: 'Movement Monitoring',
-      description: 'Micro-motion tracking of arm & leg restlessness during sleep.',
+      description:
+          'Micro-motion tracking of arm & leg restlessness during sleep.',
       icon: Icons.directions_run_rounded,
       emoji: '🚶',
       status: 'Normal',
@@ -58,13 +64,15 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.medium,
       category: 'Activity',
       analysis: 'Restlessness is minimal.',
-      detailedInsight: 'Radar and video movement sensors monitor nocturnal motor activity and startle reflexes.',
+      detailedInsight:
+          'Radar and video movement sensors monitor nocturnal motor activity and startle reflexes.',
       metrics: {'Motion Level': '12%', 'Rest Index': 'High'},
     ),
     AiFeatureModel(
       id: 'sleep_analysis',
       name: 'Sleep Analysis',
-      description: 'Sleep cycle stage segmentation & deep sleep efficiency metrics.',
+      description:
+          'Sleep cycle stage segmentation & deep sleep efficiency metrics.',
       icon: Icons.nights_stay_rounded,
       emoji: '😴',
       status: 'Good',
@@ -72,13 +80,15 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.medium,
       category: 'Sleep',
       analysis: 'Deep sleep ratio is 89%.',
-      detailedInsight: 'Tracks circadian sleep quality, REM stages, light sleep, and sleep interruption counts.',
+      detailedInsight:
+          'Tracks circadian sleep quality, REM stages, light sleep, and sleep interruption counts.',
       metrics: {'Duration': '8h 24m', 'Efficiency': '89%'},
     ),
     AiFeatureModel(
       id: 'facial_state_analysis',
       name: 'Facial State Analysis',
-      description: 'Landmark camera analysis for infant emotional distress & comfort.',
+      description:
+          'Landmark camera analysis for infant emotional distress & comfort.',
       icon: Icons.face_rounded,
       emoji: '😟',
       status: 'Calm',
@@ -86,7 +96,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.medium,
       category: 'Vision',
       analysis: 'Facial muscle tone is relaxed.',
-      detailedInsight: 'Detects eye closure, forehead tension, and smile landmarks during wakefulness and sleep.',
+      detailedInsight:
+          'Detects eye closure, forehead tension, and smile landmarks during wakefulness and sleep.',
       metrics: {'Expression': 'Calm', 'Tension': 'Low'},
     ),
     AiFeatureModel(
@@ -100,7 +111,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.medium,
       category: 'Vitals',
       analysis: 'Heart rate is 124 bpm (normal infant range).',
-      detailedInsight: 'Monitors cardiac rate and heart rate variability (HRV) for early illness detection.',
+      detailedInsight:
+          'Monitors cardiac rate and heart rate variability (HRV) for early illness detection.',
       metrics: {'BPM': '124', 'Rhythm': 'Regular'},
     ),
     AiFeatureModel(
@@ -114,7 +126,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.medium,
       category: 'Vitals',
       analysis: 'Breathing rate is 34 rpm.',
-      detailedInsight: 'Uses micro-radar to monitor chest rise and fall, detecting apnea pauses or shallow breathing.',
+      detailedInsight:
+          'Uses micro-radar to monitor chest rise and fall, detecting apnea pauses or shallow breathing.',
       metrics: {'RPM': '34', 'Airway': 'Clear'},
     ),
     // Low Priority
@@ -129,7 +142,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.low,
       category: 'Behavior',
       analysis: 'Positive mood stability score.',
-      detailedInsight: 'Synthesizes diurnal crying, sleep, and interaction events to estimate nursery contentment.',
+      detailedInsight:
+          'Synthesizes diurnal crying, sleep, and interaction events to estimate nursery contentment.',
       metrics: {'Mood': 'Content', 'Score': '9.4/10'},
     ),
     AiFeatureModel(
@@ -143,13 +157,15 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.low,
       category: 'Environment',
       analysis: 'Air quality is excellent (412 ppm CO2).',
-      detailedInsight: 'IoT sensor continuously checks VOCs, carbon dioxide, ambient temperature, and humidity.',
+      detailedInsight:
+          'IoT sensor continuously checks VOCs, carbon dioxide, ambient temperature, and humidity.',
       metrics: {'CO2': '412 ppm', 'Air Quality': 'Clean'},
     ),
     AiFeatureModel(
       id: 'voice_assistant',
       name: 'Voice Assistant',
-      description: 'Interactive AI pediatrician voice agent & automatic lullaby soothing.',
+      description:
+          'Interactive AI pediatrician voice agent & automatic lullaby soothing.',
       icon: Icons.smart_toy_rounded,
       emoji: '🤖',
       status: 'Ready',
@@ -157,7 +173,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
       priority: AiFeaturePriority.low,
       category: 'AI Agent',
       analysis: 'Interactive pediatrician agent standby.',
-      detailedInsight: 'Conversational AI agent capable of answering pediatric queries and playing soothing lullabies.',
+      detailedInsight:
+          'Conversational AI agent capable of answering pediatric queries and playing soothing lullabies.',
       metrics: {'Status': 'Ready', 'Agent': 'Online'},
     ),
   ];
@@ -169,7 +186,8 @@ class AiSubscriptionScreen extends ConsumerWidget {
 
     if (isCaregiver) {
       final perms = ref.watch(caregiverPermissionsProvider);
-      final bool hasAiPerm = perms['ai_monitoring'] == true ||
+      final bool hasAiPerm =
+          perms['ai_monitoring'] == true ||
           perms['ai'] == true ||
           perms['canViewAiMonitoring'] == true;
 
@@ -219,14 +237,18 @@ class AiSubscriptionScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF6C5CE7), Color(0xFF8E7CFF), Color(0xFF5478E8)],
+                    colors: [
+                      Color(0xFF6C5CE7),
+                      Color(0xFF8E7CFF),
+                      Color(0xFF5478E8),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6C5CE7).withValues(alpha:0.35),
+                      color: const Color(0xFF6C5CE7).withValues(alpha: 0.35),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                     ),
@@ -238,9 +260,12 @@ class AiSubscriptionScreen extends ConsumerWidget {
                       width: 68,
                       height: 68,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha:0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha:0.4), width: 2),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          width: 2,
+                        ),
                       ),
                       child: const Icon(
                         Icons.smart_toy_rounded,
@@ -263,7 +288,7 @@ class AiSubscriptionScreen extends ConsumerWidget {
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha:0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -279,7 +304,10 @@ class AiSubscriptionScreen extends ConsumerWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: AppColors.softShadow,
-                  border: Border.all(color: AppColors.royalBlue.withValues(alpha:0.12), width: 1.5),
+                  border: Border.all(
+                    color: AppColors.royalBlue.withValues(alpha: 0.12),
+                    width: 1.5,
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -329,11 +357,15 @@ class AiSubscriptionScreen extends ConsumerWidget {
                     // Primary CTA Unlock Button
                     ElevatedButton(
                       onPressed: () async {
-                        await ref.read(aiSubscriptionProvider.notifier).unlockSubscription();
+                        await ref
+                            .read(aiSubscriptionProvider.notifier)
+                            .unlockSubscription();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('🎉 Maatriva AI Unlocked Successfully! (Simulated)'),
+                              content: Text(
+                                '🎉 Maatriva AI Unlocked Successfully! (Simulated)',
+                              ),
                               backgroundColor: Color(0xFF2E7D32),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -369,31 +401,38 @@ class AiSubscriptionScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-
-                    // Developer Simulation Note
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha:0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.code_rounded, size: 14, color: Colors.amber),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Local development mode — payment is simulated.',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFFB78103),
+                    if (kDebugMode) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.code_rounded,
+                              size: 14,
+                              color: Colors.amber,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              'Local development mode — payment is simulated.',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFB78103),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -411,18 +450,29 @@ class AiSubscriptionScreen extends ConsumerWidget {
               const SizedBox(height: 14),
 
               // 4. Feature Cards List (High, Medium, Low Priority Sections)
-              ..._buildPrioritySection('HIGH PRIORITY MODULES', AiFeaturePriority.high),
+              ..._buildPrioritySection(
+                'HIGH PRIORITY MODULES',
+                AiFeaturePriority.high,
+              ),
               const SizedBox(height: 16),
-              ..._buildPrioritySection('MEDIUM PRIORITY MODULES', AiFeaturePriority.medium),
+              ..._buildPrioritySection(
+                'MEDIUM PRIORITY MODULES',
+                AiFeaturePriority.medium,
+              ),
               const SizedBox(height: 16),
-              ..._buildPrioritySection('LOW PRIORITY MODULES', AiFeaturePriority.low),
+              ..._buildPrioritySection(
+                'LOW PRIORITY MODULES',
+                AiFeaturePriority.low,
+              ),
 
               const SizedBox(height: 32),
 
               // Bottom Lock CTA Repeat
               ElevatedButton(
                 onPressed: () async {
-                  await ref.read(aiSubscriptionProvider.notifier).unlockSubscription();
+                  await ref
+                      .read(aiSubscriptionProvider.notifier)
+                      .unlockSubscription();
                   if (context.mounted) {
                     if (context.canPop()) {
                       context.pop();
@@ -456,7 +506,10 @@ class AiSubscriptionScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _buildPrioritySection(String sectionTitle, AiFeaturePriority priority) {
+  List<Widget> _buildPrioritySection(
+    String sectionTitle,
+    AiFeaturePriority priority,
+  ) {
     final list = _featuresList.where((f) => f.priority == priority).toList();
 
     return [
@@ -469,7 +522,9 @@ class AiSubscriptionScreen extends ConsumerWidget {
             fontWeight: FontWeight.w800,
             color: priority == AiFeaturePriority.high
                 ? const Color(0xFFE53935)
-                : (priority == AiFeaturePriority.medium ? const Color(0xFFFB8C00) : AppColors.royalBlue),
+                : (priority == AiFeaturePriority.medium
+                      ? const Color(0xFFFB8C00)
+                      : AppColors.royalBlue),
             letterSpacing: 1.0,
           ),
         ),
@@ -490,7 +545,7 @@ class AiSubscriptionScreen extends ConsumerWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha:0.08),
+                  color: AppColors.primary.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -517,9 +572,12 @@ class AiSubscriptionScreen extends ConsumerWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: feature.priorityColor.withValues(alpha:0.1),
+                            color: feature.priorityColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(

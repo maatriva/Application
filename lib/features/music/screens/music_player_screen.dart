@@ -82,9 +82,7 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: SafeArea(
           child: Column(
             children: [
@@ -166,7 +164,9 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.12),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
                                   blurRadius: 30,
                                   spreadRadius: 4,
                                   offset: const Offset(0, 12),
@@ -191,7 +191,9 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Colors.white.withOpacity(0.08),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.08,
+                                          ),
                                           width: 1,
                                         ),
                                       ),
@@ -204,7 +206,9 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Colors.white.withOpacity(0.08),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.08,
+                                          ),
                                           width: 1,
                                         ),
                                       ),
@@ -292,7 +296,9 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                           ),
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight.withOpacity(0.4),
+                            color: AppColors.primaryLight.withValues(
+                              alpha: 0.4,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
@@ -318,11 +324,16 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                       // Slider & Time display
                       Builder(
                         builder: (context) {
-                          final maxDurationVal = totalSeconds > 0 ? totalSeconds.toDouble() : 1.0;
+                          final maxDurationVal = totalSeconds > 0
+                              ? totalSeconds.toDouble()
+                              : 1.0;
                           final currentVal = _isDragging && _dragValue != null
                               ? _dragValue!
                               : currentSeconds.toDouble();
-                          final clampedVal = currentVal.clamp(0.0, maxDurationVal);
+                          final clampedVal = currentVal.clamp(
+                            0.0,
+                            maxDurationVal,
+                          );
 
                           return Column(
                             children: [
@@ -335,7 +346,9 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                   thumbShape: const RoundSliderThumbShape(
                                     enabledThumbRadius: 6,
                                   ),
-                                  overlayColor: AppColors.primary.withOpacity(0.1),
+                                  overlayColor: AppColors.primary.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   overlayShape: const RoundSliderOverlayShape(
                                     overlayRadius: 14,
                                   ),
@@ -359,8 +372,12 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                         .seek(Duration(seconds: val.round()));
                                   },
                                   onChangeEnd: (val) {
-                                    final targetDuration = Duration(seconds: val.round());
-                                    ref.read(musicProvider.notifier).seek(targetDuration);
+                                    final targetDuration = Duration(
+                                      seconds: val.round(),
+                                    );
+                                    ref
+                                        .read(musicProvider.notifier)
+                                        .seek(targetDuration);
                                     setState(() {
                                       _isDragging = false;
                                       _dragValue = null;
@@ -369,12 +386,17 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      _formatDuration(Duration(seconds: clampedVal.toInt())),
+                                      _formatDuration(
+                                        Duration(seconds: clampedVal.toInt()),
+                                      ),
                                       style: AppTypography.labelSmall,
                                     ),
                                     Text(
@@ -426,11 +448,11 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                               width: 64,
                               height: 64,
                               decoration: const BoxDecoration(
-                                color: AppColors.primary,
+                                color: AppColors.terracotta,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0xFF6E3DE0),
+                                    color: AppColors.plumShadow,
                                     blurRadius: 16,
                                     offset: Offset(0, 6),
                                   ),
@@ -440,7 +462,7 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                 musicState.isPlaying
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded,
-                                color: Colors.white,
+                                color: AppColors.buttonTextLight,
                                 size: 36,
                               ),
                             ),
@@ -478,7 +500,7 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: AppColors.divider.withOpacity(0.5),
+                            color: AppColors.divider.withValues(alpha: 0.5),
                           ),
                         ),
                         child: Column(
@@ -495,7 +517,7 @@ class _MusicPlayerScreenState extends ConsumerState<MusicPlayerScreen>
                                   child: SliderTheme(
                                     data: SliderTheme.of(context).copyWith(
                                       activeTrackColor: AppColors.primary
-                                          .withOpacity(0.7),
+                                          .withValues(alpha: 0.7),
                                       inactiveTrackColor: AppColors.divider,
                                       trackHeight: 2,
                                       thumbColor: AppColors.primary,

@@ -1,6 +1,13 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { RegisterSchema, LoginSchema, RefreshSchema } from './auth.validation';
+import {
+  RegisterSchema,
+  LoginSchema,
+  RefreshSchema,
+  ChangePasswordSchema,
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+} from './auth.validation';
 import { AuthenticatedRequest } from './auth.types';
 import { ZodIssue } from 'zod';
 
@@ -193,6 +200,98 @@ export class AuthController {
       res.status(status).json({
         success: false,
         message: e.message || 'Internal update profile error',
+      });
+    }
+  }
+
+  /**
+   * POST /auth/change-password
+   */
+  public static async changePassword(req: AuthenticatedRequest, res: Response) {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized: Authentication required.',
+      });
+    }
+
+    const parseResult = ChangePasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed.',
+        errors: parseResult.error.issues.map((err: ZodIssue) => err.message),
+      });
+    }
+
+    try {
+      const result = await authService.changePassword(
+        userId,
+        parseResult.data.currentPassword,
+        parseResult.data.newPassword,
+        parseResult.data.refreshToken
+      );
+      res.json(result);
+    } catch (e: any) {
+      const status = e.statusCode || 500;
+      res.status(status).json({
+        success: false,
+        message: e.message || 'Internal change password error',
+      });
+    }
+  }
+
+  /**
+   * POST /auth/forgot-password
+   * Never reveals whether an email exists.
+   */
+  public static async forgotPassword(req: Request, res: Response) {
+    const parseResult = ForgotPasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed.',
+        errors: parseResult.error.issues.map((err: ZodIssue) => err.message),
+      });
+    }
+
+    try {
+      const result = await authService.forgotPassword(parseResult.data.email);
+      res.json(result);
+    } catch (e: any) {
+      const status = e.statusCode || 500;
+      res.status(status).json({
+        success: false,
+        message: e.message || 'Internal forgot password error',
+      });
+    }
+  }
+
+  /**
+   * POST /auth/reset-password
+   */
+  public static async resetPassword(req: Request, res: Response) {
+    const parseResult = ResetPasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed.',
+        errors: parseResult.error.issues.map((err: ZodIssue) => err.message),
+      });
+    }
+
+    try {
+      const result = await authService.resetPassword(
+        parseResult.data.token,
+        parseResult.data.newPassword
+      );
+      res.json(result);
+    } catch (e: any) {
+      const status = e.statusCode || 500;
+      res.status(status).json({
+        success: false,
+        message: e.message || 'Internal reset password error',
       });
     }
   }

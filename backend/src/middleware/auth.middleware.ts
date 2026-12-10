@@ -15,15 +15,24 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
   const authHeader = req.headers['authorization'];
   let token = authHeader && authHeader.split(' ')[1];
 
+  const requestPath = (req.originalUrl || req.url || req.path || '').split('?')[0];
+  const isAllowedUrlTokenRoute = req.method === 'GET' && requestPath.startsWith('/uploads/');
+
   if (!token && req.query.token && typeof req.query.token === 'string') {
-    token = req.query.token;
+    if (isAllowedUrlTokenRoute) {
+      token = req.query.token;
+    } else {
+      return res.status(401).json({
+        error: 'URL token authentication is only permitted for GET requests under /uploads/. Use the Authorization header.',
+      });
+    }
   }
 
   if (!token) {
     return res.status(401).json({ error: 'Access token required.' });
   }
 
-  jwt.verify(token, env.JWT_SECRET, async (err, decoded: any) => {
+  jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }, async (err, decoded: any) => {
     if (err) {
       return res.status(401).json({ error: 'Invalid or expired token.' });
     }
@@ -177,7 +186,10 @@ export function optionalAuthenticateToken(req: Request, res: Response, next: Nex
   const authHeader = req.headers['authorization'];
   let token = authHeader && authHeader.split(' ')[1];
 
-  if (!token && req.query.token && typeof req.query.token === 'string') {
+  const requestPath = (req.originalUrl || req.url || req.path || '').split('?')[0];
+  const isAllowedUrlTokenRoute = req.method === 'GET' && requestPath.startsWith('/uploads/');
+
+  if (!token && isAllowedUrlTokenRoute && req.query.token && typeof req.query.token === 'string') {
     token = req.query.token;
   }
 
@@ -185,7 +197,7 @@ export function optionalAuthenticateToken(req: Request, res: Response, next: Nex
     return next();
   }
 
-  jwt.verify(token, env.JWT_SECRET, (err, decoded: any) => {
+  jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }, (err, decoded: any) => {
     if (!err && decoded) {
       const authReq = req as AuthenticatedRequest;
       authReq.user = {

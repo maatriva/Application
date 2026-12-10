@@ -5,6 +5,7 @@ import { TelemetrySubscriber } from '../../mqtt/telemetrySubscriber';
 import { WebsocketServerManager } from '../../websocket/websocketServer';
 import fs from 'fs';
 import path from 'path';
+import { AuditService } from '../../services/auditService';
 
 // Instantiate simulator-specific AlertEngine
 const alertEngine = new AlertEngine();
@@ -395,6 +396,12 @@ export class DebugController {
       // Deletes only development-generated logs (Telemetry and Alerts)
       const telemetryCount = await prisma.telemetry.deleteMany({});
       const alertCount = await prisma.alert.deleteMany({});
+
+      await AuditService.log({
+        userId: (req as any).user?.userId || null,
+        action: 'ADMIN_DEBUG_RESET',
+        details: { telemetryDeleted: telemetryCount.count, alertsDeleted: alertCount.count },
+      });
 
       res.json({
         success: true,

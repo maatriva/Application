@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { debugGate } from './debug.middleware';
 import { DebugController } from './debug.controller';
+import { authenticateToken, requireRole } from '../../middleware/auth.middleware';
+import { UserRole } from '@prisma/client';
 
 const router = Router();
 
@@ -18,8 +20,8 @@ router.get('/status', DebugController.getStatus);
 router.get('/camera-simulator', DebugController.cameraSimulator);
 
 
-// Support both DELETE and POST for resettings
-router.delete('/reset', DebugController.resetData);
-router.post('/reset', DebugController.resetData);
+// Support both DELETE and POST for resettings - require authenticateToken and ADMIN role
+router.delete('/reset', authenticateToken, requireRole([UserRole.ADMIN]), DebugController.resetData);
+router.post('/reset', authenticateToken, requireRole([UserRole.ADMIN]), DebugController.resetData);
 
 export default router;

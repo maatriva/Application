@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
@@ -25,7 +25,8 @@ class UnauthorizedCaretakerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleText = customTitle ?? 'Caretaker Authorization Required';
-    final messageText = customMessage ??
+    final messageText =
+        customMessage ??
         'You are currently not authorized or logged in as a caretaker. Please log in with a valid caretaker account to access baby monitoring, live telemetry, and caregiver features.';
 
     return Container(
@@ -38,12 +39,12 @@ class UnauthorizedCaretakerCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(24.0),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.2),
+          color: AppColors.primary.withValues(alpha: 0.2),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.06),
+            color: AppColors.primary.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -58,7 +59,7 @@ class UnauthorizedCaretakerCard extends StatelessWidget {
             width: isCompact ? 56.0 : 68.0,
             height: isCompact ? 56.0 : 68.0,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -107,7 +108,11 @@ class UnauthorizedCaretakerCard extends StatelessWidget {
                   context.go(AppRoutes.login);
                 }
               },
-              icon: const Icon(Icons.login_rounded, size: 20, color: Colors.white),
+              icon: const Icon(
+                Icons.login_rounded,
+                size: 20,
+                color: Colors.white,
+              ),
               label: Text(
                 customButtonText ?? 'Login First',
                 style: GoogleFonts.plusJakartaSans(

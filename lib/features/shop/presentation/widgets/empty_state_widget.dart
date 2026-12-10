@@ -33,13 +33,13 @@ class EmptyStateWidget extends StatelessWidget {
               width: 80.w,
               height: 80.h,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.06),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Icon(
                   icon,
-                  color: AppColors.primary.withOpacity(0.8),
+                  color: AppColors.primary.withValues(alpha: 0.8),
                   size: 36.r,
                 ),
               ),
@@ -59,7 +59,7 @@ class EmptyStateWidget extends StatelessWidget {
               description,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: AppColors.textSecondary.withOpacity(0.7),
+                color: AppColors.textSecondary.withValues(alpha: 0.7),
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -79,7 +79,7 @@ class EmptyStateWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   elevation: 2,
-                  shadowColor: AppColors.primary.withOpacity(0.2),
+                  shadowColor: AppColors.primary.withValues(alpha: 0.2),
                 ),
                 child: Text(
                   buttonText!,

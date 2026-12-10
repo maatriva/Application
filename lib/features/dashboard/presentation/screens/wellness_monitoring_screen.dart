@@ -14,11 +14,17 @@ class WellnessMonitoringScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardState = ref.watch(dashboardProvider);
     final telemetry = dashboardState.latestTelemetry;
-    final isDeviceOnline = dashboardState.device?.status.toLowerCase() != 'offline';
+    final isDeviceOnline =
+        dashboardState.device?.status.toLowerCase() != 'offline';
 
-    final heartRate = telemetry?['heart_rate']?.value.toInt().toString() ?? '142';
-    final breathingRate = telemetry?['breathing_rate']?.value.toInt().toString() ?? telemetry?['respiration_rate']?.value.toInt().toString() ?? '44';
-    final roomTemp = telemetry?['room_temperature']?.value.toStringAsFixed(1) ?? '25.4';
+    final heartRate =
+        telemetry?['heart_rate']?.value.toInt().toString() ?? '142';
+    final breathingRate =
+        telemetry?['breathing_rate']?.value.toInt().toString() ??
+        telemetry?['respiration_rate']?.value.toInt().toString() ??
+        '44';
+    final roomTemp =
+        telemetry?['room_temperature']?.value.toStringAsFixed(1) ?? '25.4';
     final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '58';
 
     final cryDetected = telemetry?['cry_detection']?.value == 1.0;
@@ -33,7 +39,10 @@ class WellnessMonitoringScreen extends ConsumerWidget {
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -47,7 +56,12 @@ class WellnessMonitoringScreen extends ConsumerWidget {
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 110),
+        padding: const EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 16,
+          bottom: 110,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -68,9 +82,14 @@ class WellnessMonitoringScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: isDeviceOnline ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+                          color: isDeviceOnline
+                              ? const Color(0xFFE8F5E9)
+                              : const Color(0xFFFFEBEE),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -79,17 +98,23 @@ class WellnessMonitoringScreen extends ConsumerWidget {
                               width: 8,
                               height: 8,
                               decoration: BoxDecoration(
-                                color: isDeviceOnline ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                                color: isDeviceOnline
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFFC62828),
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              isDeviceOnline ? 'Monitoring Active' : 'Device Offline',
+                              isDeviceOnline
+                                  ? 'Monitoring Active'
+                                  : 'Device Offline',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isDeviceOnline ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                                color: isDeviceOnline
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFFC62828),
                               ),
                             ),
                           ],
@@ -350,7 +375,10 @@ class WellnessMonitoringScreen extends ConsumerWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.softMint,
                         borderRadius: BorderRadius.circular(8),

@@ -25,11 +25,8 @@ class SensorReportState {
     this.analysis,
   });
 
-  factory SensorReportState.initial(String sensor) => SensorReportState(
-        isLoading: true,
-        sensor: sensor,
-        period: '1d',
-      );
+  factory SensorReportState.initial(String sensor) =>
+      SensorReportState(isLoading: true, sensor: sensor, period: '1d');
 
   SensorReportState copyWith({
     bool? isLoading,
@@ -59,19 +56,17 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
   final String _babyId;
 
   SensorReportNotifier({
-    required ApiClient apiClient,
-    required String babyId,
+    required this._apiClient,
+    required this._babyId,
     required String initialSensor,
-  })  : _apiClient = apiClient,
-        _babyId = babyId,
-        super(SensorReportState.initial(initialSensor)) {
+  }) : super(SensorReportState.initial(initialSensor)) {
     fetchReport();
   }
 
   Future<void> fetchReport({String? newPeriod}) async {
     final periodToFetch = newPeriod ?? state.period;
     final hadAnalysis = state.analysis != null;
-    
+
     state = state.copyWith(
       isLoading: true,
       period: periodToFetch,
@@ -100,10 +95,7 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
 
       final res = await _apiClient.get(
         '/telemetry/sensor-report/$_babyId',
-        queryParameters: {
-          'sensor': state.sensor,
-          'period': periodToFetch,
-        },
+        queryParameters: {'sensor': state.sensor, 'period': periodToFetch},
       );
 
       final responseMap = res as Map<String, dynamic>;
@@ -125,7 +117,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
       );
     } catch (e) {
       if (kDebugMode) {
-        print('[SensorReportNotifier] Error fetching report: $e. Using client fallback data.');
+        print(
+          '[SensorReportNotifier] Error fetching report: $e. Using client fallback data.',
+        );
       }
       final fallbackData = _buildFallbackData(state.sensor, periodToFetch);
       SensorHealthAnalysis? updatedAnalysis;
@@ -163,15 +157,17 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
       data: state.data,
     );
 
-    state = state.copyWith(
-      isAnalyzing: false,
-      analysis: result,
-    );
+    state = state.copyWith(isAnalyzing: false, analysis: result);
   }
 
   Map<String, dynamic> _buildFallbackData(String sensor, String period) {
     final now = DateTime.now();
-    final isContinuous = ['heart_rate', 'breathing_rate', 'room_temperature', 'humidity'].contains(sensor);
+    final isContinuous = [
+      'heart_rate',
+      'breathing_rate',
+      'room_temperature',
+      'humidity',
+    ].contains(sensor);
 
     if (isContinuous) {
       int pointsCount = 24;
@@ -181,12 +177,27 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
 
       double base = 142.0;
       String unit = 'bpm';
-      if (sensor == 'breathing_rate') { base = 44.0; unit = 'rpm'; }
-      if (sensor == 'room_temperature') { base = 25.4; unit = '°C'; }
-      if (sensor == 'humidity') { base = 58.0; unit = '%'; }
+      if (sensor == 'breathing_rate') {
+        base = 44.0;
+        unit = 'rpm';
+      }
+      if (sensor == 'room_temperature') {
+        base = 25.4;
+        unit = '°C';
+      }
+      if (sensor == 'humidity') {
+        base = 58.0;
+        unit = '%';
+      }
 
       final points = List.generate(pointsCount, (i) {
-        final t = now.subtract(Duration(minutes: (pointsCount - i) * (period == '1m' ? 1440 : (period == '7d' ? 360 : 60))));
+        final t = now.subtract(
+          Duration(
+            minutes:
+                (pointsCount - i) *
+                (period == '1m' ? 1440 : (period == '7d' ? 360 : 60)),
+          ),
+        );
         final variation = (i % 5 == 0 ? 3.0 : (i % 3 == 0 ? -2.0 : 0.5));
         return {
           'timestamp': t.toIso8601String(),
@@ -197,7 +208,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
       final values = points.map((p) => p['value'] as double).toList();
       final minVal = values.reduce((a, b) => a < b ? a : b);
       final maxVal = values.reduce((a, b) => a > b ? a : b);
-      final avgVal = double.parse((values.reduce((a, b) => a + b) / values.length).toStringAsFixed(1));
+      final avgVal = double.parse(
+        (values.reduce((a, b) => a + b) / values.length).toStringAsFixed(1),
+      );
 
       return {
         'sensor': sensor,
@@ -209,13 +222,18 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
           'average': avgVal,
           'minimum': minVal,
           'maximum': maxVal,
-          'stablePeriod': period == '1m' ? '28 days' : (period == '7d' ? '6d 14h' : '21h 30m'),
+          'stablePeriod': period == '1m'
+              ? '28 days'
+              : (period == '7d' ? '6d 14h' : '21h 30m'),
         },
         'points': points,
         'notableChanges': [
           {
-            'timestamp': now.subtract(const Duration(hours: 4)).toIso8601String(),
-            'message': '${sensor.replaceAll('_', ' ')} optimal baseline established',
+            'timestamp': now
+                .subtract(const Duration(hours: 4))
+                .toIso8601String(),
+            'message':
+                '${sensor.replaceAll('_', ' ')} optimal baseline established',
             'valueChange': '$avgVal $unit',
           },
         ],
@@ -229,7 +247,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
         events.addAll([
           {
             'id': 'c1',
-            'timestamp': now.subtract(const Duration(hours: 2)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(hours: 2))
+                .toIso8601String(),
             'title': 'Soft Fussing Detected',
             'subtitle': 'Cradle auto-soothing engaged',
             'severity': 'warning',
@@ -237,7 +257,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
           },
           {
             'id': 'c2',
-            'timestamp': now.subtract(const Duration(hours: 6)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(hours: 6))
+                .toIso8601String(),
             'title': 'Cry Detected',
             'subtitle': 'Soothing lullaby played automatically',
             'severity': 'warning',
@@ -249,14 +271,18 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
         events.addAll([
           {
             'id': 'n1',
-            'timestamp': now.subtract(const Duration(hours: 1)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(hours: 1))
+                .toIso8601String(),
             'title': 'Ambient Noise Normal',
             'subtitle': '38 dB background level',
             'severity': 'success',
           },
           {
             'id': 'n2',
-            'timestamp': now.subtract(const Duration(hours: 4)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(hours: 4))
+                .toIso8601String(),
             'title': 'Brief Noise Spike',
             'subtitle': 'Door closure detected (62 dB)',
             'severity': 'info',
@@ -266,7 +292,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
         status = '🟢 Air Quality Safe (AQI 22)';
         events.add({
           'id': 'g1',
-          'timestamp': now.subtract(const Duration(minutes: 30)).toIso8601String(),
+          'timestamp': now
+              .subtract(const Duration(minutes: 30))
+              .toIso8601String(),
           'title': 'Air Quality Excellent',
           'subtitle': 'No VOC or harmful gas detected',
           'severity': 'success',
@@ -285,7 +313,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
         events.addAll([
           {
             'id': 's1',
-            'timestamp': now.subtract(const Duration(minutes: 20)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(minutes: 20))
+                .toIso8601String(),
             'title': 'Auto-Rocking Active',
             'subtitle': 'Gentle sway mode (Level 1)',
             'severity': 'info',
@@ -293,7 +323,9 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
           },
           {
             'id': 's2',
-            'timestamp': now.subtract(const Duration(hours: 3)).toIso8601String(),
+            'timestamp': now
+                .subtract(const Duration(hours: 3))
+                .toIso8601String(),
             'title': 'Cradle Stationary',
             'subtitle': 'Baby sleeping peacefully',
             'severity': 'success',
@@ -313,15 +345,17 @@ class SensorReportNotifier extends StateNotifier<SensorReportState> {
 }
 
 final sensorReportFamilyProvider = StateNotifierProvider.family
-    .autoDispose<SensorReportNotifier, SensorReportState, String>(
-        (ref, sensor) {
-  final apiClient = ref.watch(apiClientProvider);
-  final dashboardState = ref.watch(dashboardProvider);
-  final babyId = dashboardState.baby?.id ?? '';
+    .autoDispose<SensorReportNotifier, SensorReportState, String>((
+      ref,
+      sensor,
+    ) {
+      final apiClient = ref.watch(apiClientProvider);
+      final dashboardState = ref.watch(dashboardProvider);
+      final babyId = dashboardState.baby?.id ?? '';
 
-  return SensorReportNotifier(
-    apiClient: apiClient,
-    babyId: babyId,
-    initialSensor: sensor,
-  );
-});
+      return SensorReportNotifier(
+        apiClient: apiClient,
+        babyId: babyId,
+        initialSensor: sensor,
+      );
+    });

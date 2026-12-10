@@ -49,7 +49,9 @@ class DeviceCard extends StatelessWidget {
 
     // Color theme based on device status
     Color getStatusColor() {
-      if (!device.isConnected) return AppColors.textSecondary.withOpacity(0.4);
+      if (!device.isConnected) {
+        return AppColors.textSecondary.withValues(alpha: 0.4);
+      }
       switch (device.status) {
         case 'Connected':
         case 'Online':
@@ -72,8 +74,8 @@ class DeviceCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22.r),
           border: Border.all(
             color: isConnected
-                ? AppColors.primary.withOpacity(0.08)
-                : Colors.grey.withOpacity(0.08),
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : Colors.grey.withValues(alpha: 0.08),
             width: 1.5,
           ),
           boxShadow: AppColors.softShadow,
@@ -86,7 +88,7 @@ class DeviceCard extends StatelessWidget {
               height: 50.r,
               decoration: BoxDecoration(
                 color: isConnected
-                    ? AppColors.primaryLight.withOpacity(0.5)
+                    ? AppColors.primaryLight.withValues(alpha: 0.5)
                     : const Color(0xFFF3EDFA),
                 borderRadius: BorderRadius.circular(16.r),
               ),
@@ -172,11 +174,16 @@ class DeviceCard extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  if (assignedBabyName != null && assignedBabyName!.isNotEmpty) ...[
+                  if (assignedBabyName != null &&
+                      assignedBabyName!.isNotEmpty) ...[
                     SizedBox(height: 3.h),
                     Row(
                       children: [
-                        Icon(Icons.child_care_rounded, size: 10.r, color: AppColors.primary),
+                        Icon(
+                          Icons.child_care_rounded,
+                          size: 10.r,
+                          color: AppColors.primary,
+                        ),
                         SizedBox(width: 4.w),
                         Text(
                           'Assigned to: $assignedBabyName',
@@ -235,8 +242,6 @@ class DeviceCard extends StatelessWidget {
                         ),
                       ],
 
-
-
                       // Wi-Fi Signal
                       SizedBox(width: 10.w),
                       Icon(
@@ -267,7 +272,10 @@ class DeviceCard extends StatelessWidget {
             SizedBox(width: 12.w),
             if (onOptionsTap != null) ...[
               IconButton(
-                icon: const Icon(Icons.more_vert_rounded, color: Color(0xFFBEB4CD)),
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: Color(0xFFBEB4CD),
+                ),
                 onPressed: onOptionsTap,
               ),
             ] else if (onToggle != null) ...[
@@ -277,7 +285,7 @@ class DeviceCard extends StatelessWidget {
                   fit: BoxFit.contain,
                   child: Switch.adaptive(
                     value: isConnected,
-                    activeColor: AppColors.primary,
+                    activeTrackColor: AppColors.primary,
                     onChanged: onToggle,
                   ),
                 ),

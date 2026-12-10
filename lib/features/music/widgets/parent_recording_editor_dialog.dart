@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +14,7 @@ import '../services/audio_scanner_service.dart';
 
 enum EditorPhase {
   recording, // Step 1: Record Parent Voice
-  editing,   // Step 2: Recording Editor (Playback, BG Music, Mixer, Trim, Fade, Noise Reduction, Save)
+  editing, // Step 2: Recording Editor (Playback, BG Music, Mixer, Trim, Fade, Noise Reduction, Save)
 }
 
 class ParentRecordingEditorDialog extends ConsumerStatefulWidget {
@@ -62,8 +62,8 @@ class _ParentRecordingEditorDialogState
   String _selectedBgTrackName = '';
 
   // 3. Audio Mixer (0 - 100%)
-  double _voiceVolume = 0.8;    // 80%
-  double _bgMusicVolume = 0.3;  // 30%
+  double _voiceVolume = 0.8; // 80%
+  double _bgMusicVolume = 0.3; // 30%
 
   // 4. Non-Destructive Trim
   double _trimStartSeconds = 0.0;
@@ -80,7 +80,6 @@ class _ParentRecordingEditorDialogState
   final TextEditingController _titleController = TextEditingController();
   final String _ownerId = 'parent_user_01';
   final String _babyId = 'baby_01';
-  bool _shareWithCaregiver = false; // Requirement 10: Private by default!
   bool _isSaving = false;
 
   @override
@@ -97,7 +96,8 @@ class _ParentRecordingEditorDialogState
         _bgMusicTracks = scanned;
         _isLoadingBgTracks = false;
         if (_bgMusicTracks.isNotEmpty) {
-          if (_selectedBgTrackName.isEmpty || !_bgMusicTracks.any((t) => t['name'] == _selectedBgTrackName)) {
+          if (_selectedBgTrackName.isEmpty ||
+              !_bgMusicTracks.any((t) => t['name'] == _selectedBgTrackName)) {
             _selectedBgTrackName = _bgMusicTracks.first['name'] as String;
           }
         }
@@ -151,7 +151,8 @@ class _ParentRecordingEditorDialogState
           _recordedVoicePath = result.dataUrl;
           _recordedFileName = 'Voice Recording (${totalSecs}s)';
         } else {
-          _recordedVoicePath = 'assets/audio/apalonbeats-bollywood-indian-hindi-song-music-576335.mp3';
+          _recordedVoicePath =
+              'assets/audio/apalonbeats-bollywood-indian-hindi-song-music-576335.mp3';
           _recordedFileName = 'Parent Voice Recording (${totalSecs}s)';
         }
         _recordingSeconds = totalSecs;
@@ -189,14 +190,17 @@ class _ParentRecordingEditorDialogState
           : null;
       final bgAudioUrl = bgTrack != null ? (bgTrack['audioUrl'] as String) : '';
 
-      final String mainAudioPath = (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty)
+      final String mainAudioPath =
+          (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty)
           ? _recordedVoicePath!
           : bgAudioUrl;
 
       if (mainAudioPath.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No audio file selected for preview.')),
+            const SnackBar(
+              content: Text('No audio file selected for preview.'),
+            ),
           );
         }
         return;
@@ -205,21 +209,34 @@ class _ParentRecordingEditorDialogState
       final previewSong = Song(
         id: 'preview_${DateTime.now().millisecondsSinceEpoch}',
         title: 'Preview Audio',
-        artist: bgTrack != null ? (bgTrack['name'] as String) : 'Background Sound',
-        duration: Duration(seconds: (_trimEndSeconds - _trimStartSeconds).round().clamp(1, 600)),
+        artist: bgTrack != null
+            ? (bgTrack['name'] as String)
+            : 'Background Sound',
+        duration: Duration(
+          seconds: (_trimEndSeconds - _trimStartSeconds).round().clamp(1, 600),
+        ),
         category: 'Parent Voice',
         genre: "Parent's Melody Vault",
         albumArtColor: 'rose',
         audioPath: mainAudioPath,
-        sourceType: mainAudioPath.startsWith('assets/') || mainAudioPath.startsWith('audio/') ? 'ASSET' : 'RECORDED',
-        bgAudioPath: (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty) ? bgAudioUrl : null,
+        sourceType:
+            mainAudioPath.startsWith('assets/') ||
+                mainAudioPath.startsWith('audio/')
+            ? 'ASSET'
+            : 'RECORDED',
+        bgAudioPath:
+            (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty)
+            ? bgAudioUrl
+            : null,
         bgMusicVolume: _bgMusicVolume,
         voiceVolume: _voiceVolume,
         trimStartSeconds: _trimStartSeconds,
         trimEndSeconds: _trimEndSeconds,
       );
 
-      debugPrint('[Editor Preview] Playing song preview: main=$mainAudioPath, bg=$bgAudioUrl');
+      debugPrint(
+        '[Editor Preview] Playing song preview: main=$mainAudioPath, bg=$bgAudioUrl',
+      );
       final success = await _voicePlayer.playSong(previewSong);
 
       if (mounted) {
@@ -230,19 +247,22 @@ class _ParentRecordingEditorDialogState
 
       // Start position tracking ticker
       _playbackPositionTimer?.cancel();
-      _playbackPositionTimer = Timer.periodic(const Duration(milliseconds: 300), (t) {
-        if (!mounted || !_isPlayingPreview) {
-          t.cancel();
-          return;
-        }
-        setState(() {
-          _currentPositionSeconds += 0.3;
-          if (_currentPositionSeconds >= _trimEndSeconds) {
-            _currentPositionSeconds = _trimStartSeconds;
-            _stopPreviewPlayback();
+      _playbackPositionTimer = Timer.periodic(
+        const Duration(milliseconds: 300),
+        (t) {
+          if (!mounted || !_isPlayingPreview) {
+            t.cancel();
+            return;
           }
-        });
-      });
+          setState(() {
+            _currentPositionSeconds += 0.3;
+            if (_currentPositionSeconds >= _trimEndSeconds) {
+              _currentPositionSeconds = _trimStartSeconds;
+              _stopPreviewPlayback();
+            }
+          });
+        },
+      );
     }
   }
 
@@ -261,8 +281,11 @@ class _ParentRecordingEditorDialogState
       return;
     }
 
-    final defaultTitle = 'Parent Lullaby (${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year})';
-    final title = _titleController.text.trim().isEmpty ? defaultTitle : _titleController.text.trim();
+    final defaultTitle =
+        'Parent Lullaby (${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year})';
+    final title = _titleController.text.trim().isEmpty
+        ? defaultTitle
+        : _titleController.text.trim();
 
     setState(() => _isSaving = true);
 
@@ -273,7 +296,8 @@ class _ParentRecordingEditorDialogState
 
     final timestamp = DateTime.now();
     final recordingId = 'parent_recording_${timestamp.millisecondsSinceEpoch}';
-    final voiceUrl = (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty)
+    final voiceUrl =
+        (_recordedVoicePath != null && _recordedVoicePath!.isNotEmpty)
         ? _recordedVoicePath!
         : 'assets/audio/lullaby_classic.wav';
 
@@ -282,7 +306,9 @@ class _ParentRecordingEditorDialogState
       id: recordingId,
       title: title,
       artist: 'Parent Voice (${bgTrack['name']})',
-      duration: Duration(seconds: (_trimEndSeconds - _trimStartSeconds).round().clamp(1, 600)),
+      duration: Duration(
+        seconds: (_trimEndSeconds - _trimStartSeconds).round().clamp(1, 600),
+      ),
       category: 'Parent Voice',
       genre: "Parent's Melody Vault",
       albumArtColor: 'rose',
@@ -317,7 +343,11 @@ class _ParentRecordingEditorDialogState
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -328,7 +358,9 @@ class _ParentRecordingEditorDialogState
             ],
           ),
           backgroundColor: const Color(0xFF6B4EE6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -388,7 +420,9 @@ class _ParentRecordingEditorDialogState
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
-                        _currentPhase == EditorPhase.recording ? Icons.mic_rounded : Icons.tune_rounded,
+                        _currentPhase == EditorPhase.recording
+                            ? Icons.mic_rounded
+                            : Icons.tune_rounded,
                         color: const Color(0xFF6B4EE6),
                         size: 24,
                       ),
@@ -421,7 +455,10 @@ class _ParentRecordingEditorDialogState
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -432,7 +469,10 @@ class _ParentRecordingEditorDialogState
               // Active View
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   child: _currentPhase == EditorPhase.recording
                       ? _buildRecordingPhase()
                       : _buildEditorPhase(),
@@ -456,7 +496,9 @@ class _ParentRecordingEditorDialogState
       children: [
         const SizedBox(height: 24),
         Text(
-          _isRecording ? 'Recording in Progress...' : 'Tap Mic to Start Recording',
+          _isRecording
+              ? 'Recording in Progress...'
+              : 'Tap Mic to Start Recording',
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -469,7 +511,9 @@ class _ParentRecordingEditorDialogState
           style: GoogleFonts.outfit(
             fontSize: 48,
             fontWeight: FontWeight.bold,
-            color: _isRecording ? const Color(0xFFE53935) : const Color(0xFF6B4EE6),
+            color: _isRecording
+                ? const Color(0xFFE53935)
+                : const Color(0xFF6B4EE6),
           ),
         ),
         const SizedBox(height: 32),
@@ -488,21 +532,28 @@ class _ParentRecordingEditorDialogState
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _isRecording ? const Color(0xFFFFEBEE) : const Color(0xFFEDE7F6),
+              color: _isRecording
+                  ? const Color(0xFFFFEBEE)
+                  : const Color(0xFFEDE7F6),
               boxShadow: [
                 BoxShadow(
-                  color: (_isRecording ? const Color(0xFFE53935) : const Color(0xFF6B4EE6))
-                      .withOpacity(0.25),
+                  color:
+                      (_isRecording
+                              ? const Color(0xFFE53935)
+                              : const Color(0xFF6B4EE6))
+                          .withValues(alpha: 0.25),
                   blurRadius: _isRecording ? 32 : 16,
                   spreadRadius: _isRecording ? 8 : 2,
-                )
+                ),
               ],
             ),
             child: Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _isRecording ? const Color(0xFFE53935) : const Color(0xFF6B4EE6),
+                color: _isRecording
+                    ? const Color(0xFFE53935)
+                    : const Color(0xFF6B4EE6),
               ),
               child: Icon(
                 _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
@@ -517,7 +568,7 @@ class _ParentRecordingEditorDialogState
           _isRecording
               ? 'Tap red stop button to complete recording & open editor'
               : 'Speak or sing softly into your mic',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
 
@@ -536,16 +587,26 @@ class _ParentRecordingEditorDialogState
                 });
               }
             },
-            icon: const Icon(Icons.audio_file_rounded, size: 18, color: Color(0xFF6B4EE6)),
+            icon: const Icon(
+              Icons.audio_file_rounded,
+              size: 18,
+              color: Color(0xFF6B4EE6),
+            ),
             label: Text(
               _recordedFileName != null
                   ? 'Selected: $_recordedFileName'
                   : 'Or import existing voice file',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF6B4EE6)),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF6B4EE6),
+              ),
             ),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Color(0xFF6B4EE6)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
           ),
@@ -603,10 +664,10 @@ class _ParentRecordingEditorDialogState
         border: Border.all(color: const Color(0xFFEDE7F6)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -615,9 +676,13 @@ class _ParentRecordingEditorDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: const [
-                  Icon(Icons.graphic_eq_rounded, color: Color(0xFF6B4EE6), size: 20),
+              const Row(
+                children: [
+                  Icon(
+                    Icons.graphic_eq_rounded,
+                    color: Color(0xFF6B4EE6),
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Playback Preview',
@@ -626,7 +691,10 @@ class _ParentRecordingEditorDialogState
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEDE7F6),
                   borderRadius: BorderRadius.circular(12),
@@ -649,27 +717,33 @@ class _ParentRecordingEditorDialogState
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  30,
-                  (i) {
-                    final isPlayed = (i / 30.0) <=
-                        (_currentPositionSeconds / (_trimEndSeconds > 0 ? _trimEndSeconds : 30.0));
-                    return Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      width: 4,
-                      height: (10 + (i % 6) * 5).toDouble(),
-                      decoration: BoxDecoration(
-                        color: isPlayed ? const Color(0xFF6B4EE6) : const Color(0xFFD1C4E9),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    );
-                  },
-                ),
+                children: List.generate(30, (i) {
+                  final isPlayed =
+                      (i / 30.0) <=
+                      (_currentPositionSeconds /
+                          (_trimEndSeconds > 0 ? _trimEndSeconds : 30.0));
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    width: 4,
+                    height: (10 + (i % 6) * 5).toDouble(),
+                    decoration: BoxDecoration(
+                      color: isPlayed
+                          ? const Color(0xFF6B4EE6)
+                          : const Color(0xFFD1C4E9),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  );
+                }),
               ),
               Slider(
-                value: _currentPositionSeconds.clamp(_trimStartSeconds, _trimEndSeconds),
+                value: _currentPositionSeconds.clamp(
+                  _trimStartSeconds,
+                  _trimEndSeconds,
+                ),
                 min: _trimStartSeconds,
-                max: _trimEndSeconds > _trimStartSeconds ? _trimEndSeconds : 30.0,
+                max: _trimEndSeconds > _trimStartSeconds
+                    ? _trimEndSeconds
+                    : 30.0,
                 activeColor: const Color(0xFF6B4EE6),
                 inactiveColor: Colors.grey.shade200,
                 onChanged: (val) {
@@ -685,7 +759,9 @@ class _ParentRecordingEditorDialogState
             child: TextButton.icon(
               onPressed: _togglePreviewPlayback,
               icon: Icon(
-                _isPlayingPreview ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+                _isPlayingPreview
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.play_circle_filled_rounded,
                 color: const Color(0xFF6B4EE6),
                 size: 36,
               ),
@@ -719,9 +795,13 @@ class _ParentRecordingEditorDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: const [
-                  Icon(Icons.folder_open_rounded, color: Color(0xFF0288D1), size: 20),
+              const Row(
+                children: [
+                  Icon(
+                    Icons.folder_open_rounded,
+                    color: Color(0xFF0288D1),
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Background Music (Folder Songs)',
@@ -733,7 +813,10 @@ class _ParentRecordingEditorDialogState
                 children: [
                   Text(
                     '${_bgMusicTracks.length} Tracks',
-                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   IconButton(
@@ -741,11 +824,20 @@ class _ParentRecordingEditorDialogState
                         ? const SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0288D1)),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF0288D1),
+                            ),
                           )
-                        : const Icon(Icons.refresh_rounded, size: 18, color: Color(0xFF0288D1)),
+                        : const Icon(
+                            Icons.refresh_rounded,
+                            size: 18,
+                            color: Color(0xFF0288D1),
+                          ),
                     tooltip: 'Rescan folder songs',
-                    onPressed: _isLoadingBgTracks ? null : _loadScannedBgMusicTracks,
+                    onPressed: _isLoadingBgTracks
+                        ? null
+                        : _loadScannedBgMusicTracks,
                   ),
                 ],
               ),
@@ -760,21 +852,31 @@ class _ParentRecordingEditorDialogState
               decoration: BoxDecoration(
                 color: const Color(0xFFF4F6F9),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+                border: Border.all(
+                  color: Colors.grey.shade300,
+                  style: BorderStyle.solid,
+                ),
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.drive_folder_upload_rounded, color: Color(0xFF0288D1), size: 32),
+                  const Icon(
+                    Icons.drive_folder_upload_rounded,
+                    color: Color(0xFF0288D1),
+                    size: 32,
+                  ),
                   const SizedBox(height: 8),
                   const Text(
                     'No songs found in backend music folder',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  const Text(
                     'Drop MP3 / WAV files into "backend/uploads/music/" on your server/disk and tap refresh.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -783,7 +885,9 @@ class _ParentRecordingEditorDialogState
                     label: const Text('Rescan Music Folder'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF0288D1),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ],
@@ -813,10 +917,14 @@ class _ParentRecordingEditorDialogState
                       margin: const EdgeInsets.only(right: 10),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF6B4EE6) : (track['color'] as Color),
+                        color: isSelected
+                            ? const Color(0xFF6B4EE6)
+                            : (track['color'] as Color),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF6B4EE6) : Colors.transparent,
+                          color: isSelected
+                              ? const Color(0xFF6B4EE6)
+                              : Colors.transparent,
                           width: 2,
                         ),
                       ),
@@ -826,7 +934,9 @@ class _ParentRecordingEditorDialogState
                           Icon(
                             track['icon'] as IconData,
                             size: 24,
-                            color: isSelected ? Colors.white : const Color(0xFF6B4EE6),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF6B4EE6),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -837,7 +947,9 @@ class _ParentRecordingEditorDialogState
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: isSelected ? Colors.white : AppColors.textPrimary,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -848,7 +960,9 @@ class _ParentRecordingEditorDialogState
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 9,
-                              color: isSelected ? Colors.white.withOpacity(0.8) : AppColors.textSecondary,
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.8)
+                                  : AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -875,8 +989,8 @@ class _ParentRecordingEditorDialogState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.tune_rounded, color: Color(0xFF6B4EE6), size: 20),
               SizedBox(width: 8),
               Text(
@@ -891,8 +1005,17 @@ class _ParentRecordingEditorDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Voice Volume', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              Text('${(_voiceVolume * 100).toInt()}%', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF6B4EE6))),
+              const Text(
+                'Voice Volume',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              Text(
+                '${(_voiceVolume * 100).toInt()}%',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF6B4EE6),
+                ),
+              ),
             ],
           ),
           Slider(
@@ -915,8 +1038,20 @@ class _ParentRecordingEditorDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Background Music ($_selectedBgTrackName)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              Text('${(_bgMusicVolume * 100).toInt()}%', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0288D1))),
+              Text(
+                'Background Music ($_selectedBgTrackName)',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                '${(_bgMusicVolume * 100).toInt()}%',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0288D1),
+                ),
+              ),
             ],
           ),
           Slider(
@@ -939,7 +1074,8 @@ class _ParentRecordingEditorDialogState
 
   // ── 4. Non-Destructive Trim Card ──────────────────────────────────────────
   Widget _buildTrimCard() {
-    final maxDuration = (_recordingSeconds > 0 ? _recordingSeconds : 30).toDouble();
+    final maxDuration = (_recordingSeconds > 0 ? _recordingSeconds : 30)
+        .toDouble();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -951,12 +1087,16 @@ class _ParentRecordingEditorDialogState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                children: const [
-                  Icon(Icons.content_cut_rounded, color: Color(0xFF6B4EE6), size: 20),
+                children: [
+                  Icon(
+                    Icons.content_cut_rounded,
+                    color: Color(0xFF6B4EE6),
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Trim Audio (Non-Destructive)',
@@ -964,9 +1104,13 @@ class _ParentRecordingEditorDialogState
                   ),
                 ],
               ),
-              const Text(
+              Text(
                 'Original Kept Intact',
-                style: TextStyle(fontSize: 10, color: Color(0xFF4CAF50), fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Color(0xFF4CAF50),
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -975,13 +1119,28 @@ class _ParentRecordingEditorDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Start: ${_trimStartSeconds.toStringAsFixed(1)}s', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('End: ${_trimEndSeconds.toStringAsFixed(1)}s', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(
+                'Start: ${_trimStartSeconds.toStringAsFixed(1)}s',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'End: ${_trimEndSeconds.toStringAsFixed(1)}s',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
 
           RangeSlider(
-            values: RangeValues(_trimStartSeconds, _trimEndSeconds.clamp(_trimStartSeconds, maxDuration)),
+            values: RangeValues(
+              _trimStartSeconds,
+              _trimEndSeconds.clamp(_trimStartSeconds, maxDuration),
+            ),
             min: 0.0,
             max: maxDuration,
             activeColor: const Color(0xFF6B4EE6),
@@ -1010,9 +1169,13 @@ class _ParentRecordingEditorDialogState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
-              Icon(Icons.auto_awesome_rounded, color: Color(0xFF6B4EE6), size: 20),
+          const Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_rounded,
+                color: Color(0xFF6B4EE6),
+                size: 20,
+              ),
               SizedBox(width: 8),
               Text(
                 'Fade In & Fade Out (0–5 seconds)',
@@ -1028,7 +1191,13 @@ class _ParentRecordingEditorDialogState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Fade In: ${_fadeInSeconds.toStringAsFixed(1)}s', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(
+                      'Fade In: ${_fadeInSeconds.toStringAsFixed(1)}s',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     Slider(
                       value: _fadeInSeconds,
                       min: 0.0,
@@ -1046,7 +1215,13 @@ class _ParentRecordingEditorDialogState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Fade Out: ${_fadeOutSeconds.toStringAsFixed(1)}s', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(
+                      'Fade Out: ${_fadeOutSeconds.toStringAsFixed(1)}s',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     Slider(
                       value: _fadeOutSeconds,
                       min: 0.0,
@@ -1079,11 +1254,18 @@ class _ParentRecordingEditorDialogState
         ),
         child: SwitchListTile(
           tileColor: Colors.white,
-          title: Row(
-            children: const [
-              Icon(Icons.cleaning_services_rounded, color: Color(0xFF6B4EE6), size: 20),
+          title: const Row(
+            children: [
+              Icon(
+                Icons.cleaning_services_rounded,
+                color: Color(0xFF6B4EE6),
+                size: 20,
+              ),
               SizedBox(width: 8),
-              Text('Noise Reduction', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(
+                'Noise Reduction',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
             ],
           ),
           subtitle: const Text(
@@ -1091,7 +1273,7 @@ class _ParentRecordingEditorDialogState
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
           value: _noiseReductionEnabled,
-          activeColor: const Color(0xFF6B4EE6),
+          activeThumbColor: const Color(0xFF6B4EE6),
           onChanged: (val) => setState(() => _noiseReductionEnabled = val),
         ),
       ),
@@ -1110,8 +1292,8 @@ class _ParentRecordingEditorDialogState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.save_rounded, color: Color(0xFF6B4EE6), size: 20),
               SizedBox(width: 8),
               Text(
@@ -1127,7 +1309,10 @@ class _ParentRecordingEditorDialogState
             decoration: InputDecoration(
               labelText: 'Recording Title',
               hintText: 'e.g. Mommy\'s Bedtime Story for Baby',
-              prefixIcon: const Icon(Icons.edit_note_rounded, color: Color(0xFF6B4EE6)),
+              prefixIcon: const Icon(
+                Icons.edit_note_rounded,
+                color: Color(0xFF6B4EE6),
+              ),
               filled: true,
               fillColor: const Color(0xFFFBF9FE),
               border: OutlineInputBorder(
@@ -1140,7 +1325,6 @@ class _ParentRecordingEditorDialogState
               ),
             ),
           ),
-
         ],
       ),
     );
@@ -1158,7 +1342,7 @@ class _ParentRecordingEditorDialogState
             color: Colors.black12,
             blurRadius: 10,
             offset: Offset(0, -2),
-          )
+          ),
         ],
       ),
       child: Row(
@@ -1172,9 +1356,17 @@ class _ParentRecordingEditorDialogState
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 side: const BorderSide(color: Color(0xFF6B4EE6)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
-              child: const Text('Re-Record', style: TextStyle(color: Color(0xFF6B4EE6), fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Re-Record',
+                style: TextStyle(
+                  color: Color(0xFF6B4EE6),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -1186,18 +1378,26 @@ class _ParentRecordingEditorDialogState
                 backgroundColor: const Color(0xFF6B4EE6),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 elevation: 2,
               ),
               child: _isSaving
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Text(
                       'Save to Custom Folder',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
             ),
           ),

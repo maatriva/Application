@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/config/api_config.dart';
@@ -20,19 +20,21 @@ class AudioService {
 
   void _initAudioSession() {
     try {
-      AudioPlayer.global.setAudioContext(AudioContext(
-        android: const AudioContextAndroid(
-          audioMode: AndroidAudioMode.normal,
-          stayAwake: false,
-          contentType: AndroidContentType.music,
-          usageType: AndroidUsageType.media,
-          audioFocus: AndroidAudioFocus.gain,
+      AudioPlayer.global.setAudioContext(
+        AudioContext(
+          android: const AudioContextAndroid(
+            audioMode: AndroidAudioMode.normal,
+            stayAwake: false,
+            contentType: AndroidContentType.music,
+            usageType: AndroidUsageType.media,
+            audioFocus: AndroidAudioFocus.gain,
+          ),
+          iOS: AudioContextIOS(
+            category: AVAudioSessionCategory.playback,
+            options: const {AVAudioSessionOptions.defaultToSpeaker},
+          ),
         ),
-        iOS: AudioContextIOS(
-          category: AVAudioSessionCategory.playback,
-          options: const {AVAudioSessionOptions.defaultToSpeaker},
-        ),
-      ));
+      );
       debugPrint('Audio Session: Initialized (Media/Music Stream)');
     } catch (e) {
       debugPrint('[AudioService] AudioContext initialization error: $e');
@@ -79,7 +81,9 @@ class AudioService {
     debugPrint('[MusicDebug] final URL: $finalAudioUrl');
     debugPrint('[MusicDebug] Backend Base URL: $backendBaseUrl');
     debugPrint('[MusicDebug] Source Type: $sourceTypeStr');
-    debugPrint('[MusicDebug] Duration: ${song.duration.inSeconds}s (${song.duration})');
+    debugPrint(
+      '[MusicDebug] Duration: ${song.duration.inSeconds}s (${song.duration})',
+    );
 
     if (storedFileUrl.trim().isEmpty) {
       debugPrint('Playback Error: Empty audio path provided.');
@@ -134,7 +138,9 @@ class AudioService {
 
     debugPrint('File Size: $fileSizeInBytes bytes');
     if (song.duration.inSeconds <= 0) {
-      debugPrint('Playback Error: Invalid song duration (${song.duration.inSeconds}s)');
+      debugPrint(
+        'Playback Error: Invalid song duration (${song.duration.inSeconds}s)',
+      );
       debugPrint('Player Loaded: false');
       debugPrint('Playback Started: false');
       return false;
@@ -165,7 +171,8 @@ class AudioService {
         debugPrint('Resolved Source Object: AssetSource ($cleanPath)');
       } else {
         final resolvedUrl = ApiConfig.resolveServerUrl(cleanTarget);
-        if (resolvedUrl.startsWith('http://') || resolvedUrl.startsWith('https://')) {
+        if (resolvedUrl.startsWith('http://') ||
+            resolvedUrl.startsWith('https://')) {
           final authorizedTarget = await _appendAuthTokenIfNeeded(resolvedUrl);
           source = UrlSource(authorizedTarget);
           debugPrint('Resolved Source Object: UrlSource ($authorizedTarget)');
@@ -178,15 +185,21 @@ class AudioService {
       try {
         await _player.play(source);
       } catch (playErr) {
-        debugPrint('[AudioService] Primary play failed: $playErr. Retrying with backend fallback stream...');
-        final fallbackUrl = ApiConfig.resolveServerUrl('/uploads/music/Piano.mp3');
+        debugPrint(
+          '[AudioService] Primary play failed: $playErr. Retrying with backend fallback stream...',
+        );
+        final fallbackUrl = ApiConfig.resolveServerUrl(
+          '/uploads/music/Piano.mp3',
+        );
         await _player.play(UrlSource(fallbackUrl));
       }
 
       // 1. Enforce Audio Trim Start Position
       if (song.trimStartSeconds > 0) {
         final startMs = (song.trimStartSeconds * 1000).toInt();
-        debugPrint('[AudioService] Seeking to trim start position: ${song.trimStartSeconds}s');
+        debugPrint(
+          '[AudioService] Seeking to trim start position: ${song.trimStartSeconds}s',
+        );
         await _player.seek(Duration(milliseconds: startMs));
       }
 
@@ -199,15 +212,20 @@ class AudioService {
         try {
           final String rawBg = song.bgAudioPath!.trim();
           final String resolvedBgUrl = ApiConfig.resolveServerUrl(rawBg);
-          final double baseBgVol = song.bgMusicVolume > 0 ? song.bgMusicVolume : 0.4;
+          final double baseBgVol = song.bgMusicVolume > 0
+              ? song.bgMusicVolume
+              : 0.4;
           final bgVol = (baseBgVol * vol).clamp(0.05, 1.0);
-          debugPrint('[AudioService] Playback starting background music: $resolvedBgUrl (effective vol: $bgVol)');
+          debugPrint(
+            '[AudioService] Playback starting background music: $resolvedBgUrl (effective vol: $bgVol)',
+          );
           await _bgPlayer.stop();
           await _bgPlayer.setReleaseMode(ReleaseMode.loop);
           await _bgPlayer.setVolume(bgVol);
 
           Source bgSource;
-          if (resolvedBgUrl.startsWith('assets/') || resolvedBgUrl.startsWith('audio/')) {
+          if (resolvedBgUrl.startsWith('assets/') ||
+              resolvedBgUrl.startsWith('audio/')) {
             final String cleanPath = resolvedBgUrl.startsWith('assets/')
                 ? resolvedBgUrl.substring(7)
                 : resolvedBgUrl;
@@ -219,7 +237,9 @@ class AudioService {
               resolvedBgUrl.startsWith('https://') ||
               resolvedBgUrl.startsWith('data:') ||
               resolvedBgUrl.startsWith('blob:')) {
-            final authorizedBgUrl = await _appendAuthTokenIfNeeded(resolvedBgUrl);
+            final authorizedBgUrl = await _appendAuthTokenIfNeeded(
+              resolvedBgUrl,
+            );
             bgSource = UrlSource(authorizedBgUrl);
           } else {
             bgSource = DeviceFileSource(resolvedBgUrl);
@@ -237,7 +257,9 @@ class AudioService {
       // 4. Play Intro Chime if selected
       if (song.introChime != null && song.introChime != 'None') {
         try {
-          final chimeUrl = ApiConfig.resolveServerUrl('/uploads/music/Piano.mp3');
+          final chimeUrl = ApiConfig.resolveServerUrl(
+            '/uploads/music/Piano.mp3',
+          );
           await _chimePlayer.stop();
           await _chimePlayer.setVolume((0.6 * vol).clamp(0.0, 1.0));
           await _chimePlayer.play(UrlSource(chimeUrl));
@@ -368,5 +390,3 @@ class AudioService {
     _player.dispose();
   }
 }
-
-

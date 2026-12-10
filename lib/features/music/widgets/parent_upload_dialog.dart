@@ -43,10 +43,10 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
   final AudioPlayer _previewPlayer = AudioPlayer();
 
   String _selectedCategory = 'Lullabies';
-  bool _shareWithCaregiver = false;
+  final bool _shareWithCaregiver = false;
   bool _isUploading = false;
   bool _isPlayingPreview = false;
-  
+
   String? _selectedFileName;
   String? _selectedAudioDataUrl;
   Duration _selectedDuration = const Duration(minutes: 3, seconds: 15);
@@ -86,7 +86,8 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
       debugPrint('[Music] Audio Selected from Gallery: ${result.name}');
       setState(() {
         _selectedFileName = result.name;
-        _selectedAudioDataUrl = result.dataUrl ?? 'assets/audio/lullaby_classic.wav';
+        _selectedAudioDataUrl =
+            result.dataUrl ?? 'assets/audio/lullaby_classic.wav';
         if (result.duration != null) {
           _selectedDuration = result.duration!;
         }
@@ -107,8 +108,10 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
     _stopPreview();
     setState(() {
       _selectedFileName = preset.name;
-      _selectedAudioDataUrl = preset.dataUrl ?? 'assets/audio/lullaby_classic.wav';
-      _selectedDuration = preset.duration ?? const Duration(minutes: 3, seconds: 0);
+      _selectedAudioDataUrl =
+          preset.dataUrl ?? 'assets/audio/lullaby_classic.wav';
+      _selectedDuration =
+          preset.duration ?? const Duration(minutes: 3, seconds: 0);
       if (preset.category != null && _categories.contains(preset.category)) {
         _selectedCategory = preset.category!;
       }
@@ -132,7 +135,8 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
         if (_selectedAudioDataUrl!.startsWith('assets/')) {
           final assetPath = _selectedAudioDataUrl!.replaceFirst('assets/', '');
           await _previewPlayer.play(AssetSource(assetPath));
-        } else if (_selectedAudioDataUrl!.startsWith('http') || _selectedAudioDataUrl!.startsWith('data:')) {
+        } else if (_selectedAudioDataUrl!.startsWith('http') ||
+            _selectedAudioDataUrl!.startsWith('data:')) {
           await _previewPlayer.play(UrlSource(_selectedAudioDataUrl!));
         } else {
           await _previewPlayer.play(DeviceFileSource(_selectedAudioDataUrl!));
@@ -153,10 +157,13 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
 
   Future<void> _submitCustomLullaby() async {
     await _stopPreview();
+    if (!mounted) return;
     final authState = ref.read(authNotifierProvider);
     if (authState.session?.role == UserRole.caregiver) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Caregivers are not permitted to add custom music.')),
+        const SnackBar(
+          content: Text('Caregivers are not permitted to add custom music.'),
+        ),
       );
       return;
     }
@@ -175,12 +182,15 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
       final newSong = Song(
         id: 'parent_custom_${DateTime.now().millisecondsSinceEpoch}',
         title: title,
-        artist: _artistController.text.trim().isNotEmpty ? _artistController.text.trim() : 'Parent / Family',
+        artist: _artistController.text.trim().isNotEmpty
+            ? _artistController.text.trim()
+            : 'Parent / Family',
         duration: _selectedDuration,
         category: _selectedCategory,
         genre: "Parent's Melody Vault",
         albumArtColor: 'amber',
-        audioPath: (_selectedAudioDataUrl != null && _selectedAudioDataUrl!.isNotEmpty)
+        audioPath:
+            (_selectedAudioDataUrl != null && _selectedAudioDataUrl!.isNotEmpty)
             ? _selectedAudioDataUrl!
             : 'assets/audio/lullaby_classic.wav',
         sourceType: 'UPLOADED',
@@ -188,9 +198,13 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
         isSharedWithCaregiver: true,
       );
 
-      final saved = await ref.read(musicProvider.notifier).addCustomSong(newSong);
+      final saved = await ref
+          .read(musicProvider.notifier)
+          .addCustomSong(newSong);
       if (!saved) {
-        throw StateError('This audio file is too large to save on this device.');
+        throw StateError(
+          'This audio file is too large to save on this device.',
+        );
       }
 
       if (mounted) {
@@ -198,7 +212,9 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF00838F),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
@@ -209,7 +225,10 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                     _shareWithCaregiver
                         ? 'Saved "$title" to Parent\'s Melody Vault! (Shared with Caregiver)'
                         : 'Saved "$title" to Parent\'s Melody Vault! (Private to Parent)',
-                    style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -220,9 +239,9 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
     } catch (e) {
       if (mounted) {
         setState(() => _isUploading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error adding song: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error adding song: $e')));
       }
     }
   }
@@ -250,7 +269,11 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                       ),
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: const Icon(Icons.folder_special_rounded, color: Color(0xFF00838F), size: 26),
+                    child: const Icon(
+                      Icons.folder_special_rounded,
+                      color: Color(0xFF00838F),
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -265,7 +288,7 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        Text(
+                        const Text(
                           'Import your favorite music to Parent\'s Melody Vault',
                           style: TextStyle(
                             fontSize: 11.5,
@@ -288,10 +311,14 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: _selectedFileName != null ? const Color(0xFFE0F7FA).withOpacity(0.6) : AppColors.background,
+                    color: _selectedFileName != null
+                        ? const Color(0xFFE0F7FA).withValues(alpha: 0.6)
+                        : AppColors.background,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: _selectedFileName != null ? const Color(0xFF00838F) : AppColors.divider,
+                      color: _selectedFileName != null
+                          ? const Color(0xFF00838F)
+                          : AppColors.divider,
                       width: _selectedFileName != null ? 2 : 1,
                     ),
                   ),
@@ -301,32 +328,44 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            _selectedFileName != null ? Icons.music_note_rounded : Icons.photo_library_rounded,
+                            _selectedFileName != null
+                                ? Icons.music_note_rounded
+                                : Icons.photo_library_rounded,
                             size: 32,
-                            color: _selectedFileName != null ? const Color(0xFF00838F) : AppColors.textSecondary,
+                            color: _selectedFileName != null
+                                ? const Color(0xFF00838F)
+                                : AppColors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Icon(
                             Icons.file_upload_outlined,
                             size: 24,
-                            color: _selectedFileName != null ? const Color(0xFF00838F) : AppColors.textSecondary,
+                            color: _selectedFileName != null
+                                ? const Color(0xFF00838F)
+                                : AppColors.textSecondary,
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        _selectedFileName ?? 'Tap to browse audio files from gallery / storage',
+                        _selectedFileName ??
+                            'Tap to browse audio files from gallery / storage',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
-                          color: _selectedFileName != null ? const Color(0xFF00838F) : AppColors.textPrimary,
+                          color: _selectedFileName != null
+                              ? const Color(0xFF00838F)
+                              : AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      const Text(
                         'Supports MP3, WAV, M4A, AAC, OGG files',
-                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
 
                       if (_selectedFileName != null) ...[
@@ -336,13 +375,29 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                           children: [
                             OutlinedButton.icon(
                               onPressed: _togglePreview,
-                              icon: Icon(_isPlayingPreview ? Icons.stop_rounded : Icons.play_arrow_rounded, size: 16),
-                              label: Text(_isPlayingPreview ? 'Stop Preview' : 'Preview Audio'),
+                              icon: Icon(
+                                _isPlayingPreview
+                                    ? Icons.stop_rounded
+                                    : Icons.play_arrow_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                _isPlayingPreview
+                                    ? 'Stop Preview'
+                                    : 'Preview Audio',
+                              ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF00838F),
-                                side: const BorderSide(color: Color(0xFF00838F)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                side: const BorderSide(
+                                  color: Color(0xFF00838F),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
                               ),
                             ),
                           ],
@@ -356,9 +411,13 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
               const SizedBox(height: 14),
 
               // Quick Gallery Sample Presets
-              Text(
+              const Text(
                 'Or choose a Gallery Preset:',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: 8),
               SingleChildScrollView(
@@ -370,12 +429,19 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                       onTap: () => _selectPreset(preset),
                       child: Container(
                         margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF00838F) : Colors.white,
+                          color: isSelected
+                              ? const Color(0xFF00838F)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF00838F) : Colors.grey.shade300,
+                            color: isSelected
+                                ? const Color(0xFF00838F)
+                                : Colors.grey.shade300,
                           ),
                         ),
                         child: Row(
@@ -383,15 +449,21 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                             Icon(
                               Icons.audiotrack_rounded,
                               size: 14,
-                              color: isSelected ? Colors.white : const Color(0xFF00838F),
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF00838F),
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              preset.name.replaceAll('.mp3', '').replaceAll('.wav', ''),
+                              preset.name
+                                  .replaceAll('.mp3', '')
+                                  .replaceAll('.wav', ''),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.white : AppColors.textPrimary,
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -410,7 +482,9 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                 decoration: InputDecoration(
                   labelText: 'Song / Lullaby Title',
                   hintText: 'e.g. Grandma\'s Soft Blessing',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   prefixIcon: const Icon(Icons.title_rounded),
                 ),
               ),
@@ -422,8 +496,10 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                 controller: _artistController,
                 decoration: InputDecoration(
                   labelText: 'Artist / Parent Name',
-                  hintText: 'e.g. Mom & Dad',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  hintText: 'e.g. Parents',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   prefixIcon: const Icon(Icons.person_rounded),
                 ),
               ),
@@ -432,14 +508,18 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
 
               // Category Selector
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 decoration: InputDecoration(
                   labelText: 'Category',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   prefixIcon: const Icon(Icons.category_rounded),
                 ),
                 items: _categories
-                    .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+                    .map(
+                      (cat) => DropdownMenuItem(value: cat, child: Text(cat)),
+                    )
                     .toList(),
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedCategory = val);
@@ -461,7 +541,9 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                       },
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                       child: const Text('Cancel'),
                     ),
@@ -474,16 +556,24 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                         backgroundColor: const Color(0xFF00838F),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         elevation: 2,
                       ),
                       child: _isUploading
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
-                          : const Text('Add to Vault', style: TextStyle(fontWeight: FontWeight.bold)),
+                          : const Text(
+                              'Add to Vault',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                     ),
                   ),
                 ],

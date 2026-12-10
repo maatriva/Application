@@ -1,13 +1,16 @@
 import { Router } from 'express';
 import { authenticateToken } from '../../middleware/auth.middleware';
+import { NotificationsController } from './notifications.controller';
 
 const router = Router();
 
 router.use(authenticateToken);
 
-// Placeholder for notification token registrations and history
-router.get('/history', (req, res) => {
-  res.json({ message: 'Notifications history route active' });
-});
+// Push token registration and revocation
+router.post('/token', NotificationsController.registerToken);
+router.delete('/token', NotificationsController.deleteToken);
+
+// Real notification history
+router.get('/history', NotificationsController.getHistory);
 
 export default router;

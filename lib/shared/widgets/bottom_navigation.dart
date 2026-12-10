@@ -3,30 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
-import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/ai_monitoring/providers/ai_subscription_provider.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:maatriva/shared/models/user_session.dart';
 
-/// Premium Floating Claymorphic Bottom Navigation Bar.
-/// Features 5 items:
+/// Premium Unified Bottom Navigation Bar for Maatriva.
+/// Features 5 standardized items:
 /// 0. Home (🏠) -> /
 /// 1. Health (❤️) -> /predictive-health
-/// 2. AI (🤖) -> /ai-monitoring or /ai-subscription (Center Position)
+/// 2. AI (✨) -> /ai-monitoring or /ai-subscription (Center Position)
 /// 3. Music (🎵) -> /music
-/// 4. Shop (🛍️) -> /shop
-///
-/// Dynamic Active State: Whichever tab is active dynamically rises from the navigation bar
-/// with an elevated claymorphic container, gradient fill, and soft depth shadow.
+/// 4. Profile (👤) -> /profile
 class BottomNavigation extends ConsumerStatefulWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
 
-  const BottomNavigation({
-    super.key,
-    required this.currentIndex,
-    this.onTap,
-  });
+  const BottomNavigation({super.key, required this.currentIndex, this.onTap});
 
   @override
   ConsumerState<BottomNavigation> createState() => _BottomNavigationState();
@@ -45,8 +37,7 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
     }
   }
 
-  /// Resolves the active navigation index based on current route location and query params,
-  /// preserving parent section highlighting during deep navigation.
+  /// Resolves the active navigation index based on current route location.
   int _getEffectiveIndex(BuildContext context) {
     if (_tappedIndex != null) return _tappedIndex!;
 
@@ -77,13 +68,12 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
         return 3;
       }
 
-      // Shop section child routes
-      if (location.startsWith('/shop')) {
+      // Profile & settings child routes
+      if (location.startsWith('/profile') || location.startsWith('/shop')) {
         return 4;
       }
     } catch (_) {}
 
-    // Fallback to passed currentIndex if valid and >= 0, else default to 0
     return widget.currentIndex >= 0 ? widget.currentIndex : 0;
   }
 
@@ -99,6 +89,13 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
 
     final authSession = ref.read(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
+    final isRestrictedCaregiver =
+        isCaregiver && !(authSession?.hasActiveCaregiverPermission ?? false);
+
+    if (isRestrictedCaregiver && index != 0 && index != 4) {
+      context.go('/');
+      return;
+    }
 
     switch (index) {
       case 0:
@@ -109,7 +106,6 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
         break;
       case 2:
         if (isCaregiver) {
-          // Caretaker tapping AI: NEVER send to subscription screen
           context.go('/ai-monitoring');
         } else {
           final subState = ref.read(aiSubscriptionProvider);
@@ -124,7 +120,7 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
         context.go('/music');
         break;
       case 4:
-        context.go('/shop');
+        context.go('/profile');
         break;
     }
   }
@@ -132,6 +128,10 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
   @override
   Widget build(BuildContext context) {
     final activeIndex = _getEffectiveIndex(context);
+    final authSession = ref.watch(authNotifierProvider).session;
+    final isRestrictedCaregiver =
+        authSession?.role == UserRole.caregiver &&
+        !(authSession?.hasActiveCaregiverPermission ?? false);
     final screenWidth = MediaQuery.of(context).size.width;
     final isNarrow = screenWidth < 360;
 
@@ -141,28 +141,67 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
         margin: EdgeInsets.only(
           left: isNarrow ? 8 : 14,
           right: isNarrow ? 8 : 14,
-          bottom: 12,
+          bottom: 10,
         ),
-        height: 68,
+        height: 64,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: AppColors.clayShadow,
+            color: AppColors.warmWhite.withValues(alpha: 0.98),
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF3A2F4B).withValues(alpha: 0.08),
+                blurRadius: 16,
+                spreadRadius: 0,
+                offset: const Offset(0, 4),
+              ),
+            ],
             border: Border.all(
-              color: AppColors.softTeal.withValues(alpha: 0.4),
-              width: 1.5,
+              color: AppColors.blush.withValues(alpha: 0.9),
+              width: 1.2,
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(context, activeIndex, 0, Icons.home_rounded, 'Home'),
-              _buildNavItem(context, activeIndex, 1, Icons.favorite_rounded, 'Health'),
-              _buildNavItem(context, activeIndex, 2, Icons.auto_awesome_rounded, 'AI'),
-              _buildNavItem(context, activeIndex, 3, Icons.music_note_rounded, 'Music'),
-              _buildNavItem(context, activeIndex, 4, Icons.shopping_bag_rounded, 'Shop'),
+              _buildNavItem(
+                context,
+                activeIndex,
+                0,
+                Icons.cottage_rounded,
+                'Home',
+              ),
+              if (!isRestrictedCaregiver) ...[
+                _buildNavItem(
+                  context,
+                  activeIndex,
+                  1,
+                  Icons.monitor_heart_rounded,
+                  'Health',
+                ),
+                _buildNavItem(
+                  context,
+                  activeIndex,
+                  2,
+                  Icons.auto_awesome_rounded,
+                  'AI',
+                ),
+                _buildNavItem(
+                  context,
+                  activeIndex,
+                  3,
+                  Icons.music_note_rounded,
+                  'Music',
+                ),
+              ],
+              _buildNavItem(
+                context,
+                activeIndex,
+                4,
+                Icons.person_rounded,
+                'Profile',
+              ),
             ],
           ),
         ),
@@ -177,75 +216,69 @@ class _BottomNavigationState extends ConsumerState<BottomNavigation> {
     IconData icon,
     String label,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = activeIndex == index;
 
     return Expanded(
       child: GestureDetector(
         onTap: () => _handleTap(context, index),
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          transform: Matrix4.translationValues(0, isSelected ? -12 : 0, 0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                width: isSelected ? 48 : 36,
-                height: isSelected ? 48 : 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: isSelected ? AppColors.primaryGradient : null,
-                  color: isSelected ? null : Colors.transparent,
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: AppColors.royalBlue.withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            blurRadius: 4,
-                            spreadRadius: -1,
-                            offset: const Offset(-2, -2),
-                          ),
-                        ]
-                      : null,
-                  border: isSelected
-                      ? Border.all(color: Colors.white, width: 2.2)
-                      : null,
-                ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    color: isSelected
-                        ? Colors.white
-                        : AppColors.navyDeep.withValues(alpha: 0.55),
-                    size: isSelected ? 24 : 20,
-                  ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              width: isSelected ? 42 : 34,
+              height: isSelected ? 34 : 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                color: isSelected
+                    ? (isDark
+                        ? AppColors.terracottaDark
+                        : AppColors.terracotta)
+                    : Colors.transparent,
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.terracotta.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Center(
+                child: Icon(
+                  icon,
+                  color: isSelected
+                      ? Colors.white
+                      : (isDark
+                          ? AppColors.cream.withValues(alpha: 0.6)
+                          : AppColors.deepPlum.withValues(alpha: 0.6)),
+                  size: isSelected ? 20 : 19,
                 ),
               ),
-              SizedBox(height: isSelected ? 2 : 3),
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: isSelected ? 10 : 9.5,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: isSelected ? AppColors.royalBlue : AppColors.textSecondary,
-                ),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? (isDark
+                        ? AppColors.terracottaSoft
+                        : AppColors.terracotta)
+                    : (isDark
+                        ? AppColors.cream.withValues(alpha: 0.7)
+                        : AppColors.deepPlum.withValues(alpha: 0.7)),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

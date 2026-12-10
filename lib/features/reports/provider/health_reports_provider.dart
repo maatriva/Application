@@ -43,13 +43,13 @@ class HealthReportsNotifier extends StateNotifier<HealthReportsState> {
   final Ref _ref;
 
   HealthReportsNotifier(this._aiRepo, this._ref)
-      : super(
-          HealthReportsState(
-            selectedFilter: ReportFilter.daily,
-            isLoading: true,
-            hasInsufficientData: false,
-          ),
-        ) {
+    : super(
+        HealthReportsState(
+          selectedFilter: ReportFilter.daily,
+          isLoading: true,
+          hasInsufficientData: false,
+        ),
+      ) {
     loadReport();
   }
 
@@ -59,7 +59,11 @@ class HealthReportsNotifier extends StateNotifier<HealthReportsState> {
   }
 
   Future<void> loadReport() async {
-    state = state.copyWith(isLoading: true, errorMessage: null, hasInsufficientData: false);
+    state = state.copyWith(
+      isLoading: true,
+      errorMessage: null,
+      hasInsufficientData: false,
+    );
 
     // Get selected baby from dashboard state
     final dashboard = _ref.read(dashboardProvider);
@@ -101,6 +105,6 @@ class HealthReportsNotifier extends StateNotifier<HealthReportsState> {
 
 final healthReportsProvider =
     StateNotifierProvider<HealthReportsNotifier, HealthReportsState>((ref) {
-  final aiRepo = ref.watch(aiRepositoryProvider);
-  return HealthReportsNotifier(aiRepo, ref);
-});
+      final aiRepo = ref.watch(aiRepositoryProvider);
+      return HealthReportsNotifier(aiRepo, ref);
+    });

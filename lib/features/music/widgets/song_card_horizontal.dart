@@ -49,16 +49,16 @@ class SongCardHorizontal extends ConsumerWidget {
           boxShadow: [
             BoxShadow(
               color: isCurrent
-                  ? AppColors.primary.withOpacity(0.18)
-                  : const Color(0xFF5D2EC0).withOpacity(0.06),
+                  ? AppColors.primary.withValues(alpha: 0.18)
+                  : const Color(0xFF5D2EC0).withValues(alpha: 0.06),
               blurRadius: isCurrent ? 20 : 12,
               offset: const Offset(0, 6),
             ),
           ],
           border: Border.all(
             color: isCurrent
-                ? AppColors.primary.withOpacity(0.35)
-                : AppColors.divider.withOpacity(0.5),
+                ? AppColors.primary.withValues(alpha: 0.35)
+                : AppColors.divider.withValues(alpha: 0.5),
             width: isCurrent ? 1.5 : 1.0,
           ),
         ),
@@ -67,8 +67,9 @@ class SongCardHorizontal extends ConsumerWidget {
           children: [
             // Album art
             ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(18)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
               child: AlbumArtWidget(
                 colorKey: song.albumArtColor,
                 size: 148,
@@ -111,7 +112,9 @@ class SongCardHorizontal extends ConsumerWidget {
                           _fmt(song.duration),
                           style: AppTypography.labelSmall.copyWith(
                             fontSize: 9,
-                            color: AppColors.textSecondary.withOpacity(0.7),
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.7,
+                            ),
                           ),
                         ),
                       Row(
@@ -123,19 +126,26 @@ class SongCardHorizontal extends ConsumerWidget {
                                   context: context,
                                   builder: (ctx) => AlertDialog(
                                     title: const Text('Delete Custom Lullaby?'),
-                                    content: Text('Are you sure you want to delete "${song.title}" from your library?'),
+                                    content: Text(
+                                      'Are you sure you want to delete "${song.title}" from your library?',
+                                    ),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(ctx),
                                         child: const Text('Cancel'),
                                       ),
                                       ElevatedButton(
-                                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red,
+                                        ),
                                         onPressed: () {
                                           notifier.deleteCustomSong(song.id);
                                           Navigator.pop(ctx);
                                         },
-                                        child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                                        child: const Text(
+                                          'Delete',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -158,7 +168,9 @@ class SongCardHorizontal extends ConsumerWidget {
                                   : Icons.favorite_border_rounded,
                               color: song.isFavorite
                                   ? Colors.redAccent
-                                  : AppColors.textSecondary.withOpacity(0.5),
+                                  : AppColors.textSecondary.withValues(
+                                      alpha: 0.5,
+                                    ),
                               size: 16,
                             ),
                           ),
@@ -180,16 +192,26 @@ class SongCardHorizontal extends ConsumerWidget {
 
   IconData _iconForCategory(String category) {
     switch (category) {
-      case 'Rain Sounds': return Icons.water_drop_rounded;
-      case 'Ocean Waves': return Icons.waves_rounded;
-      case 'Nature Sounds': return Icons.forest_rounded;
-      case 'White Noise': return Icons.blur_on_rounded;
-      case 'Heartbeat Sounds': return Icons.favorite_rounded;
-      case 'Meditation': return Icons.self_improvement_rounded;
-      case 'Classical': return Icons.piano_rounded;
-      case 'Piano': return Icons.piano_rounded;
-      case 'Instrumental': return Icons.music_note_rounded;
-      default: return Icons.queue_music_rounded;
+      case 'Rain Sounds':
+        return Icons.water_drop_rounded;
+      case 'Ocean Waves':
+        return Icons.waves_rounded;
+      case 'Nature Sounds':
+        return Icons.forest_rounded;
+      case 'White Noise':
+        return Icons.blur_on_rounded;
+      case 'Heartbeat Sounds':
+        return Icons.favorite_rounded;
+      case 'Meditation':
+        return Icons.self_improvement_rounded;
+      case 'Classical':
+        return Icons.piano_rounded;
+      case 'Piano':
+        return Icons.piano_rounded;
+      case 'Instrumental':
+        return Icons.music_note_rounded;
+      default:
+        return Icons.queue_music_rounded;
     }
   }
 }

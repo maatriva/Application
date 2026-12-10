@@ -63,7 +63,7 @@ class TimelineTile extends StatelessWidget {
               Container(
                 width: 2.5,
                 height: 12,
-                color: isFirst ? Colors.transparent : const Color(0xFFC7B1F7),
+                color: isFirst ? Colors.transparent : AppColors.roseClay,
               ),
               // Circle Node
               Container(
@@ -72,12 +72,12 @@ class TimelineTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isFirst
-                      ? const Color(0xFF8855EC)
-                      : const Color(0xFFBCA5FB),
+                      ? AppColors.terracotta
+                      : AppColors.roseClay,
                   border: Border.all(color: Colors.white, width: 2.5),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.2),
+                      color: AppColors.primary.withValues(alpha: 0.2),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -88,7 +88,7 @@ class TimelineTile extends StatelessWidget {
               Expanded(
                 child: Container(
                   width: 2.5,
-                  color: isLast ? Colors.transparent : const Color(0xFFC7B1F7),
+                  color: isLast ? Colors.transparent : AppColors.roseClay,
                 ),
               ),
             ],

@@ -6,14 +6,18 @@ import { env } from './config/env';
 import { prisma } from './config/database';
 import { getMusicUploadsDirectory, getBgmUploadsDirectory, getRecordingsUploadsDirectory } from './config/uploads.config';
 import { MusicService } from './modules/music/music.service';
+import { MusicController } from './modules/music/music.controller';
 import { AlertEngine } from './services/alertEngine';
+import { PushService } from './services/pushService';
+import { DeviceWatchdog } from './services/deviceWatchdog';
 import { MqttClientManager } from './mqtt/mqttClient';
 import { WebsocketServerManager } from './websocket/websocketServer';
 import { errorHandler } from './middleware/error.middleware';
 import { requestIdMiddleware, RequestWithId } from './middleware/requestId.middleware';
 import { Logger } from './utils/logger';
 import apiRouter from './routes';
-import { authenticateToken, AuthenticatedRequest } from './middleware/auth.middleware';
+import { authenticateToken, requireRole, AuthenticatedRequest } from './middleware/auth.middleware';
+import { UserRole } from '@prisma/client';
 
 import helmet from 'helmet';
 import { corsMiddleware } from './middleware/cors.middleware';
@@ -64,45 +68,7 @@ async function startServer() {
   }));
 
   // Protected Private Recordings Endpoint
-  app.get('/uploads/recordings/:filename', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
-    const userId = req.user?.userId;
-    if (!userId) {
-      return res.status(401).json({ success: false, error: 'Unauthorized.' });
-    }
-
-    const filename = req.params.filename;
-    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-      return res.status(400).json({ success: false, error: 'Invalid recording filename.' });
-    }
-
-    const filePath = path.join(recordingsDirectory, filename);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ success: false, error: 'Recording file not found.' });
-    }
-
-    const targetUrl = `/uploads/recordings/${filename}`;
-    const track = await prisma.musicTrack.findFirst({
-      where: { storageUrl: targetUrl },
-    });
-
-    if (track && track.uploadedBy && track.uploadedBy !== userId) {
-      const hasCaregiverShare = await prisma.temporaryCaregiverPermission.findFirst({
-        where: {
-          caregiverId: userId,
-          status: 'ACTIVE',
-          revoked: false,
-          expiresAt: { gt: new Date() },
-        },
-      });
-      if (!hasCaregiverShare) {
-        return res.status(403).json({ success: false, error: 'Access denied to private recording.' });
-      }
-    }
-
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    res.setHeader('Content-Type', 'audio/mpeg');
-    return res.sendFile(filePath);
-  });
+  app.get('/uploads/recordings/:filename', authenticateToken, MusicController.getRecordingFile);
 
   // Safe operational HTTP request logger middleware
   app.use((req: RequestWithId, res, next) => {
@@ -132,18 +98,36 @@ async function startServer() {
   const wsManager = WebsocketServerManager.getInstance();
   wsManager.initialize(server);
 
-  // 3. Initialize Alert Engine
+  // 3. Initialize Alert Engine & Wire Push Notifications (A8)
   const alertEngine = new AlertEngine();
-  alertEngine.onAlertTriggered = (alert) => {
+  const pushService = PushService.getInstance();
+
+  alertEngine.onAlertTriggered = async (alert) => {
     Logger.info(`Alert triggered: [${alert.severity?.toUpperCase()}] ${alert.message}`);
     if (alert.babyId) {
       wsManager.broadcastAlert(alert.babyId, alert);
+      try {
+        await pushService.notifyBaby(alert.babyId, {
+          title: alert.severity === 'emergency' ? '🚨 Baby Emergency Alert' : 'Baby Safety Alert',
+          message: alert.message,
+          severity: alert.severity,
+          type: alert.type,
+          deviceId: alert.deviceId,
+          alertId: alert.id || alert.alertId,
+        });
+      } catch (pushErr) {
+        Logger.error('[PushNotification] Error sending push alert:', { error: pushErr });
+      }
     }
   };
 
   // 4. Initialize MQTT Telemetry Ingestion client
   const mqttManager = new MqttClientManager(alertEngine);
   mqttManager.connect();
+
+  // 5. Start Silent-Device Watchdog (A7)
+  const watchdog = DeviceWatchdog.getInstance();
+  watchdog.start();
 
   // 5. Register Routes (Canonical /api base path & root fallback)
   app.use('/api', apiRouter);
@@ -180,34 +164,61 @@ async function startServer() {
     });
   });
 
-  // GET /health & /api/health endpoints (Unified Operational Health Check - bypasses rate limiter & authentication)
+  // GET /health & /api/health (Public operational health probe: status only)
   app.get(['/health', '/api/health'], async (_req, res) => {
-    let dbStatus = 'disconnected';
     let isHealthy = false;
     try {
       await prisma.$queryRaw`SELECT 1`;
-      dbStatus = 'connected';
       isHealthy = true;
     } catch {
-      dbStatus = 'error';
       isHealthy = false;
     }
 
     const statusCode = isHealthy ? 200 : 503;
-    const mem = process.memoryUsage();
-
     return res.status(statusCode).json({
       status: isHealthy ? 'OK' : 'DEGRADED',
       timestamp: new Date().toISOString(),
-      uptimeSeconds: Math.floor(process.uptime()),
-      database: dbStatus,
-      mqtt: mqttManager.getStatus(),
-      memoryUsage: {
-        rssMb: Math.round(mem.rss / (1024 * 1024)),
-        heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
-      },
     });
   });
+
+  // GET /health/details & /api/health/details (Detailed infrastructure health - strictly restricted to ADMIN)
+  app.get(
+    ['/health/details', '/api/health/details'],
+    authenticateToken,
+    requireRole([UserRole.ADMIN]),
+    async (_req: AuthenticatedRequest, res: Response) => {
+      let dbStatus = 'disconnected';
+      let isHealthy = false;
+      try {
+        await prisma.$queryRaw`SELECT 1`;
+        dbStatus = 'connected';
+        isHealthy = true;
+      } catch {
+        dbStatus = 'error';
+        isHealthy = false;
+      }
+
+      const statusCode = isHealthy ? 200 : 503;
+      const mem = process.memoryUsage();
+
+      return res.status(statusCode).json({
+        status: isHealthy ? 'OK' : 'DEGRADED',
+        timestamp: new Date().toISOString(),
+        uptimeSeconds: Math.floor(process.uptime()),
+        database: dbStatus,
+        mqtt: mqttManager.getStatus(),
+        memoryUsage: {
+          rssMb: Math.round(mem.rss / (1024 * 1024)),
+          heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
+        },
+        infrastructure: {
+          nodeVersion: process.version,
+          platform: process.platform,
+          pid: process.pid,
+        },
+      });
+    }
+  );
 
   // 404 Handler for unmatched routes
   app.use((req, res) => {
@@ -224,18 +235,31 @@ async function startServer() {
     Logger.info(`✓ Express running on port ${env.PORT} (bound to ${env.HOST})`);
     Logger.info(`MAATRIVA Backend Server running at http://${env.HOST}:${env.PORT}`);
   });
+
+  // Graceful shutdown handler: HTTP server, WebSocket, MQTT, Watchdog, and Prisma
+  const gracefulShutdown = async (signal: string) => {
+    Logger.info(`${signal} signal received. Closing servers and persistent connections...`);
+    try {
+      watchdog.stop();
+      mqttManager.disconnect();
+      await wsManager.close();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+      await prisma.$disconnect();
+      Logger.info('✓ Graceful shutdown completed cleanly.');
+      process.exit(0);
+    } catch (shutdownErr) {
+      Logger.error('Error during graceful shutdown:', { error: shutdownErr });
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
-
-// Handle unexpected shutdowns
-const gracefulShutdown = (signal: string) => {
-  Logger.info(`${signal} signal received. Cleaning resources and shutting down...`);
-  prisma.$disconnect();
-  process.exit(0);
-};
-
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 startServer().catch((err) => {
   Logger.error('Server startup crash:', { error: err });
+  process.exit(1);
 });

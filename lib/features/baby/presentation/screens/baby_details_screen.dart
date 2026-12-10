@@ -85,7 +85,7 @@ class _BabyDetailsScreenState extends ConsumerState<BabyDetailsScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.12),
+                            color: AppColors.primary.withValues(alpha: 0.12),
                             blurRadius: 16,
                             offset: const Offset(0, 8),
                           ),
@@ -121,7 +121,7 @@ class _BabyDetailsScreenState extends ConsumerState<BabyDetailsScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.04),
+                      color: AppColors.primary.withValues(alpha: 0.04),
                       width: 1.5,
                     ),
                     boxShadow: AppColors.softShadow,
@@ -290,7 +290,9 @@ class _BabyDetailsScreenState extends ConsumerState<BabyDetailsScreen> {
         duration: const Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(vertical: 14.h),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.08) : AppColors.background,
+          color: isSelected
+              ? color.withValues(alpha: 0.08)
+              : AppColors.background,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
@@ -386,7 +388,7 @@ class _BabyDetailsScreenState extends ConsumerState<BabyDetailsScreen> {
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColors.primary.withOpacity(0.08)),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
         ),
         child: Icon(icon, color: AppColors.primary, size: 18.r),
       ),

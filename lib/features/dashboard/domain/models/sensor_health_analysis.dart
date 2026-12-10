@@ -2,7 +2,8 @@ class SensorHealthAnalysis {
   final String sensorId;
   final String sensorTitle;
   final String period; // '1d', '2d', '7d', '1m'
-  final String periodLabel; // 'Last 1 Day', 'Last 2 Days', 'Last 7 Days', 'Last 1 Month'
+  final String
+  periodLabel; // 'Last 1 Day', 'Last 2 Days', 'Last 7 Days', 'Last 1 Month'
   final String? average;
   final String? range;
   final String status;
@@ -33,7 +34,8 @@ class SensorHealthAnalysis {
       period: period,
       periodLabel: periodLabel,
       status: 'Insufficient Data',
-      insight: "There isn't enough sensor data available for this period to generate a reliable analysis.",
+      insight:
+          "There isn't enough sensor data available for this period to generate a reliable analysis.",
       hasSufficientData: false,
     );
   }

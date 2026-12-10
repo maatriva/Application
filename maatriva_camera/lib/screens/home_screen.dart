@@ -101,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loginAndFetchBabies() async {
+    if (_isSettingsLoading) return;
     final url = _apiUrlController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -213,17 +214,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     try {
-      // Start local viewfinder
-      await _webrtcService.startLocalStream();
+      // Transition WebRTC service to publishing/streaming mode FIRST so any
+      // immediate viewer-joined event on Socket.IO connect is never dropped.
+      await _webrtcService.startStreaming(babyId);
 
       // Connect signaling Socket.IO client (refreshes if needed)
       final connected = await _socketService.connect(url, babyId);
       if (!connected) {
         throw Exception('Signaling connection failed. Access token might be invalid or expired.');
       }
-
-      // Transition WebRTC service to publishing/streaming mode
-      await _webrtcService.startStreaming(babyId);
 
       _showSnackBar('Streaming initialized successfully.');
     } catch (e) {

@@ -21,9 +21,9 @@ class AlertCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF5F5), // Very soft elegant red/rose background
+        color: AppColors.blush,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.08), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.08), width: 1),
       ),
       child: Row(
         children: [
@@ -35,7 +35,7 @@ class AlertCard extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -75,12 +75,12 @@ class AlertCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: const BoxDecoration(
-              color: Color(0xFFE8F5E9), // Gentle green indicator
+              color: AppColors.warmWhite,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.check_rounded,
-              color: Color(0xFF2E7D32),
+              color: AppColors.statusNormal,
               size: 16,
             ),
           ),

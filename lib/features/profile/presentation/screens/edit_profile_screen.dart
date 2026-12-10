@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
-import 'package:maatriva/core/theme/app_typography.dart';
 import '../../provider/profile_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -83,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.15),
+                            color: AppColors.primary.withValues(alpha: 0.15),
                             blurRadius: 16,
                             offset: const Offset(0, 8),
                           ),
@@ -132,7 +131,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.04),
+                      color: AppColors.primary.withValues(alpha: 0.04),
                       width: 1.5,
                     ),
                     boxShadow: AppColors.softShadow,
@@ -197,7 +196,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             name: _nameController.text.trim(),
                             email: _emailController.text.trim(),
                             phone: _phoneController.text.trim(),
-                            relationship: ref.read(profileProvider).relationship,
+                            relationship: ref
+                                .read(profileProvider)
+                                .relationship,
                           );
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

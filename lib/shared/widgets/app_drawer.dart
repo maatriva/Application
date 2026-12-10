@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,6 +18,7 @@ class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
 
   void _showAboutDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -30,13 +31,13 @@ class AppDrawer extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
               borderRadius: BorderRadius.circular(28),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
-                  color: AppColors.royalBlue.withValues(alpha: 0.12),
+                  color: AppColors.plumShadow,
                   blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  offset: Offset(0, 8),
                 ),
               ],
             ),
@@ -46,8 +47,8 @@ class AppDrawer extends ConsumerWidget {
                 Container(
                   width: 64,
                   height: 64,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE8E1FF),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                     shape: BoxShape.circle,
                   ),
                   child: ClipOval(
@@ -63,7 +64,7 @@ class AppDrawer extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.navyDeep,
+                    color: isDark ? AppColors.cream : AppColors.deepPlum,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -71,17 +72,21 @@ class AppDrawer extends ConsumerWidget {
                   'Version 1.0.0 (Beta)',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
-                    color: AppColors.textSecondary.withValues(alpha: 0.7),
+                    color: isDark
+                        ? AppColors.cream.withValues(alpha: 0.7)
+                        : AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Maatriva is a premium, AI-powered smart baby monitoring ecosystem designed by pediatric specialists and IoT engineers. Our mission is to provide mothers and caregivers with clinical-grade, predictive health analytics and soothing automation to ensure every child sleeps safe and grows healthy.',
+                  'Maatriva is a premium, AI-powered smart baby monitoring ecosystem designed by pediatric specialists and IoT engineers. Our mission is to provide parents and caregivers with clinical-grade, predictive health analytics and soothing automation to ensure every child sleeps safe and grows healthy.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: isDark
+                        ? AppColors.cream.withValues(alpha: 0.8)
+                        : AppColors.deepPlum.withValues(alpha: 0.8),
                     height: 1.55,
                   ),
                 ),
@@ -89,8 +94,8 @@ class AppDrawer extends ConsumerWidget {
                 ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.royalBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.terracotta,
+                    foregroundColor: AppColors.buttonTextLight,
                     minimumSize: const Size(double.infinity, 44),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -99,7 +104,9 @@ class AppDrawer extends ConsumerWidget {
                   ),
                   child: Text(
                     'Close',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -111,10 +118,12 @@ class AppDrawer extends ConsumerWidget {
   }
 
   void _showSignOutDialog(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
@@ -122,14 +131,16 @@ class AppDrawer extends ConsumerWidget {
             'Sign Out?',
             style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.bold,
-              color: AppColors.navyDeep,
+              color: isDark ? AppColors.cream : AppColors.deepPlum,
             ),
           ),
           content: Text(
             'Are you sure you want to sign out of your MAATRIVA account?',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.cream.withValues(alpha: 0.8)
+                  : AppColors.textSecondary,
             ),
           ),
           actions: [
@@ -138,7 +149,9 @@ class AppDrawer extends ConsumerWidget {
               child: Text(
                 'Cancel',
                 style: GoogleFonts.plusJakartaSans(
-                  color: AppColors.textSecondary,
+                  color: isDark
+                      ? AppColors.cream.withValues(alpha: 0.7)
+                      : AppColors.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -151,7 +164,7 @@ class AppDrawer extends ConsumerWidget {
                 router.go(AppRoutes.login);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
+                backgroundColor: AppColors.statusCritical,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -170,11 +183,12 @@ class AppDrawer extends ConsumerWidget {
   }
 
   void _showHelpSupportDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -183,33 +197,54 @@ class AppDrawer extends ConsumerWidget {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE5F0FF),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.help_outline_rounded, color: Color(0xFF5478E8), size: 30),
+                child: const Icon(
+                  Icons.help_outline_rounded,
+                  color: AppColors.terracotta,
+                  size: 30,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Help & Support',
-                style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyDeep),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 'Need assistance with your Maatriva Smart Monitor, IoT sensors, or caregiver permissions?\n\nContact our 24/7 Support Team:\n📧 support@maatriva.com\n📞 +1 (800) 555-MAATRIVA',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: isDark
+                      ? AppColors.cream.withValues(alpha: 0.8)
+                      : AppColors.deepPlum.withValues(alpha: 0.8),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: Text('OK', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
+                child: Text(
+                  'OK',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -219,11 +254,12 @@ class AppDrawer extends ConsumerWidget {
   }
 
   void _showPrivacyPolicyDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -232,33 +268,54 @@ class AppDrawer extends ConsumerWidget {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE2F8F0),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.lock_outline_rounded, color: Color(0xFF00B894), size: 30),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: AppColors.terracotta,
+                  size: 30,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Privacy Policy',
-                style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyDeep),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 'At Maatriva, your family\'s data security is our top priority. All live video streams and health telemetry data are end-to-end encrypted (E2EE) and processed strictly under HIPAA & GDPR guidelines.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: isDark
+                      ? AppColors.cream.withValues(alpha: 0.8)
+                      : AppColors.deepPlum.withValues(alpha: 0.8),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: Text('Close', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Close',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -268,11 +325,12 @@ class AppDrawer extends ConsumerWidget {
   }
 
   void _showTermsDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -281,33 +339,54 @@ class AppDrawer extends ConsumerWidget {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF0E5),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.description_outlined, color: Color(0xFFFF7675), size: 30),
+                child: const Icon(
+                  Icons.description_outlined,
+                  color: AppColors.terracotta,
+                  size: 30,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Terms & Conditions',
-                style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyDeep),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 'By using Maatriva Smart Baby Monitor, you agree to our Terms of Service. Maatriva provides intelligent monitoring and soothing features intended to assist parents and authorized caregivers.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: isDark
+                      ? AppColors.cream.withValues(alpha: 0.8)
+                      : AppColors.deepPlum.withValues(alpha: 0.8),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.buttonTextLight,
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: Text('Close', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Close',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -317,23 +396,29 @@ class AppDrawer extends ConsumerWidget {
   }
 
   void _showRestrictedAccessDialog(BuildContext context, String featureName) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
           title: Row(
             children: [
-              const Icon(Icons.lock_outline_rounded, color: Colors.orange, size: 24),
+              const Icon(
+                Icons.lock_outline_rounded,
+                color: AppColors.statusCaution,
+                size: 24,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Access Restricted',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.navyDeep,
+                    color: isDark ? AppColors.cream : AppColors.deepPlum,
                     fontSize: 18,
                   ),
                 ),
@@ -344,7 +429,9 @@ class AppDrawer extends ConsumerWidget {
             'You are not authorised to access this section.\n\nPlease ask the parent to enable access.',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13.5,
-              color: AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.cream.withValues(alpha: 0.8)
+                  : AppColors.textSecondary,
               height: 1.5,
             ),
           ),
@@ -352,8 +439,8 @@ class AppDrawer extends ConsumerWidget {
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.royalBlue,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.terracotta,
+                foregroundColor: AppColors.buttonTextLight,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -372,27 +459,44 @@ class AppDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    final caregiverName = profile.parentName.isNotEmpty ? profile.parentName : 'Caregiver';
-    final caregiverEmail = profile.parentEmail.isNotEmpty ? profile.parentEmail : 'monitoring@maatriva.com';
+    final caregiverName = profile.parentName.isNotEmpty
+        ? profile.parentName
+        : 'Caregiver';
+    final caregiverEmail = profile.parentEmail.isNotEmpty
+        ? profile.parentEmail
+        : 'monitoring@maatriva.com';
     final caregiverAvatar = profile.parentAvatar.isNotEmpty
         ? profile.parentAvatar
         : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=120';
 
     final authState = ref.watch(authNotifierProvider);
     final baby = ref.watch(dashboardProvider.select((s) => s.baby));
-    final isCaregiver = authState.session?.role == UserRole.caregiver ||
+    final isCaregiver =
+        authState.session?.role == UserRole.caregiver ||
         baby?.accessLevel == 'LIVE_MONITOR_ONLY';
-    final isAdmin = authState.session?.role == UserRole.admin ||
+    final isAdmin =
+        authState.session?.role == UserRole.admin ||
         authState.session?.email.toLowerCase() == 'admin@maatriva.com' ||
         caregiverEmail.toLowerCase() == 'admin@maatriva.com';
 
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsLiveVideo = !isCaregiver || (perms['live_video'] == true || perms['camera_snapshot'] == true);
-    final bool permsHealth = !isCaregiver || (perms['health'] == true || perms['health_data'] == true);
-    final bool permsAiMonitoring = !isCaregiver || (perms['ai_monitoring'] == true || perms['ai'] == true);
-    final bool permsCustomParentFolder = !isCaregiver || (perms['custom_parent_folder'] == true || perms['custom_music'] == true);
+    final bool permsLiveVideo =
+        !isCaregiver ||
+        (perms['live_video'] == true || perms['camera_snapshot'] == true);
+    final bool permsHealth =
+        !isCaregiver ||
+        (perms['health'] == true || perms['health_data'] == true);
+    final bool permsAiMonitoring =
+        !isCaregiver || (perms['ai_monitoring'] == true || perms['ai'] == true);
+    final bool permsCustomParentFolder =
+        !isCaregiver ||
+        (perms['custom_parent_folder'] == true ||
+            perms['custom_music'] == true);
     final bool permsShop = !isCaregiver || (perms['shop'] == true);
-    final bool permsAlerts = !isCaregiver || (perms['real_time_alerts'] == true || perms['emergency_alerts'] == true);
+    final bool permsAlerts =
+        !isCaregiver ||
+        (perms['real_time_alerts'] == true ||
+            perms['emergency_alerts'] == true);
 
     final isSubscribed = ref.watch(aiSubscriptionProvider).isSubscribed;
     final isParentSubscribed = !isCaregiver && isSubscribed;
@@ -402,8 +506,10 @@ class AppDrawer extends ConsumerWidget {
       currentLocation = GoRouterState.of(context).uri.toString();
     } catch (_) {}
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Drawer(
-      backgroundColor: const Color(0xFFEAF8F9),
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       elevation: 0,
       width: MediaQuery.of(context).size.width * 0.82,
       shape: const RoundedRectangleBorder(
@@ -416,21 +522,32 @@ class AppDrawer extends ConsumerWidget {
         child: Column(
           children: [
             // -------------------------------------------------------------
-            // 3. PROFILE HEADER DESIGN (Lavender/Purple Gradient Card)
+            // 3. PROFILE HEADER DESIGN (Terracotta / Plum Clay Card)
             // -------------------------------------------------------------
             Container(
               margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF7C5CEE), Color(0xFF9A7BFF), Color(0xFF647FEA)],
+                gradient: LinearGradient(
+                  colors: isDark
+                      ? const [
+                          AppColors.plumDusk,
+                          AppColors.plumDuskDark,
+                        ]
+                      : const [
+                          AppColors.terracottaDark,
+                          AppColors.terracotta,
+                          AppColors.roseClayDark,
+                        ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF7C5CEE).withValues(alpha: 0.35),
+                    color: isDark
+                        ? AppColors.plumShadow
+                        : AppColors.terracotta.withValues(alpha: 0.35),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -447,13 +564,17 @@ class AppDrawer extends ConsumerWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isParentSubscribed ? const Color(0xFFD4AF37) : Colors.white,
+                            color: isParentSubscribed
+                                ? AppColors.honeyGold
+                                : Colors.white,
                             width: isParentSubscribed ? 3.0 : 2.5,
                           ),
                           boxShadow: isParentSubscribed
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
+                                    color: AppColors.honeyGold.withValues(
+                                      alpha: 0.5,
+                                    ),
                                     blurRadius: 10,
                                     spreadRadius: 1,
                                   ),
@@ -472,14 +593,21 @@ class AppDrawer extends ConsumerWidget {
                       ),
                       // Soft decorative tag
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.cloud_rounded, color: Colors.white, size: 14),
+                            const Icon(
+                              Icons.cloud_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               isCaregiver ? 'Caregiver' : 'Parent',
@@ -521,7 +649,9 @@ class AppDrawer extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    isCaregiver ? '$caregiverEmail (Caregiver Mode)' : caregiverEmail,
+                    isCaregiver
+                        ? '$caregiverEmail (Caregiver Mode)'
+                        : caregiverEmail,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       color: Colors.white.withValues(alpha: 0.8),
@@ -537,7 +667,10 @@ class AppDrawer extends ConsumerWidget {
             // Scrollable Menu List
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 children: [
                   // ---------------------------------------------------------
                   // 1. PARENT SECTION
@@ -549,7 +682,9 @@ class AppDrawer extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.royalBlue,
+                        color: isDark
+                            ? AppColors.terracottaSoft
+                            : AppColors.terracotta,
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -560,8 +695,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.person_rounded,
                     label: 'Profile',
-                    iconBgColor: const Color(0xFFE8E1FF),
-                    iconColor: const Color(0xFF6C5CE7),
                     isActive: currentLocation == '/profile',
                     onTap: () {
                       Navigator.pop(context);
@@ -575,9 +708,9 @@ class AppDrawer extends ConsumerWidget {
                       context,
                       icon: Icons.supervisor_account_rounded,
                       label: 'Caregiver Access',
-                      iconBgColor: const Color(0xFFE2F8F0),
-                      iconColor: const Color(0xFF00B894),
-                      isActive: currentLocation == AppRoutes.caregiverAccess || currentLocation == '/caregiver',
+                      isActive:
+                          currentLocation == AppRoutes.caregiverAccess ||
+                          currentLocation == '/caregiver',
                       onTap: () {
                         Navigator.pop(context);
                         context.push(AppRoutes.caregiverAccess);
@@ -589,9 +722,9 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.videocam_rounded,
                     label: 'Live Video',
-                    iconBgColor: const Color(0xFFE5F0FF),
-                    iconColor: const Color(0xFF5478E8),
-                    isActive: currentLocation == '/' && !currentLocation.contains('tab=0'),
+                    isActive:
+                        currentLocation == '/' &&
+                        !currentLocation.contains('tab=0'),
                     isRestricted: isCaregiver && !permsLiveVideo,
                     onTap: () {
                       if (isCaregiver && !permsLiveVideo) {
@@ -608,8 +741,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.favorite_rounded,
                     label: 'Health',
-                    iconBgColor: const Color(0xFFFFF0E5),
-                    iconColor: const Color(0xFFFF7675),
                     isActive: currentLocation == '/predictive-health',
                     isRestricted: isCaregiver && !permsHealth,
                     onTap: () {
@@ -627,13 +758,14 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.notifications_rounded,
                     label: 'Alerts & Notifications',
-                    iconBgColor: const Color(0xFFFFF0E5),
-                    iconColor: const Color(0xFFFF7675),
                     isActive: currentLocation == '/notifications',
                     isRestricted: isCaregiver && !permsAlerts,
                     onTap: () {
                       if (isCaregiver && !permsAlerts) {
-                        _showRestrictedAccessDialog(context, 'Alerts & Notifications');
+                        _showRestrictedAccessDialog(
+                          context,
+                          'Alerts & Notifications',
+                        );
                       } else {
                         Navigator.pop(context);
                         context.push('/notifications');
@@ -646,8 +778,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.shopping_bag_rounded,
                     label: 'Shop',
-                    iconBgColor: const Color(0xFFE5F0FF),
-                    iconColor: const Color(0xFF5478E8),
                     isActive: currentLocation == '/shop',
                     isRestricted: isCaregiver && !permsShop,
                     onTap: () {
@@ -665,9 +795,10 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.auto_awesome_rounded,
                     label: 'AI Monitoring',
-                    iconBgColor: const Color(0xFFE2F8F0),
-                    iconColor: const Color(0xFF00B894),
-                    isActive: currentLocation.startsWith('/ai-monitoring') || currentLocation.startsWith('/ai-subscription'),
+                    iconColor: AppColors.honeyGoldDark,
+                    isActive:
+                        currentLocation.startsWith('/ai-monitoring') ||
+                        currentLocation.startsWith('/ai-subscription'),
                     isRestricted: isCaregiver && !permsAiMonitoring,
                     onTap: () {
                       if (isCaregiver && !permsAiMonitoring) {
@@ -691,7 +822,9 @@ class AppDrawer extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.royalBlue,
+                        color: isDark
+                            ? AppColors.terracottaSoft
+                            : AppColors.terracotta,
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -702,13 +835,15 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.sensors_rounded,
                     label: 'Live Sensors Dashboard',
-                    iconBgColor: const Color(0xFFE2F8F0),
-                    iconColor: const Color(0xFF00B894),
-                    isActive: currentLocation == '/?tab=0' || currentLocation == '/',
+                    isActive:
+                        currentLocation == '/?tab=0' || currentLocation == '/',
                     isRestricted: isCaregiver && !permsHealth,
                     onTap: () {
                       if (isCaregiver && !permsHealth) {
-                        _showRestrictedAccessDialog(context, 'Live Sensors Dashboard');
+                        _showRestrictedAccessDialog(
+                          context,
+                          'Live Sensors Dashboard',
+                        );
                       } else {
                         Navigator.pop(context);
                         context.go('/?tab=0');
@@ -721,13 +856,14 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.music_note_rounded,
                     label: 'Online Music Soother',
-                    iconBgColor: const Color(0xFFE8E1FF),
-                    iconColor: const Color(0xFF6C5CE7),
                     isActive: currentLocation == '/music',
                     isRestricted: isCaregiver && !permsCustomParentFolder,
                     onTap: () {
                       if (isCaregiver && !permsCustomParentFolder) {
-                        _showRestrictedAccessDialog(context, 'Online Music Soother');
+                        _showRestrictedAccessDialog(
+                          context,
+                          'Online Music Soother',
+                        );
                       } else {
                         Navigator.pop(context);
                         context.go('/music');
@@ -741,8 +877,6 @@ class AppDrawer extends ConsumerWidget {
                       context,
                       icon: Icons.cloud_upload_rounded,
                       label: 'Admin: Upload Music & ZIP',
-                      iconBgColor: const Color(0xFFE8E1FF),
-                      iconColor: const Color(0xFF6C5CE7),
                       onTap: () {
                         Navigator.pop(context);
                         showAdminUploadDialog(context, ref);
@@ -761,7 +895,9 @@ class AppDrawer extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.royalBlue,
+                        color: isDark
+                            ? AppColors.terracottaSoft
+                            : AppColors.terracotta,
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -772,8 +908,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.info_outline_rounded,
                     label: 'About Us',
-                    iconBgColor: const Color(0xFFE5F0FF),
-                    iconColor: const Color(0xFF5478E8),
                     onTap: () => _showAboutDialog(context),
                   ),
 
@@ -782,8 +916,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.help_outline_rounded,
                     label: 'Help & Support',
-                    iconBgColor: const Color(0xFFE5F0FF),
-                    iconColor: const Color(0xFF5478E8),
                     onTap: () => _showHelpSupportDialog(context),
                   ),
 
@@ -792,8 +924,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.lock_outline_rounded,
                     label: 'Privacy Policy',
-                    iconBgColor: const Color(0xFFE2F8F0),
-                    iconColor: const Color(0xFF00B894),
                     onTap: () => _showPrivacyPolicyDialog(context),
                   ),
 
@@ -802,8 +932,6 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.description_outlined,
                     label: 'Terms & Conditions',
-                    iconBgColor: const Color(0xFFFFF0E5),
-                    iconColor: const Color(0xFFFF7675),
                     onTap: () => _showTermsDialog(context),
                   ),
 
@@ -812,8 +940,10 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     icon: Icons.logout_rounded,
                     label: 'Sign Out',
-                    iconBgColor: const Color(0xFFFFEAEA),
-                    iconColor: Colors.redAccent,
+                    iconBgColor: isDark
+                        ? AppColors.statusCritical.withValues(alpha: 0.2)
+                        : const Color(0xFFFFEAEA),
+                    iconColor: AppColors.statusCritical,
                     onTap: () => _showSignOutDialog(context, ref),
                   ),
 
@@ -828,9 +958,16 @@ class AppDrawer extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.7),
-                border: const Border(
-                  top: BorderSide(color: Color(0xFFE4F0F2), width: 1),
+                color: isDark
+                    ? AppColors.plumDusk
+                    : AppColors.warmWhite.withValues(alpha: 0.9),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? AppColors.plumDuskLight
+                        : AppColors.roseClay.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
                 ),
               ),
               child: Column(
@@ -841,16 +978,16 @@ class AppDrawer extends ConsumerWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2.0,
-                      color: AppColors.navyDeep,
+                      color: isDark ? AppColors.cream : AppColors.deepPlum,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Smart care for your little one 💜',
+                    'Smart care for your little one 🧡',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.royalBlue,
+                      color: AppColors.terracotta,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -858,7 +995,8 @@ class AppDrawer extends ConsumerWidget {
                     'Maatriva Smart Baby Monitor v1.0.0',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 9.5,
-                      color: AppColors.textSecondary.withValues(alpha: 0.6),
+                      color: (isDark ? AppColors.cream : AppColors.deepPlum)
+                          .withValues(alpha: 0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -877,11 +1015,17 @@ class AppDrawer extends ConsumerWidget {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-    required Color iconBgColor,
-    required Color iconColor,
+    Color? iconBgColor,
+    Color? iconColor,
     bool isActive = false,
     bool isRestricted = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final resolvedIconBg = iconBgColor ??
+        (isDark ? AppColors.plumDuskLight : AppColors.blush);
+    final resolvedIconColor = iconColor ??
+        (isDark ? AppColors.terracottaSoft : AppColors.terracotta);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -894,28 +1038,32 @@ class AppDrawer extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               color: isActive
-                  ? const Color(0xFFEEF3FF)
-                  : Colors.white.withValues(alpha: 0.92),
+                  ? (isDark ? AppColors.plumDuskLight : AppColors.blush)
+                  : (isDark
+                      ? AppColors.plumDusk
+                      : AppColors.warmWhite.withValues(alpha: 0.95)),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isActive
-                    ? AppColors.royalBlue.withValues(alpha: 0.5)
-                    : const Color(0xFFE4F0F2),
+                    ? AppColors.terracotta
+                    : (isDark
+                        ? AppColors.plumDuskLight
+                        : AppColors.roseClay.withValues(alpha: 0.25)),
                 width: isActive ? 1.5 : 1.0,
               ),
               boxShadow: isActive
                   ? [
                       BoxShadow(
-                        color: AppColors.royalBlue.withValues(alpha: 0.14),
+                        color: AppColors.terracotta.withValues(alpha: 0.22),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
                     ]
-                  : [
+                  : const [
                       BoxShadow(
-                        color: const Color(0xFF183B70).withValues(alpha: 0.04),
+                        color: AppColors.plumShadow,
                         blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        offset: Offset(0, 2),
                       ),
                     ],
             ),
@@ -926,12 +1074,18 @@ class AppDrawer extends ConsumerWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: isRestricted ? Colors.grey.shade100 : iconBgColor,
+                    color: isRestricted
+                        ? (isDark ? AppColors.plumDuskDark : AppColors.cream)
+                        : resolvedIconBg,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
-                    color: isRestricted ? Colors.grey.shade400 : iconColor,
+                    color: isRestricted
+                        ? (isDark
+                            ? AppColors.plumDuskLight
+                            : AppColors.textTertiary)
+                        : resolvedIconColor,
                     size: 19,
                   ),
                 ),
@@ -944,30 +1098,45 @@ class AppDrawer extends ConsumerWidget {
                       fontSize: 13.5,
                       fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
                       color: isRestricted
-                          ? AppColors.textSecondary.withValues(alpha: 0.6)
-                          : (isActive ? AppColors.royalBlue : AppColors.navyDeep),
+                          ? (isDark
+                              ? AppColors.textTertiary
+                              : AppColors.textSecondary)
+                          : (isActive
+                              ? (isDark
+                                  ? AppColors.terracottaSoft
+                                  : AppColors.terracotta)
+                              : (isDark
+                                  ? AppColors.cream
+                                  : AppColors.deepPlum)),
                     ),
                   ),
                 ),
                 // Status badge or chevron arrow
                 if (isRestricted)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.12),
+                      color: AppColors.statusCaution.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.lock_rounded, size: 10, color: Colors.orange),
+                        const Icon(
+                          Icons.lock_rounded,
+                          size: 10,
+                          color: AppColors.statusCaution,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           'Restricted',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
-                            color: Colors.orange,
+                            color: AppColors.statusCaution,
                           ),
                         ),
                       ],
@@ -978,8 +1147,12 @@ class AppDrawer extends ConsumerWidget {
                     Icons.chevron_right_rounded,
                     size: 20,
                     color: isActive
-                        ? AppColors.royalBlue
-                        : AppColors.navyDeep.withValues(alpha: 0.3),
+                        ? (isDark
+                            ? AppColors.terracottaSoft
+                            : AppColors.terracotta)
+                        : (isDark
+                            ? AppColors.cream.withValues(alpha: 0.35)
+                            : AppColors.deepPlum.withValues(alpha: 0.35)),
                   ),
               ],
             ),

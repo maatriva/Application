@@ -1,7 +1,9 @@
+﻿import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/services/providers.dart';
+import '../features/debug/presentation/screens/clay_gallery_screen.dart';
 
 import '../features/dashboard/presentation/screens/home_screen.dart';
 import '../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
@@ -13,6 +15,7 @@ import '../features/reports/presentation/screens/predictive_health_screen.dart';
 import '../features/dashboard/presentation/screens/telemetry_history_screen.dart';
 import '../features/dashboard/presentation/screens/wellness_monitoring_screen.dart';
 import '../features/dashboard/presentation/screens/sensor_report_screen.dart';
+import '../features/monitoring/presentation/screens/live_monitoring_screen.dart';
 import '../features/caregivers/presentation/screens/caregiver_access_screen.dart';
 import '../features/caregivers/presentation/screens/create_caregiver_access_screen.dart';
 import '../features/caregivers/presentation/screens/caretaker_management_screen.dart';
@@ -77,6 +80,7 @@ class AppRoutes {
   static const String predictiveHealth = '/predictive-health';
   static const String telemetryHistory = '/telemetry-history';
   static const String wellnessMonitoring = '/wellness-monitoring';
+  static const String liveMonitoring = '/live-monitoring';
   static const String sensorReport = '/wellness-monitoring/report';
   static const String caregiverAccess = '/caregiver-access';
   static const String createCaregiverAccess = '/caregiver/create';
@@ -94,13 +98,15 @@ class AppRoutes {
   static const String parentDetails = '/profile/parent-details';
   static const String babyDetails = '/profile/baby-details';
   static const String connectedDevices = '/profile/connected-devices';
-  static const String connectedDeviceDetail = '/profile/connected-devices/detail';
+  static const String connectedDeviceDetail =
+      '/profile/connected-devices/detail';
   static const String devicePairing = '/profile/connected-devices/pair';
   static const String medicalHistory = '/profile/medical-history';
   static const String settingsNotifications = '/profile/notifications';
   static const String settingsPrivacy = '/profile/privacy-security';
   static const String helpCenter = '/profile/help';
   static const String notifications = '/notifications';
+  static const String clayGallery = '/debug/clay-gallery';
 }
 
 /// A simple notifier to bridge state changes to GoRouter's refreshListenable.
@@ -110,7 +116,7 @@ class RouterRefreshNotifier extends ChangeNotifier {
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = RouterRefreshNotifier();
-  
+
   ref.listen(authNotifierProvider, (_, __) {
     refreshNotifier.notify();
   });
@@ -133,16 +139,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       final isLoggingInOrRegistering =
           state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.register;
+          state.matchedLocation == AppRoutes.register;
 
-      final isGuestAllowedRoute = isLoggingInOrRegistering ||
+      final isGuestAllowedRoute =
+          isLoggingInOrRegistering ||
           state.matchedLocation == AppRoutes.joinSharedBaby ||
           state.matchedLocation == AppRoutes.caregiverAcceptInvite ||
-          state.matchedLocation == AppRoutes.caregiverAccess;
+          state.matchedLocation == AppRoutes.caregiverAccess ||
+          (kDebugMode && state.matchedLocation == AppRoutes.clayGallery);
 
       // While verifying tokens on startup, hold user on splash
       if (auth.status == AuthStatus.initial ||
-          (auth.status == AuthStatus.loading && state.matchedLocation == AppRoutes.splash)) {
+          (auth.status == AuthStatus.loading &&
+              state.matchedLocation == AppRoutes.splash)) {
         return null;
       }
 
@@ -158,17 +167,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           return null;
         }
 
-        final isGoingToOnboarding = state.matchedLocation == AppRoutes.onboarding;
-        final isGoingToJoinSharedBaby = state.matchedLocation == AppRoutes.joinSharedBaby;
+        final isGoingToOnboarding =
+            state.matchedLocation == AppRoutes.onboarding;
+        final isGoingToJoinSharedBaby =
+            state.matchedLocation == AppRoutes.joinSharedBaby;
 
         final isCaregiver = auth.session?.role == UserRole.caregiver;
 
-        // Caregiver role route restrictions: redirect subscription purchase and parent management screens
+        // Caregiver role route restrictions
         if (isCaregiver) {
           final loc = state.matchedLocation;
+          final hasActivePerm =
+              auth.session?.hasActiveCaregiverPermission ?? false;
 
           // Caretakers cannot manage caregivers or edit parent details
-          final isParentOnlyRoute = loc == AppRoutes.caregiverAccess ||
+          final isParentOnlyRoute =
+              loc == AppRoutes.caregiverAccess ||
               loc == AppRoutes.createCaregiverAccess ||
               loc == AppRoutes.caregiverManage ||
               loc == AppRoutes.parentDetails;
@@ -177,8 +191,27 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             return AppRoutes.home;
           }
 
-          // Caretakers must never land on subscription purchase screens
-          if (loc == AppRoutes.aiSubscription || loc == AppRoutes.aiPurchase) {
+          // When caregiver access is revoked, expired, or not yet granted,
+          // restrict access strictly to Home (Join QR), QR Join, and Profile section.
+          if (!hasActivePerm) {
+            final isAllowedWhenRestricted =
+                loc == AppRoutes.home ||
+                loc == AppRoutes.joinSharedBaby ||
+                loc == AppRoutes.caregiverAcceptInvite ||
+                loc == AppRoutes.profile ||
+                loc == AppRoutes.profileEdit ||
+                loc == AppRoutes.settingsNotifications ||
+                loc == AppRoutes.settingsPrivacy ||
+                loc == AppRoutes.helpCenter ||
+                isLoggingInOrRegistering ||
+                loc == AppRoutes.splash;
+
+            if (!isAllowedWhenRestricted) {
+              return AppRoutes.home;
+            }
+          } else if (loc == AppRoutes.aiSubscription ||
+              loc == AppRoutes.aiPurchase) {
+            // Caretakers must never land on subscription purchase screens
             return AppRoutes.aiMonitoring;
           }
         }
@@ -190,51 +223,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           return null;
         }
 
-        // MANDATORY SMART CRADLE CONNECTION GUARD (Parent accounts only)
-        if (!isCaregiver) {
-          final deviceState = ref.read(deviceProvider);
-          
-          // Wait if devices are actively scanning and no cached devices are present yet
-          if (deviceState.isScanning && deviceState.devices.isEmpty) {
-            return null;
-          }
-
-          final hasPairedCradle = deviceState.devices.isNotEmpty;
-
-          final isAllowedWithoutDevice = state.matchedLocation == AppRoutes.devicePairing ||
-              state.matchedLocation == AppRoutes.onboarding ||
-              state.matchedLocation == AppRoutes.profileEdit ||
-              state.matchedLocation == AppRoutes.helpCenter ||
-              state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.splash;
-
-          if (!hasPairedCradle && !isAllowedWithoutDevice) {
-            debugPrint('[RouterRedirect] Parent has 0 paired cradles. Redirecting from ${state.matchedLocation} to ${AppRoutes.devicePairing}.');
-            return AppRoutes.devicePairing;
-          }
-        }
-
         // Role-based login redirection verification
         if (isLoggingInOrRegistering ||
             state.matchedLocation == AppRoutes.splash ||
             isGoingToOnboarding) {
-          if (isCaregiver) {
-            final hasActivePerm = auth.session?.hasActiveCaregiverPermission ?? false;
-            if (hasActivePerm) {
-              return AppRoutes.home;
-            }
-            return AppRoutes.joinSharedBaby;
-          }
-          
-          final deviceState = ref.read(deviceProvider);
-          if (deviceState.isScanning && deviceState.devices.isEmpty) {
-            return null;
-          }
-
-          if (deviceState.devices.isEmpty) {
-            return AppRoutes.devicePairing;
-          }
-          // Parent account with paired cradle device: open baby dashboard directly
           return AppRoutes.home;
         }
         return null;
@@ -329,7 +321,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             return AppRoutes.aiMonitoring;
           }
           final subState = ref.read(aiSubscriptionProvider);
-          return subState.isSubscribed ? AppRoutes.aiMonitoring : AppRoutes.aiSubscription;
+          return subState.isSubscribed
+              ? AppRoutes.aiMonitoring
+              : AppRoutes.aiSubscription;
         },
       ),
       GoRoute(
@@ -353,6 +347,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.wellnessMonitoring,
         builder: (context, state) => const WellnessMonitoringScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.liveMonitoring,
+        builder: (context, state) => const LiveMonitoringScreen(),
       ),
       GoRoute(
         path: AppRoutes.sensorReport,
@@ -400,10 +398,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.shop,
-        pageBuilder: (context, state) => NoTransitionPage(
-          key: state.pageKey,
-          child: const ShopScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const ShopScreen()),
       ),
       GoRoute(
         path: AppRoutes.shopProductDetails,
@@ -474,12 +470,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         builder: (context, state) => const NotificationsScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.clayGallery,
+          builder: (context, state) => const ClayGalleryScreen(),
+        ),
     ],
     errorBuilder: (context, state) {
       final loc = state.uri.path;
       if (loc.startsWith('/ai')) {
         final subState = ref.read(aiSubscriptionProvider);
-        return subState.isSubscribed ? const AiMonitoringScreen() : const AiSubscriptionScreen();
+        return subState.isSubscribed
+            ? const AiMonitoringScreen()
+            : const AiSubscriptionScreen();
       }
       return const HomeScreen();
     },

@@ -24,17 +24,21 @@ class SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
           borderRadius: BorderRadius.circular(28),
           boxShadow: AppColors.clayShadow,
           border: Border.all(
-            color: AppColors.softTeal.withValues(alpha: 0.3),
+            color: isDark
+                ? AppColors.plumDuskLight
+                : AppColors.roseClay.withValues(alpha: 0.3),
             width: 1.2,
           ),
         ),

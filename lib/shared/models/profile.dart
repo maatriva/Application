@@ -118,7 +118,7 @@ class ProfileState extends Equatable {
   final String parentEmail;
   final String parentPhone;
   final String parentAvatar;
-  final String relationship; // Mother, Father, Guardian, Other
+  final String relationship; // Parent, Guardian, Other
 
   final String partnerName;
   final String partnerPhone;
@@ -215,7 +215,8 @@ class ProfileState extends Equatable {
       abnormalHeartRateAlerts: json['abnormalHeartRateAlerts'] as bool? ?? true,
       twoFactorAuth: json['twoFactorAuth'] as bool? ?? false,
       biometricLogin: json['biometricLogin'] as bool? ?? true,
-      shareDataWithPediatrician: json['shareDataWithPediatrician'] as bool? ?? true,
+      shareDataWithPediatrician:
+          json['shareDataWithPediatrician'] as bool? ?? true,
     );
   }
 
@@ -291,7 +292,8 @@ class ProfileState extends Equatable {
       partnerName: partnerName ?? this.partnerName,
       partnerPhone: partnerPhone ?? this.partnerPhone,
       emergencyContactName: emergencyContactName ?? this.emergencyContactName,
-      emergencyContactPhone: emergencyContactPhone ?? this.emergencyContactPhone,
+      emergencyContactPhone:
+          emergencyContactPhone ?? this.emergencyContactPhone,
       babyName: babyName ?? this.babyName,
       babyDob: babyDob ?? this.babyDob,
       babyGender: babyGender ?? this.babyGender,
@@ -307,42 +309,44 @@ class ProfileState extends Equatable {
       tempAlerts: tempAlerts ?? this.tempAlerts,
       feedingReminders: feedingReminders ?? this.feedingReminders,
       sleepAnalysisWeekly: sleepAnalysisWeekly ?? this.sleepAnalysisWeekly,
-      abnormalHeartRateAlerts: abnormalHeartRateAlerts ?? this.abnormalHeartRateAlerts,
+      abnormalHeartRateAlerts:
+          abnormalHeartRateAlerts ?? this.abnormalHeartRateAlerts,
       twoFactorAuth: twoFactorAuth ?? this.twoFactorAuth,
       biometricLogin: biometricLogin ?? this.biometricLogin,
-      shareDataWithPediatrician: shareDataWithPediatrician ?? this.shareDataWithPediatrician,
+      shareDataWithPediatrician:
+          shareDataWithPediatrician ?? this.shareDataWithPediatrician,
     );
   }
 
   @override
   List<Object?> get props => [
-        parentName,
-        parentEmail,
-        parentPhone,
-        parentAvatar,
-        relationship,
-        partnerName,
-        partnerPhone,
-        emergencyContactName,
-        emergencyContactPhone,
-        babyName,
-        babyDob,
-        babyGender,
-        babyWeight,
-        babyHeight,
-        babyAvatar,
-        allergies,
-        pediatricianName,
-        pediatricianPhone,
-        vaccines,
-        devices,
-        cryAlerts,
-        tempAlerts,
-        feedingReminders,
-        sleepAnalysisWeekly,
-        abnormalHeartRateAlerts,
-        twoFactorAuth,
-        biometricLogin,
-        shareDataWithPediatrician,
-      ];
+    parentName,
+    parentEmail,
+    parentPhone,
+    parentAvatar,
+    relationship,
+    partnerName,
+    partnerPhone,
+    emergencyContactName,
+    emergencyContactPhone,
+    babyName,
+    babyDob,
+    babyGender,
+    babyWeight,
+    babyHeight,
+    babyAvatar,
+    allergies,
+    pediatricianName,
+    pediatricianPhone,
+    vaccines,
+    devices,
+    cryAlerts,
+    tempAlerts,
+    feedingReminders,
+    sleepAnalysisWeekly,
+    abnormalHeartRateAlerts,
+    twoFactorAuth,
+    biometricLogin,
+    shareDataWithPediatrician,
+  ];
 }

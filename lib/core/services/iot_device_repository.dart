@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../shared/enums/sensor_enums.dart';
 import '../../shared/models/sensor_payload.dart';
@@ -38,8 +38,7 @@ class IotDeviceRepository {
 
   final List<StreamSubscription> _subscriptions = [];
 
-  IotDeviceRepository({required WebSocketService webSocketService})
-    : _webSocketService = webSocketService {
+  IotDeviceRepository({required this._webSocketService}) {
     _startRepositoryListeners();
   }
 
@@ -71,7 +70,6 @@ class IotDeviceRepository {
             return DeviceConnectionState.error;
           case WsConnectionState.disconnected:
           case WsConnectionState.disconnecting:
-          default:
             return DeviceConnectionState.disconnected;
         }
       });
@@ -79,7 +77,9 @@ class IotDeviceRepository {
   bool _validateSensorPayload(SensorPayload payload) {
     if (payload.value == null) {
       if (kDebugMode) {
-        print('[IotDeviceRepository] Validation Error: Null value for ${payload.type.jsonValue}');
+        print(
+          '[IotDeviceRepository] Validation Error: Null value for ${payload.type.jsonValue}',
+        );
       }
       return false;
     }
@@ -87,63 +87,87 @@ class IotDeviceRepository {
     final val = payload.value;
     switch (payload.type) {
       case SensorType.heartRate:
-        final bpm = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        final bpm = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (bpm == null || bpm < 40.0 || bpm > 220.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Heart Rate ($bpm bpm)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Heart Rate ($bpm bpm)',
+            );
           }
           return false;
         }
         break;
       case SensorType.breathingRate:
-        final rpm = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        final rpm = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (rpm == null || rpm < 10.0 || rpm > 100.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Breathing Rate ($rpm rpm)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Breathing Rate ($rpm rpm)',
+            );
           }
           return false;
         }
         break;
       case SensorType.bodyTemperature:
-        var temp = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        var temp = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (temp != null && temp > 45.0 && temp <= 115.0) {
           // Auto-convert Fahrenheit to Celsius if sent in °F
           temp = (temp - 32) * 5 / 9;
         }
         if (temp == null || temp < 25.0 || temp > 45.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Body Temp ($temp °C)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Body Temp ($temp °C)',
+            );
           }
           return false;
         }
         break;
       case SensorType.roomTemperature:
-        var temp = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        var temp = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (temp != null && temp > 50.0 && temp <= 120.0) {
           // Auto-convert Fahrenheit to Celsius if sent in °F
           temp = (temp - 32) * 5 / 9;
         }
         if (temp == null || temp < 5.0 || temp > 50.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Room Temp ($temp °C)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Room Temp ($temp °C)',
+            );
           }
           return false;
         }
         break;
       case SensorType.humidity:
-        final hum = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        final hum = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (hum == null || hum < 0.0 || hum > 100.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Humidity ($hum %)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Humidity ($hum %)',
+            );
           }
           return false;
         }
         break;
       case SensorType.airQuality:
-        final aqi = (val is num) ? val.toDouble() : double.tryParse(val.toString());
+        final aqi = (val is num)
+            ? val.toDouble()
+            : double.tryParse(val.toString());
         if (aqi == null || aqi < 0.0 || aqi > 500.0) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Invalid Air Quality ($aqi AQI)');
+            print(
+              '[IotDeviceRepository] Validation Error: Invalid Air Quality ($aqi AQI)',
+            );
           }
           return false;
         }
@@ -183,7 +207,9 @@ class IotDeviceRepository {
           }
         } catch (e) {
           if (kDebugMode) {
-            print('[IotDeviceRepository] Validation Error: Corrupted telemetry payload ($e)');
+            print(
+              '[IotDeviceRepository] Validation Error: Corrupted telemetry payload ($e)',
+            );
           }
         }
       }
@@ -216,9 +242,9 @@ class IotDeviceRepository {
     // 2. Alert warnings listener
     final alertSub = _webSocketService.alertStream.listen((alertData) {
       try {
-        final alertMap = alertData is Map && alertData.containsKey('alert')
+        final alertMap = alertData.containsKey('alert')
             ? alertData['alert'] as Map<String, dynamic>
-            : alertData as Map<String, dynamic>;
+            : alertData;
         final alert = AlertPayload.fromJson(alertMap);
         _activeAlerts.removeWhere((a) => a.alertId == alert.alertId);
         if (!alert.acknowledged) {

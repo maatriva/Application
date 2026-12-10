@@ -40,8 +40,7 @@ class FlipClockDurationSelector extends StatefulWidget {
       _FlipClockDurationSelectorState();
 }
 
-class _FlipClockDurationSelectorState
-    extends State<FlipClockDurationSelector> {
+class _FlipClockDurationSelectorState extends State<FlipClockDurationSelector> {
   int _days = 0;
   int _hours = 0;
   int _minutes = 30;
@@ -67,8 +66,12 @@ class _FlipClockDurationSelectorState
     int mins = 0;
 
     final daysMatch = RegExp(r'(\d+)\s*(?:days|day|d)').firstMatch(lower);
-    final hoursMatch = RegExp(r'(\d+)\s*(?:hours|hour|hrs|hr|h)').firstMatch(lower);
-    final minsMatch = RegExp(r'(\d+)\s*(?:minutes|minute|mins|min|m)').firstMatch(lower);
+    final hoursMatch = RegExp(
+      r'(\d+)\s*(?:hours|hour|hrs|hr|h)',
+    ).firstMatch(lower);
+    final minsMatch = RegExp(
+      r'(\d+)\s*(?:minutes|minute|mins|min|m)',
+    ).firstMatch(lower);
 
     if (daysMatch != null) {
       days = int.tryParse(daysMatch.group(1) ?? '0') ?? 0;
@@ -224,8 +227,11 @@ class _FlipClockDurationSelectorState
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock_outline_rounded,
-                      size: 16, color: Color(0xFFE65100)),
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 16,
+                    color: Color(0xFFE65100),
+                  ),
                   SizedBox(width: 6.w),
                   Text(
                     'Access Duration Managed by Parent',
@@ -523,8 +529,10 @@ class _FlipClockDurationSelectorState
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   transitionBuilder: (child, animation) {
-                    final rotate = Tween<double>(begin: math.pi / 2, end: 0.0)
-                        .animate(animation);
+                    final rotate = Tween<double>(
+                      begin: math.pi / 2,
+                      end: 0.0,
+                    ).animate(animation);
                     return AnimatedBuilder(
                       animation: rotate,
                       builder: (context, childWidget) {

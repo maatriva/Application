@@ -60,18 +60,18 @@ class HealthMetric extends Equatable {
 
   @override
   List<Object?> get props => [
-        label,
-        value,
-        unit,
-        icon,
-        changeText,
-        iconBgColor,
-        iconColor,
-        badgeText,
-        badgeColor,
-        trendIcon,
-        trendColor,
-      ];
+    label,
+    value,
+    unit,
+    icon,
+    changeText,
+    iconBgColor,
+    iconColor,
+    badgeText,
+    badgeColor,
+    trendIcon,
+    trendColor,
+  ];
 }
 
 class HealthInsight extends Equatable {
@@ -177,18 +177,10 @@ class ReportHistoryItem extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'score': score,
-      'date': date,
-      'summary': summary,
-    };
+    return {'score': score, 'date': date, 'summary': summary};
   }
 
-  ReportHistoryItem copyWith({
-    int? score,
-    String? date,
-    String? summary,
-  }) {
+  ReportHistoryItem copyWith({int? score, String? date, String? summary}) {
     return ReportHistoryItem(
       score: score ?? this.score,
       date: date ?? this.date,
@@ -204,6 +196,7 @@ class HealthReport extends Equatable {
   final int score;
   final String status; // E.g., 'Excellent'
   final String aiSummary;
+  final String? disclaimer;
   final List<HealthMetric> metrics;
   final List<HealthInsight> insights;
   final List<HealthAlert> alerts;
@@ -214,6 +207,7 @@ class HealthReport extends Equatable {
     required this.score,
     required this.status,
     required this.aiSummary,
+    this.disclaimer,
     required this.metrics,
     required this.insights,
     required this.alerts,
@@ -225,6 +219,7 @@ class HealthReport extends Equatable {
     int? score,
     String? status,
     String? aiSummary,
+    String? disclaimer,
     List<HealthMetric>? metrics,
     List<HealthInsight>? insights,
     List<HealthAlert>? alerts,
@@ -235,6 +230,7 @@ class HealthReport extends Equatable {
       score: score ?? this.score,
       status: status ?? this.status,
       aiSummary: aiSummary ?? this.aiSummary,
+      disclaimer: disclaimer ?? this.disclaimer,
       metrics: metrics ?? this.metrics,
       insights: insights ?? this.insights,
       alerts: alerts ?? this.alerts,
@@ -244,5 +240,15 @@ class HealthReport extends Equatable {
   }
 
   @override
-  List<Object?> get props => [score, status, aiSummary, metrics, insights, alerts, timeline, history];
+  List<Object?> get props => [
+    score,
+    status,
+    aiSummary,
+    disclaimer,
+    metrics,
+    insights,
+    alerts,
+    timeline,
+    history,
+  ];
 }

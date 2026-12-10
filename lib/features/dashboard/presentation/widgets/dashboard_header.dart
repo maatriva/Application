@@ -16,15 +16,20 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unreadCount = ref.watch(notificationsProvider.select((s) => s.unreadCount));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unreadCount = ref.watch(
+      notificationsProvider.select((s) => s.unreadCount),
+    );
     final authSession = ref.watch(authNotifierProvider).session;
     final baby = ref.watch(dashboardProvider.select((s) => s.baby));
-    final isCaregiver = authSession?.role == UserRole.caregiver || baby?.accessLevel == 'LIVE_MONITOR_ONLY';
+    final isCaregiver =
+        authSession?.role == UserRole.caregiver ||
+        baby?.accessLevel == 'LIVE_MONITOR_ONLY';
     final isSubscribed = ref.watch(aiSubscriptionProvider).isSubscribed;
     final isParentSubscribed = !isCaregiver && isSubscribed;
 
     return Container(
-      color: AppColors.background,
+      color: AppColors.cream,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
       child: SafeArea(
         child: Container(
@@ -34,7 +39,7 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
             borderRadius: BorderRadius.circular(26),
             boxShadow: AppColors.clayShadow,
             border: Border.all(
-              color: AppColors.softTeal.withValues(alpha: 0.35),
+              color: AppColors.roseClay.withValues(alpha: 0.25),
               width: 1.2,
             ),
           ),
@@ -53,7 +58,7 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                         size: 22,
                       ),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.background,
+                        backgroundColor: AppColors.cream,
                         padding: const EdgeInsets.all(8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -88,24 +93,30 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                     style: GoogleFonts.outfit(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.navyDeep,
+                      color: isDark ? AppColors.cream : AppColors.navyDeep,
                       letterSpacing: 1.5,
                     ),
                   ),
                   if (isParentSubscribed) ...[
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
+                          colors: [
+                            AppColors.honeyGold,
+                            AppColors.honeyGoldDark,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD4AF37).withValues(alpha: 0.35),
+                            color: AppColors.honeyGold.withValues(alpha: 0.35),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -114,14 +125,18 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 10),
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: AppColors.buttonTextLight,
+                            size: 10,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             'AI+',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              color: AppColors.buttonTextLight,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -140,13 +155,15 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                     children: [
                       IconButton(
                         onPressed: () => context.push('/notifications'),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.notifications_none_rounded,
-                          color: AppColors.navyDeep,
+                          color: isDark ? AppColors.cream : AppColors.navyDeep,
                           size: 22,
                         ),
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.background,
+                          backgroundColor: isDark
+                              ? AppColors.plumDuskDark
+                              : AppColors.cream,
                           padding: const EdgeInsets.all(8),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -163,7 +180,10 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                             decoration: BoxDecoration(
                               color: AppColors.royalBlue,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 1.5),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
@@ -178,7 +198,7 @@ class DashboardHeader extends ConsumerWidget implements PreferredSizeWidget {
                       size: 22,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.background,
+                      backgroundColor: AppColors.cream,
                       padding: const EdgeInsets.all(8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

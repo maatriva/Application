@@ -2,10 +2,7 @@ import '../../shared/models/user_session.dart';
 
 /// Contract definition for user authentication.
 abstract class AuthRepository {
-  Future<UserSession> login({
-    required String email,
-    required String password,
-  });
+  Future<UserSession> login({required String email, required String password});
 
   Future<UserSession> register({
     required String email,

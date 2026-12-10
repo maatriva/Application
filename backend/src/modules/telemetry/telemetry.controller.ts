@@ -4,6 +4,7 @@ import { TelemetryService } from './telemetry.service';
 import { HistoryQuerySchema, IngestTelemetrySchema } from './telemetry.validation';
 import { ZodIssue } from 'zod';
 import { prisma } from '../../config/database';
+import { env } from '../../config/env';
 import { WebsocketServerManager } from '../../websocket/websocketServer';
 import { AlertEngine } from '../../services/alertEngine';
 
@@ -28,11 +29,11 @@ export class TelemetryController {
     const deviceId = data.deviceId;
 
     try {
-      // Production Security Check: Disable unauthenticated HTTP ingestion in production
-      if (process.env.NODE_ENV === 'production') {
+      // Security Check: Unauthenticated HTTP ingestion is allowed only when env.isDebugEnabled is true
+      if (!env.isDebugEnabled) {
         return res.status(403).json({
           success: false,
-          message: 'HTTP telemetry ingestion is disabled in production environments. Telemetry must be published via secure MQTT.',
+          message: 'HTTP telemetry ingestion is disabled when debug mode is inactive. Telemetry must be published via secure MQTT.',
         });
       }
 

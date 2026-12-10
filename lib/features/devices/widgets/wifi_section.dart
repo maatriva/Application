@@ -234,7 +234,7 @@ class _WifiSectionState extends State<WifiSection> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.06),
+          color: AppColors.primary.withValues(alpha: 0.06),
           width: 1.5,
         ),
         boxShadow: AppColors.softShadow,
@@ -246,7 +246,7 @@ class _WifiSectionState extends State<WifiSection> {
             children: [
               Container(
                 padding: EdgeInsets.all(8.r),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.connectBg,
                   shape: BoxShape.circle,
                 ),
@@ -369,7 +369,9 @@ class _WifiSectionState extends State<WifiSection> {
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    backgroundColor: AppColors.primaryLight.withOpacity(0.3),
+                    backgroundColor: AppColors.primaryLight.withValues(
+                      alpha: 0.3,
+                    ),
                     padding: EdgeInsets.symmetric(vertical: 10.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -408,13 +410,14 @@ class _WifiSectionState extends State<WifiSection> {
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                       ).copyWith(
-                        backgroundColor:
-                            MaterialStateProperty.resolveWith<Color>((states) {
-                              if (states.contains(MaterialState.disabled)) {
-                                return AppColors.primary.withOpacity(0.6);
-                              }
-                              return AppColors.primary;
-                            }),
+                        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                          (states) {
+                            if (states.contains(WidgetState.disabled)) {
+                              return AppColors.primary.withValues(alpha: 0.6);
+                            }
+                            return AppColors.primary;
+                          },
+                        ),
                       ),
                 ),
               ),

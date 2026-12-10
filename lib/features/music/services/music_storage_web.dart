@@ -1,5 +1,5 @@
 import 'dart:async';
-// ignore: avoid_web_libraries_in_flutter
+// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:html' as html;
 import 'package:flutter/foundation.dart';
 
@@ -14,7 +14,8 @@ Future<void> saveToIndexedDB(String key, String value) async {
       onUpgradeNeeded: (event) {
         final dynamic target = event.target;
         final dynamic upgradeDb = target.result;
-        if (upgradeDb != null && !upgradeDb.objectStoreNames.contains('custom_songs')) {
+        if (upgradeDb != null &&
+            !upgradeDb.objectStoreNames.contains('custom_songs')) {
           upgradeDb.createObjectStore('custom_songs');
         }
       },
@@ -41,7 +42,8 @@ Future<String?> loadFromIndexedDB(String key) async {
       onUpgradeNeeded: (event) {
         final dynamic target = event.target;
         final dynamic upgradeDb = target.result;
-        if (upgradeDb != null && !upgradeDb.objectStoreNames.contains('custom_songs')) {
+        if (upgradeDb != null &&
+            !upgradeDb.objectStoreNames.contains('custom_songs')) {
           upgradeDb.createObjectStore('custom_songs');
         }
       },

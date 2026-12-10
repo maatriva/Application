@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { prisma } from '../config/database';
 import { UserRole } from '@prisma/client';
+import { AuditService } from '../services/auditService';
 
 dotenv.config();
 
@@ -71,6 +72,14 @@ export async function seedAdmin(): Promise<void> {
   });
 
   console.log(`✓ Admin user successfully seeded with role ${adminUser.role}.`);
+
+  await AuditService.log({
+    userId: adminUser.id,
+    action: 'ADMIN_SEEDED',
+    targetTable: 'users',
+    targetId: adminUser.id,
+    details: { email: cleanEmail, role: adminUser.role },
+  });
 }
 
 // Execute CLI run if script is called directly

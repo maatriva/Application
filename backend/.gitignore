@@ -7,6 +7,12 @@ dist/
 .env.*
 !.env.example
 
+# Firebase & Service Account Credentials
+*firebase-service-account*.json
+*service-account*.json
+*google-services.json
+*GoogleService-Info.plist
+
 # Generated Prisma Client
 /generated/prisma
 

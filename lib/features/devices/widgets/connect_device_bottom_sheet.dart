@@ -76,44 +76,44 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
       color: Colors.transparent,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Pull handle
-            Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDCD6E5),
-                borderRadius: BorderRadius.circular(2.r),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        ),
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Pull handle
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDCD6E5),
+                  borderRadius: BorderRadius.circular(2.r),
+                ),
               ),
-            ),
-            SizedBox(height: 18.h),
+              SizedBox(height: 18.h),
 
-            // Dynamic flow based on step
-            if (_isConnecting)
-              _buildConnectingProgress()
-            else if (_currentStep == 'menu')
-              _buildMainMenu()
-            else if (_currentStep == 'qr')
-              _buildQRScanner()
-            else if (_currentStep == 'bluetooth')
-              _buildBluetoothScanner()
-            else if (_currentStep == 'manual')
-              _buildManualSetup(),
-          ],
+              // Dynamic flow based on step
+              if (_isConnecting)
+                _buildConnectingProgress()
+              else if (_currentStep == 'menu')
+                _buildMainMenu()
+              else if (_currentStep == 'qr')
+                _buildQRScanner()
+              else if (_currentStep == 'bluetooth')
+                _buildBluetoothScanner()
+              else if (_currentStep == 'manual')
+                _buildManualSetup(),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   // Step 1: Main options
   Widget _buildMainMenu() {
@@ -198,7 +198,7 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
           width: 180.r,
           height: 180.r,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(24.r),
             border: Border.all(color: AppColors.primary, width: 2),
           ),
@@ -216,7 +216,7 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
                     color: Colors.red,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.red.withOpacity(0.8),
+                        color: Colors.red.withValues(alpha: 0.8),
                         blurRadius: 8,
                         spreadRadius: 2,
                       ),
@@ -227,7 +227,7 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
               Icon(
                 Icons.qr_code_2_rounded,
                 size: 90.sp,
-                color: AppColors.textPrimary.withOpacity(0.35),
+                color: AppColors.textPrimary.withValues(alpha: 0.35),
               ),
             ],
           ),
@@ -399,7 +399,7 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
         ),
         SizedBox(height: 8.h),
         DropdownButtonFormField<String>(
-          value: 'Smart Diaper Sensor',
+          initialValue: 'Smart Diaper Sensor',
           dropdownColor: Colors.white,
           decoration: InputDecoration(
             filled: true,
@@ -497,7 +497,7 @@ class _ConnectDeviceBottomSheetState extends State<ConnectDeviceBottomSheet> {
           Container(
             padding: EdgeInsets.all(18.r),
             decoration: BoxDecoration(
-              color: AppColors.primaryLight.withOpacity(0.4),
+              color: AppColors.primaryLight.withValues(alpha: 0.4),
               shape: BoxShape.circle,
             ),
             child: SizedBox(

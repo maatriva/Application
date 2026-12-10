@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -16,17 +16,26 @@ class AudioScannerService {
     // 1. Fetch dedicated BGM tracks from backend/uploads/bgm/ folder
     try {
       final bgmUrl = Uri.parse('${ApiConfig.baseUrl}/music/bgm');
-      final response = await http.get(bgmUrl).timeout(const Duration(seconds: 5));
+      final response = await http
+          .get(bgmUrl)
+          .timeout(const Duration(seconds: 5));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final List<dynamic> bgmTracks = data['data'] ?? data['tracks'] ?? [];
         for (int i = 0; i < bgmTracks.length; i++) {
           final t = bgmTracks[i];
           final rawTitle = (t['title'] as String? ?? '').trim();
-          final storageUrl = (t['storageUrl'] as String? ?? t['fileUrl'] as String? ?? t['audioPath'] as String? ?? '').trim();
+          final storageUrl =
+              (t['storageUrl'] as String? ??
+                      t['fileUrl'] as String? ??
+                      t['audioPath'] as String? ??
+                      '')
+                  .trim();
 
           if (storageUrl.isNotEmpty) {
-            final cleanName = rawTitle.isNotEmpty ? _formatName(rawTitle) : 'BGM ${i + 1}';
+            final cleanName = rawTitle.isNotEmpty
+                ? _formatName(rawTitle)
+                : 'BGM ${i + 1}';
             if (!addedNames.contains(cleanName.toLowerCase())) {
               addedNames.add(cleanName.toLowerCase());
               tracks.add({
@@ -42,26 +51,38 @@ class AudioScannerService {
         }
       }
     } catch (e) {
-      debugPrint('[AudioScannerService] Could not fetch dedicated /music/bgm: $e');
+      debugPrint(
+        '[AudioScannerService] Could not fetch dedicated /music/bgm: $e',
+      );
     }
 
     // 2. Fallback to general catalog if /uploads/bgm/ is empty
     if (tracks.isEmpty) {
       try {
         final backendUrl = Uri.parse('${ApiConfig.baseUrl}/music?limit=100');
-        final response = await http.get(backendUrl).timeout(const Duration(seconds: 5));
+        final response = await http
+            .get(backendUrl)
+            .timeout(const Duration(seconds: 5));
         if (response.statusCode == 200) {
           final data = json.decode(response.body);
-          final List<dynamic> backendTracks = data['data'] ?? data['tracks'] ?? [];
-          
+          final List<dynamic> backendTracks =
+              data['data'] ?? data['tracks'] ?? [];
+
           for (int i = 0; i < backendTracks.length; i++) {
             final t = backendTracks[i];
             final rawTitle = (t['title'] as String? ?? '').trim();
-            final storageUrl = (t['storageUrl'] as String? ?? t['fileUrl'] as String? ?? t['audioPath'] as String? ?? '').trim();
+            final storageUrl =
+                (t['storageUrl'] as String? ??
+                        t['fileUrl'] as String? ??
+                        t['audioPath'] as String? ??
+                        '')
+                    .trim();
 
             if (storageUrl.isNotEmpty) {
               final category = (t['category'] as String? ?? 'Folder Audio');
-              final cleanName = rawTitle.isNotEmpty ? _formatName(rawTitle) : 'Track ${i + 1}';
+              final cleanName = rawTitle.isNotEmpty
+                  ? _formatName(rawTitle)
+                  : 'Track ${i + 1}';
 
               if (_isSuitableForBackground(cleanName, category, storageUrl)) {
                 if (!addedNames.contains(cleanName.toLowerCase())) {
@@ -80,14 +101,17 @@ class AudioScannerService {
           }
         }
       } catch (e) {
-        debugPrint('[AudioScannerService] Could not fetch backend music catalog fallback: $e');
+        debugPrint(
+          '[AudioScannerService] Could not fetch backend music catalog fallback: $e',
+        );
       }
     }
 
     // 2. Scan local asset folder if present
     try {
-      final String manifestContent =
-          await rootBundle.loadString('AssetManifest.json');
+      final String manifestContent = await rootBundle.loadString(
+        'AssetManifest.json',
+      );
       final Map<String, dynamic> manifestMap = json.decode(manifestContent);
 
       final List<String> audioAssets = manifestMap.keys.where((String key) {
@@ -134,8 +158,9 @@ class AudioScannerService {
     final List<Song> songs = [];
 
     try {
-      final String manifestContent =
-          await rootBundle.loadString('AssetManifest.json');
+      final String manifestContent = await rootBundle.loadString(
+        'AssetManifest.json',
+      );
       final Map<String, dynamic> manifestMap = json.decode(manifestContent);
 
       final List<String> audioAssets = manifestMap.keys.where((String key) {
@@ -184,7 +209,10 @@ class AudioScannerService {
 
   static String _formatName(String raw) {
     var cleaned = raw.replaceAll(
-      RegExp(r'^(apalonbeats|freemusicforvideo|pixabay|mixkit|audiojungle|elements)[_\-]', caseSensitive: false),
+      RegExp(
+        r'^(apalonbeats|freemusicforvideo|pixabay|mixkit|audiojungle|elements)[_\-]',
+        caseSensitive: false,
+      ),
       '',
     );
     cleaned = cleaned.replaceAll(RegExp(r'[\-_]\d+$'), '');
@@ -195,10 +223,13 @@ class AudioScannerService {
 
     if (cleaned.isEmpty) return 'Background Track';
 
-    return cleaned.split(' ').map((word) {
-      if (word.isEmpty) return '';
-      return word[0].toUpperCase() + word.substring(1).toLowerCase();
-    }).join(' ');
+    return cleaned
+        .split(' ')
+        .map((word) {
+          if (word.isEmpty) return '';
+          return word[0].toUpperCase() + word.substring(1).toLowerCase();
+        })
+        .join(' ');
   }
 
   static IconData _getIconForName(String name) {
@@ -206,28 +237,41 @@ class AudioScannerService {
     if (lower.contains('piano') || lower.contains('key')) {
       return Icons.piano_rounded;
     }
-    if (lower.contains('rain') || lower.contains('water') || lower.contains('drizzle')) {
+    if (lower.contains('rain') ||
+        lower.contains('water') ||
+        lower.contains('drizzle')) {
       return Icons.water_drop_rounded;
     }
-    if (lower.contains('ocean') || lower.contains('wave') || lower.contains('sea')) {
+    if (lower.contains('ocean') ||
+        lower.contains('wave') ||
+        lower.contains('sea')) {
       return Icons.sailing_rounded;
     }
     if (lower.contains('heart') || lower.contains('pulse')) {
       return Icons.favorite_rounded;
     }
-    if (lower.contains('nature') || lower.contains('forest') || lower.contains('bird') || lower.contains('tree')) {
+    if (lower.contains('nature') ||
+        lower.contains('forest') ||
+        lower.contains('bird') ||
+        lower.contains('tree')) {
       return Icons.forest_rounded;
     }
     if (lower.contains('noise') || lower.contains('womb')) {
       return Icons.waves_rounded;
     }
-    if (lower.contains('wind') || lower.contains('breeze') || lower.contains('air')) {
+    if (lower.contains('wind') ||
+        lower.contains('breeze') ||
+        lower.contains('air')) {
       return Icons.air_rounded;
     }
-    if (lower.contains('humming') || lower.contains('vocal') || lower.contains('sing')) {
+    if (lower.contains('humming') ||
+        lower.contains('vocal') ||
+        lower.contains('sing')) {
       return Icons.graphic_eq_rounded;
     }
-    if (lower.contains('night') || lower.contains('sleep') || lower.contains('star')) {
+    if (lower.contains('night') ||
+        lower.contains('sleep') ||
+        lower.contains('star')) {
       return Icons.nightlight_round;
     }
     return Icons.music_note_rounded;
@@ -239,7 +283,9 @@ class AudioScannerService {
     if (lower.contains('rain')) return 'Calming soft rain sounds';
     if (lower.contains('ocean')) return 'Rhythmic rolling waves';
     if (lower.contains('heart')) return 'Comforting maternal heartbeat pulse';
-    if (lower.contains('nature') || lower.contains('forest')) return 'Peaceful natural environment';
+    if (lower.contains('nature') || lower.contains('forest')) {
+      return 'Peaceful natural environment';
+    }
     if (lower.contains('noise')) return 'Steady, soothing womb-like sound';
     if (lower.contains('wind')) return 'Whisper of gentle night breeze';
     if (lower.contains('night')) return 'Peaceful nocturnal sleep ambience';
@@ -280,7 +326,10 @@ class AudioScannerService {
 
   static String _getCategoryForName(String name) {
     final lower = name.toLowerCase();
-    if (lower.contains('rain') || lower.contains('ocean') || lower.contains('nature') || lower.contains('wind')) {
+    if (lower.contains('rain') ||
+        lower.contains('ocean') ||
+        lower.contains('nature') ||
+        lower.contains('wind')) {
       return 'Nature Sounds';
     }
     if (lower.contains('noise') || lower.contains('womb')) {
@@ -292,7 +341,11 @@ class AudioScannerService {
     return 'Lullabies';
   }
 
-  static bool _isSuitableForBackground(String title, String category, String storageUrl) {
+  static bool _isSuitableForBackground(
+    String title,
+    String category,
+    String storageUrl,
+  ) {
     final lowerTitle = title.toLowerCase();
     final lowerCat = category.toLowerCase();
     final lowerUrl = storageUrl.toLowerCase();
@@ -303,9 +356,25 @@ class AudioScannerService {
     }
 
     final rhymeKeywords = [
-      'bus', 'wheels', 'finger', 'family', 'monkey', 'blacksheep', 'bingo',
-      'alphabet', 'clap', 'hickory', 'birthday', 'teapot', 'muffin',
-      'patacake', 'mountain', 'teddy', 'yankee', 'brotherjohn', 'rhyme'
+      'bus',
+      'wheels',
+      'finger',
+      'family',
+      'monkey',
+      'blacksheep',
+      'bingo',
+      'alphabet',
+      'clap',
+      'hickory',
+      'birthday',
+      'teapot',
+      'muffin',
+      'patacake',
+      'mountain',
+      'teddy',
+      'yankee',
+      'brotherjohn',
+      'rhyme',
     ];
 
     for (final kw in rhymeKeywords) {
@@ -319,10 +388,16 @@ class AudioScannerService {
 
   static String? _getAiBadgeForName(String name) {
     final lower = name.toLowerCase();
-    if (lower.contains('rain') || lower.contains('ocean')) return 'Recommended for Deep Sleep';
-    if (lower.contains('noise') || lower.contains('womb')) return 'Best for Crying Baby';
+    if (lower.contains('rain') || lower.contains('ocean')) {
+      return 'Recommended for Deep Sleep';
+    }
+    if (lower.contains('noise') || lower.contains('womb')) {
+      return 'Best for Crying Baby';
+    }
     if (lower.contains('heart')) return 'Maternal Comfort';
-    if (lower.contains('lullaby') || lower.contains('piano')) return 'Bedtime Calming';
+    if (lower.contains('lullaby') || lower.contains('piano')) {
+      return 'Bedtime Calming';
+    }
     return null;
   }
 }

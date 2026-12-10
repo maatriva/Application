@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
@@ -60,7 +59,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool hasChatbotPerm = !isCaregiver ||
+    final bool hasChatbotPerm =
+        !isCaregiver ||
         (perms['ai_chatbot'] == true ||
             perms['ai_assistant'] == true ||
             perms['canUseAiChatbot'] == true ||
@@ -145,7 +145,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.02),
+                  color: Colors.black.withValues(alpha: 0.02),
                   blurRadius: 10,
                   offset: const Offset(0, -3),
                 ),
@@ -155,7 +155,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const BottomNavigation(currentIndex: -1),
+      bottomNavigationBar: const BottomNavigation(currentIndex: 2),
     );
   }
 }

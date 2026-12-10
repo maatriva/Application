@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
+import { env } from '../../config/env';
 import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { DevicesService } from './devices.service';
 import { RegisterDeviceSchema, PairDeviceSchema } from './devices.validation';
@@ -8,6 +10,34 @@ const devicesService = new DevicesService();
 
 export class DevicesController {
   public static async register(req: Request, res: Response) {
+    const isProd = env.isProduction || process.env.NODE_ENV === 'production';
+    const provisioningKey = env.DEVICE_PROVISIONING_KEY || process.env.DEVICE_PROVISIONING_KEY;
+
+    if (!provisioningKey) {
+      if (isProd) {
+        return res.status(503).json({
+          error: 'Device provisioning is unavailable in production when DEVICE_PROVISIONING_KEY is not configured.',
+        });
+      }
+      // Non-production: permit development convenience
+    } else {
+      const keyHeader = req.headers['x-provisioning-key'];
+      if (!keyHeader || typeof keyHeader !== 'string') {
+        return res.status(401).json({
+          error: 'Missing or invalid x-provisioning-key header.',
+        });
+      }
+
+      const keyHeaderBuf = Buffer.from(keyHeader);
+      const provKeyBuf = Buffer.from(provisioningKey);
+
+      if (keyHeaderBuf.length !== provKeyBuf.length || !crypto.timingSafeEqual(keyHeaderBuf, provKeyBuf)) {
+        return res.status(401).json({
+          error: 'Invalid device provisioning key.',
+        });
+      }
+    }
+
     const parseResult = RegisterDeviceSchema.safeParse(req.body);
     if (!parseResult.success) {
       return res.status(400).json({

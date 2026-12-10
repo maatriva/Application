@@ -75,16 +75,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     final showEmptyState = filteredList.isEmpty;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.textPrimary,
+            color: isDark ? AppColors.cream : AppColors.textPrimary,
             size: 20,
           ),
           onPressed: () {
@@ -96,9 +98,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           },
         ),
         title: Text(
-          'Notifications',
+          'Alerts & Notifications',
           style: GoogleFonts.plusJakartaSans(
-            color: AppColors.textPrimary,
+            color: isDark ? AppColors.cream : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
@@ -110,10 +112,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: () {
                 notifier.markAllAsRead();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('All notifications marked as read'),
+                  const SnackBar(
+                    content: Text('All notifications marked as read'),
                     backgroundColor: AppColors.primary,
-                    duration: const Duration(seconds: 1),
+                    duration: Duration(seconds: 1),
                   ),
                 );
               },
@@ -160,7 +162,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: [
           // Top Search bar & Chips panel
           Container(
-            color: Colors.white,
+            color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
             padding: const EdgeInsets.only(bottom: 16),
             child: Column(
               children: [
@@ -172,7 +174,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: isDark ? AppColors.plumDuskDark : AppColors.cream,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: TextField(
@@ -188,7 +190,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         hintText: 'Search notifications',
                         hintStyle: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          color: AppColors.textSecondary.withOpacity(0.5),
+                          color: AppColors.textSecondary.withValues(alpha: 0.5),
                           fontWeight: FontWeight.bold,
                         ),
                         prefixIcon: const Icon(
@@ -241,8 +243,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               gradient: isSelected
                                   ? const LinearGradient(
                                       colors: [
-                                        AppColors.primary,
-                                        Color(0xFF8B5CF6),
+                                        AppColors.terracotta,
+                                        AppColors.terracottaDark,
                                       ],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
@@ -253,7 +255,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               border: Border.all(
                                 color: isSelected
                                     ? Colors.transparent
-                                    : AppColors.divider.withOpacity(0.8),
+                                    : AppColors.divider.withValues(alpha: 0.8),
                                 width: 1.5,
                               ),
                             ),
@@ -263,7 +265,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: isSelected
-                                    ? Colors.white
+                                    ? AppColors.buttonTextLight
                                     : AppColors.textSecondary,
                               ),
                             ),
@@ -325,7 +327,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         style: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w900,
-          color: AppColors.textSecondary.withOpacity(0.8),
+          color: AppColors.textSecondary.withValues(alpha: 0.8),
           letterSpacing: 0.5,
         ),
       ),
@@ -390,7 +392,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.06),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -398,7 +400,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   hasActiveFilter
                       ? Icons.search_off_rounded
                       : Icons.notifications_none_rounded,
-                  color: AppColors.primary.withOpacity(0.4),
+                  color: AppColors.primary.withValues(alpha: 0.4),
                   size: 60,
                 ),
               ),

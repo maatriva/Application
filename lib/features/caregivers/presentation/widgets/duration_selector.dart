@@ -38,7 +38,10 @@ class DurationSelector extends StatelessWidget {
               ),
               if (isCaregiver)
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF3E0),
                     borderRadius: BorderRadius.circular(12.r),
@@ -46,8 +49,11 @@ class DurationSelector extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.lock_outline_rounded,
-                          size: 14.r, color: const Color(0xFFE65100)),
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14.r,
+                        color: const Color(0xFFE65100),
+                      ),
                       SizedBox(width: 4.w),
                       Text(
                         'Set by Parent',
@@ -72,12 +78,17 @@ class DurationSelector extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(14.r),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      size: 18.r, color: AppColors.primary),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 18.r,
+                    color: AppColors.primary,
+                  ),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(

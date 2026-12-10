@@ -90,15 +90,15 @@ class ClientDeviceInfo extends Equatable {
 
   @override
   List<Object?> get props => [
-        deviceId,
-        deviceName,
-        type,
-        firmwareVersion,
-        protocol,
-        battery,
-        status,
-        lastSeen,
-        babyId,
-        registrationKey,
-      ];
+    deviceId,
+    deviceName,
+    type,
+    firmwareVersion,
+    protocol,
+    battery,
+    status,
+    lastSeen,
+    babyId,
+    registrationKey,
+  ];
 }

@@ -94,7 +94,7 @@ class NotificationCard extends StatelessWidget {
       case 'medium':
         return AppColors.primary;
       case 'low':
-        return AppColors.textSecondary.withOpacity(0.6);
+        return AppColors.textSecondary.withValues(alpha: 0.6);
       default:
         return AppColors.textSecondary;
     }
@@ -219,8 +219,8 @@ class NotificationCard extends StatelessWidget {
                     : const Color(0xFFFAF7FF),
                 border: Border.all(
                   color: notification.isRead
-                      ? AppColors.divider.withOpacity(0.5)
-                      : AppColors.primary.withOpacity(0.12),
+                      ? AppColors.divider.withValues(alpha: 0.5)
+                      : AppColors.primary.withValues(alpha: 0.12),
                   width: 1.5,
                 ),
                 borderRadius: BorderRadius.circular(24),
@@ -279,7 +279,7 @@ class NotificationCard extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: _getPriorityBadgeColor()
-                                          .withOpacity(0.08),
+                                          .withValues(alpha: 0.08),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
@@ -330,7 +330,9 @@ class NotificationCard extends StatelessWidget {
                               _formatTimestamp(notification.timestamp),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
-                                color: AppColors.textSecondary.withOpacity(0.7),
+                                color: AppColors.textSecondary.withValues(
+                                  alpha: 0.7,
+                                ),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -339,7 +341,7 @@ class NotificationCard extends StatelessWidget {
                               '#${notification.category.toUpperCase()}',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
-                                color: AppColors.primary.withOpacity(0.6),
+                                color: AppColors.primary.withValues(alpha: 0.6),
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,
                               ),

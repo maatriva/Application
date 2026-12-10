@@ -18,7 +18,7 @@ class AssistantBubble extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(
               0xFFF2EDFA,
-            ).withOpacity(0.7), // Soft lavender tint
+            ).withValues(alpha: 0.7), // Soft lavender tint
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
@@ -27,13 +27,13 @@ class AssistantBubble extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.01),
+                color: Colors.black.withValues(alpha: 0.01),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
             ],
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.04),
+              color: AppColors.primary.withValues(alpha: 0.04),
               width: 1,
             ),
           ),

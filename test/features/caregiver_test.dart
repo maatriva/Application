@@ -33,7 +33,10 @@ class MockCaregiverRepository implements CaregiverRepository {
     String? role,
   }) async {
     if (shouldFail) {
-      throw const ApiException(statusCode: 409, message: 'An active caregiver already has access.');
+      throw const ApiException(
+        statusCode: 409,
+        message: 'An active caregiver already has access.',
+      );
     }
     return nextToken;
   }
@@ -69,7 +72,9 @@ class MockCaregiverRepository implements CaregiverRepository {
       'babyId': babyId,
       'permission': permission ?? 'LIVE_MONITOR_ONLY',
       'permissions': permissions,
-      'expiresAt': DateTime.now().add(Duration(minutes: durationMinutes)).toIso8601String(),
+      'expiresAt': DateTime.now()
+          .add(Duration(minutes: durationMinutes))
+          .toIso8601String(),
       'revoked': false,
     };
   }
@@ -83,18 +88,29 @@ class MockCaregiverRepository implements CaregiverRepository {
   Future<void> revokeTemporaryPermission(String permissionId) async {}
 
   @override
-  Future<Map<String, dynamic>> updatePermissions(String permissionId, Map<String, bool> permissions) async {
+  Future<Map<String, dynamic>> updatePermissions(
+    String permissionId,
+    Map<String, bool> permissions,
+  ) async {
     if (shouldFail) {
-      throw const ApiException(statusCode: 400, message: 'Invalid payload or session expired.');
+      throw const ApiException(
+        statusCode: 400,
+        message: 'Invalid payload or session expired.',
+      );
     }
     return {'id': permissionId, 'permissions': permissions};
   }
 
   @override
-  Future<Map<String, dynamic>> extendAccess(String permissionId, int extensionMinutes) async {
+  Future<Map<String, dynamic>> extendAccess(
+    String permissionId,
+    int extensionMinutes,
+  ) async {
     return {
       'id': permissionId,
-      'expiresAt': DateTime.now().add(Duration(minutes: extensionMinutes)).toIso8601String(),
+      'expiresAt': DateTime.now()
+          .add(Duration(minutes: extensionMinutes))
+          .toIso8601String(),
     };
   }
 
@@ -154,34 +170,40 @@ void main() {
       expect(notifier.state.accessHistory.first.name, 'Uncle David');
     });
 
-    test('Toggle permission updates state and triggers token generation', () async {
-      mockRepo.nextToken = "NEW_PERM_TOKEN";
-      final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
+    test(
+      'Toggle permission updates state and triggers token generation',
+      () async {
+        mockRepo.nextToken = "NEW_PERM_TOKEN";
+        final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
 
-      expect(notifier.state.permissions['custom_music'], isFalse);
+        expect(notifier.state.permissions['custom_music'], isFalse);
 
-      notifier.togglePermission('custom_music');
-      notifier.generateNewQR();
+        notifier.togglePermission('custom_music');
+        notifier.generateNewQR();
 
-      expect(notifier.state.permissions['custom_music'], isTrue);
-      // Wait for async _generateNewQR call
-      await Future.delayed(const Duration(milliseconds: 100));
-      expect(notifier.state.qrToken, 'NEW_PERM_TOKEN');
-    });
+        expect(notifier.state.permissions['custom_music'], isTrue);
+        // Wait for async _generateNewQR call
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(notifier.state.qrToken, 'NEW_PERM_TOKEN');
+      },
+    );
 
-    test('Select duration updates duration label and generates new token', () async {
-      mockRepo.nextToken = "NEW_DURATION_TOKEN";
-      final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
+    test(
+      'Select duration updates duration label and generates new token',
+      () async {
+        mockRepo.nextToken = "NEW_DURATION_TOKEN";
+        final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
 
-      expect(notifier.state.selectedDurationLabel, '30 Mins');
+        expect(notifier.state.selectedDurationLabel, '30 Mins');
 
-      notifier.selectDuration('4 Hours');
-      notifier.generateNewQR();
+        notifier.selectDuration('4 Hours');
+        notifier.generateNewQR();
 
-      expect(notifier.state.selectedDurationLabel, '4 Hours');
-      await Future.delayed(const Duration(milliseconds: 100));
-      expect(notifier.state.qrToken, 'NEW_DURATION_TOKEN');
-    });
+        expect(notifier.state.selectedDurationLabel, '4 Hours');
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(notifier.state.qrToken, 'NEW_DURATION_TOKEN');
+      },
+    );
 
     test('addCaregiverSession adds session and generates token', () async {
       mockRepo.nextToken = "NEW_CAREGIVER_TOKEN";
@@ -233,69 +255,102 @@ void main() {
       expect(notifier.state.accessHistory.first.name, 'Uncle David');
     });
 
-    test('HTTP 409 conflict error is mapped to clean user message and cleared on retry', () async {
-      mockRepo.shouldFail = true;
-      final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
+    test(
+      'HTTP 409 conflict error is mapped to clean user message and cleared on retry',
+      () async {
+        mockRepo.shouldFail = true;
+        final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
 
-      notifier.generateNewQR();
-      await Future.delayed(const Duration(milliseconds: 100));
+        notifier.generateNewQR();
+        await Future.delayed(const Duration(milliseconds: 100));
 
-      expect(notifier.state.qrToken, isEmpty);
-      expect(notifier.state.qrError, contains('An active caregiver already has access'));
-      expect(notifier.state.qrError, isNot(contains('ApiException')));
+        expect(notifier.state.qrToken, isEmpty);
+        expect(
+          notifier.state.qrError,
+          contains('An active caregiver already has access'),
+        );
+        expect(notifier.state.qrError, isNot(contains('ApiException')));
 
-      // Test clearing error on retry
-      mockRepo.shouldFail = false;
-      mockRepo.nextToken = "RETRY_SUCCESS_TOKEN";
+        // Test clearing error on retry
+        mockRepo.shouldFail = false;
+        mockRepo.nextToken = "RETRY_SUCCESS_TOKEN";
 
-      final retryFuture = notifier.retryGenerateQR();
-      // Should immediately clear error while generating
-      expect(notifier.state.qrError, isNull);
-      expect(notifier.state.isGeneratingQR, isTrue);
+        final retryFuture = notifier.retryGenerateQR();
+        // Should immediately clear error while generating
+        expect(notifier.state.qrError, isNull);
+        expect(notifier.state.isGeneratingQR, isTrue);
 
-      await retryFuture;
-      expect(notifier.state.qrToken, "RETRY_SUCCESS_TOKEN");
-      expect(notifier.state.qrError, isNull);
-      expect(notifier.state.isGeneratingQR, isFalse);
-    });
+        await retryFuture;
+        expect(notifier.state.qrToken, "RETRY_SUCCESS_TOKEN");
+        expect(notifier.state.qrError, isNull);
+        expect(notifier.state.isGeneratingQR, isFalse);
+      },
+    );
 
-    test('updateTemporaryPermissions returns true on success and false on failure', () async {
-      final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
+    test(
+      'updateTemporaryPermissions returns true on success and false on failure',
+      () async {
+        final notifier = CaregiverAccessNotifier(caregiverRepo: mockRepo);
 
-      // Successful update returns true
-      mockRepo.shouldFail = false;
-      final success = await notifier.updateTemporaryPermissions(
-        permissionId: 'perm_1',
-        permissions: {'custom_music': true},
-      );
-      expect(success, isTrue);
+        // Successful update returns true
+        mockRepo.shouldFail = false;
+        final success = await notifier.updateTemporaryPermissions(
+          permissionId: 'perm_1',
+          permissions: {'custom_music': true},
+        );
+        expect(success, isTrue);
 
-      // Failed update returns false
-      mockRepo.shouldFail = true;
-      final failure = await notifier.updateTemporaryPermissions(
-        permissionId: 'perm_1',
-        permissions: {'custom_music': false},
-      );
-      expect(failure, isFalse);
-    });
+        // Failed update returns false
+        mockRepo.shouldFail = true;
+        final failure = await notifier.updateTemporaryPermissions(
+          permissionId: 'perm_1',
+          permissions: {'custom_music': false},
+        );
+        expect(failure, isFalse);
+      },
+    );
 
-    test('ApiConfig.sanitizeApiUrl normalizes URLs without duplicate /api or trailing slashes', () {
-      expect(ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000'), 'http://192.168.1.15:3000/api');
-      expect(ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/'), 'http://192.168.1.15:3000/api');
-      expect(ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api'), 'http://192.168.1.15:3000/api');
-      expect(ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api/'), 'http://192.168.1.15:3000/api');
-      expect(ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api/api'), 'http://192.168.1.15:3000/api');
-      expect(ApiConfig.sanitizeApiUrl('192.168.1.15:3000'), 'http://192.168.1.15:3000/api');
-    });
+    test(
+      'ApiConfig.sanitizeApiUrl normalizes URLs without duplicate /api or trailing slashes',
+      () {
+        expect(
+          ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000'),
+          'http://192.168.1.15:3000/api',
+        );
+        expect(
+          ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/'),
+          'http://192.168.1.15:3000/api',
+        );
+        expect(
+          ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api'),
+          'http://192.168.1.15:3000/api',
+        );
+        expect(
+          ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api/'),
+          'http://192.168.1.15:3000/api',
+        );
+        expect(
+          ApiConfig.sanitizeApiUrl('http://192.168.1.15:3000/api/api'),
+          'http://192.168.1.15:3000/api',
+        );
+        expect(
+          ApiConfig.sanitizeApiUrl('192.168.1.15:3000'),
+          'http://192.168.1.15:3000/api',
+        );
+      },
+    );
 
-    test('ApiConfig customBaseUrl takes precedence over environment defaults', () {
-      ApiConfig.setCustomBaseUrl('http://192.168.1.200:3000');
-      expect(ApiConfig.baseUrl, 'http://192.168.1.200:3000/api');
-      expect(ApiConfig.hasExplicitOverride, isTrue);
+    test(
+      'ApiConfig customBaseUrl takes precedence over environment defaults',
+      () {
+        ApiConfig.setCustomBaseUrl('http://192.168.1.200:3000');
+        expect(ApiConfig.baseUrl, 'http://192.168.1.200:3000/api');
+        expect(ApiConfig.hasExplicitOverride, isTrue);
 
-      // Resetting clears custom URL
-      ApiConfig.setCustomBaseUrl(null);
-      expect(ApiConfig.customBaseUrl, isNull);
-    });
+        // Resetting clears custom URL
+        ApiConfig.setCustomBaseUrl(null);
+        expect(ApiConfig.customBaseUrl, isNull);
+      },
+    );
   });
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
 import 'package:maatriva/core/services/providers.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
@@ -35,7 +34,9 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
     super.dispose();
   }
 
-  HealthMetric _findMetric(List<HealthMetric> metrics, String label, {
+  HealthMetric _findMetric(
+    List<HealthMetric> metrics,
+    String label, {
     required IconData defaultIcon,
     required Color defaultColor,
     required Color defaultBgColor,
@@ -62,7 +63,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
     final perms = ref.watch(caregiverPermissionsProvider);
-    final bool permsHealth = !isCaregiver ||
+    final bool permsHealth =
+        !isCaregiver ||
         (perms['health'] == true ||
             perms['health_data'] == true ||
             perms['health_reports'] == true);
@@ -82,7 +84,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
       appBar: const HealthHeader(),
       body: _buildBody(reportState, report),
       // Soft Glow Floating Action Button to Generate a New Report
-      floatingActionButton: reportState.isLoading || reportState.hasInsufficientData
+      floatingActionButton:
+          reportState.isLoading || reportState.hasInsufficientData
           ? null
           : Container(
               margin: const EdgeInsets.only(bottom: 12),
@@ -90,7 +93,7 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.4),
+                    color: AppColors.primary.withValues(alpha: 0.4),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -111,7 +114,11 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                 backgroundColor: AppColors.primary,
                 shape: const CircleBorder(),
                 elevation: 0,
-                child: const Icon(Icons.refresh_rounded, color: Colors.white, size: 28),
+                child: const Icon(
+                  Icons.refresh_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
             ),
       // Integrated Bottom Navigation Bar matching user requirements
@@ -223,7 +230,10 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -243,43 +253,43 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
       report.metrics,
       'Body Temp',
       defaultIcon: Icons.thermostat_outlined,
-      defaultColor: const Color(0xFFFF9800),
-      defaultBgColor: const Color(0xFFFFF3CD),
+      defaultColor: AppColors.terracotta,
+      defaultBgColor: AppColors.blush,
     );
     final heartRate = _findMetric(
       report.metrics,
       'Heart Rate',
       defaultIcon: Icons.favorite_border_rounded,
-      defaultColor: const Color(0xFF8855EC),
-      defaultBgColor: const Color(0xFFF3EDFA),
+      defaultColor: AppColors.statusCritical,
+      defaultBgColor: AppColors.blush,
     );
     final roomTemp = _findMetric(
       report.metrics,
       'Room Temp',
       defaultIcon: Icons.home_outlined,
-      defaultColor: const Color(0xFF2196F3),
-      defaultBgColor: const Color(0xFFE3F2FD),
+      defaultColor: AppColors.honeyGold,
+      defaultBgColor: AppColors.blush,
     );
     final sleepDuration = _findMetric(
       report.metrics,
       'Sleep Duration',
       defaultIcon: Icons.nights_stay_outlined,
-      defaultColor: const Color(0xFF673AB7),
-      defaultBgColor: const Color(0xFFEDE7F6),
+      defaultColor: AppColors.roseClay,
+      defaultBgColor: AppColors.blush,
     );
     final motionActivity = _findMetric(
       report.metrics,
       'Motion Activity',
       defaultIcon: Icons.waves_rounded,
-      defaultColor: const Color(0xFF4CAF50),
-      defaultBgColor: const Color(0xFFE8F5E9),
+      defaultColor: AppColors.statusNormal,
+      defaultBgColor: AppColors.blush,
     );
     final babyPosition = _findMetric(
       report.metrics,
       'Baby Position',
       defaultIcon: Icons.airline_seat_flat_rounded,
-      defaultColor: const Color(0xFF8855EC),
-      defaultBgColor: const Color(0xFFF3EDFA),
+      defaultColor: AppColors.deepPlum,
+      defaultBgColor: AppColors.blush,
     );
 
     return RefreshIndicator(
@@ -294,6 +304,63 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
           children: [
             // Filter Tabs
             const ReportFilterTabs(),
+
+            // Prominent Medical Safety Disclaimer
+            if (report.disclaimer != null && report.disclaimer!.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.blush,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.terracotta.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.medical_information_outlined,
+                        color: AppColors.terracotta,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Medical Disclaimer',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.deepPlum,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              report.disclaimer!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.deepPlum.withValues(
+                                  alpha: 0.85,
+                                ),
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
 
             // Health Score Card
             HealthScoreCard(
@@ -369,9 +436,7 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Expanded(
-                        child: SizedBox(height: 165),
-                      ),
+                      const Expanded(child: SizedBox(height: 165)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -385,7 +450,8 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                     iconBgColor: sleepDuration.iconBgColor,
                     iconColor: sleepDuration.iconColor,
                     badgeText: sleepDuration.badgeText ?? 'GOOD QUALITY',
-                    badgeBgColor: sleepDuration.badgeColor ?? const Color(0xFFE8F5E9),
+                    badgeBgColor:
+                        sleepDuration.badgeColor ?? const Color(0xFFE8F5E9),
                   ),
                   const SizedBox(height: 16),
 
@@ -418,7 +484,9 @@ class _HealthReportsScreenState extends ConsumerState<HealthReportsScreen> {
                             iconBgColor: babyPosition.iconBgColor,
                             iconColor: babyPosition.iconColor,
                             badgeText: babyPosition.badgeText ?? 'SAFE',
-                            badgeBgColor: babyPosition.badgeColor ?? const Color(0xFFE8F5E9),
+                            badgeBgColor:
+                                babyPosition.badgeColor ??
+                                const Color(0xFFE8F5E9),
                           ),
                         ),
                       ),

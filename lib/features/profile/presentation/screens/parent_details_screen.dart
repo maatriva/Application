@@ -91,7 +91,7 @@ class _ParentDetailsScreenState extends ConsumerState<ParentDetailsScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.04),
+                      color: AppColors.primary.withValues(alpha: 0.04),
                       width: 1.5,
                     ),
                     boxShadow: AppColors.softShadow,
@@ -137,7 +137,7 @@ class _ParentDetailsScreenState extends ConsumerState<ParentDetailsScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.04),
+                      color: AppColors.primary.withValues(alpha: 0.04),
                       width: 1.5,
                     ),
                     boxShadow: AppColors.softShadow,

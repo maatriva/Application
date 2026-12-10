@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/providers.dart';
 import '../../../../domain/repositories/device_repository.dart';
@@ -39,14 +39,11 @@ class DeviceState {
 
 class DeviceNotifier extends StateNotifier<DeviceState> {
   final DeviceRepository _deviceRepo;
-  final CacheService _cacheService;
 
   DeviceNotifier({
-    required DeviceRepository deviceRepo,
+    required this._deviceRepo,
     required CacheService cacheService,
-  })  : _deviceRepo = deviceRepo,
-        _cacheService = cacheService,
-        super(_createInitialState(cacheService)) {
+  }) : super(_createInitialState(cacheService)) {
     loadDevices();
   }
 
@@ -56,18 +53,27 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
       final info = ClientDeviceInfo.fromJson(d);
       String description = 'Core IoT peripheral sensor';
       if (info.type == 'Smart Cradle') {
-        description = 'Primary infant containment & sensory suite with automatic rocking.';
+        description =
+            'Primary infant containment & sensory suite with automatic rocking.';
       } else if (info.type == 'ESP32 Controller') {
-        description = 'Core low-latency telemetry processing unit aggregating sensor clusters.';
+        description =
+            'Core low-latency telemetry processing unit aggregating sensor clusters.';
       } else if (info.type == 'Camera') {
-        description = 'Wide-angle 4K infrared night-vision stream with micro-movement analysis.';
+        description =
+            'Wide-angle 4K infrared night-vision stream with micro-movement analysis.';
       }
 
       return DeviceModel(
         id: info.deviceId,
         name: info.deviceName,
         type: info.type,
-        status: info.status == 'online' || info.status == 'ONLINE' || info.status == 'Connected' || info.status == 'PAIRED' ? 'Connected' : 'Offline',
+        status:
+            info.status == 'online' ||
+                info.status == 'ONLINE' ||
+                info.status == 'Connected' ||
+                info.status == 'PAIRED'
+            ? 'Connected'
+            : 'Offline',
         lastSynced: 'Just now',
         firmwareVersion: info.firmwareVersion,
         latestFirmwareVersion: info.firmwareVersion,
@@ -96,23 +102,32 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
     state = state.copyWith(isScanning: true, clearError: true);
     try {
       final clientDevices = await _deviceRepo.getDevices();
-      
+
       // Map domain/data ClientDeviceInfo to presentation DeviceModel
       final mappedDevices = clientDevices.map((d) {
         String description = 'Core IoT peripheral sensor';
         if (d.type == 'Smart Cradle') {
-          description = 'Primary infant containment & sensory suite with automatic rocking.';
+          description =
+              'Primary infant containment & sensory suite with automatic rocking.';
         } else if (d.type == 'ESP32 Controller') {
-          description = 'Core low-latency telemetry processing unit aggregating sensor clusters.';
+          description =
+              'Core low-latency telemetry processing unit aggregating sensor clusters.';
         } else if (d.type == 'Camera') {
-          description = 'Wide-angle 4K infrared night-vision stream with micro-movement analysis.';
+          description =
+              'Wide-angle 4K infrared night-vision stream with micro-movement analysis.';
         }
-        
+
         return DeviceModel(
           id: d.deviceId,
           name: d.deviceName,
           type: d.type,
-          status: d.status == 'online' || d.status == 'ONLINE' || d.status == 'Connected' || d.status == 'PAIRED' ? 'Connected' : 'Offline',
+          status:
+              d.status == 'online' ||
+                  d.status == 'ONLINE' ||
+                  d.status == 'Connected' ||
+                  d.status == 'PAIRED'
+              ? 'Connected'
+              : 'Offline',
           lastSynced: 'Just now',
           firmwareVersion: d.firmwareVersion,
           latestFirmwareVersion: d.firmwareVersion,
@@ -157,7 +172,8 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
     } catch (_) {
       state = state.copyWith(
         isScanning: false,
-        errorMessage: 'Failed to load baby monitor devices. Please check your network and try again.',
+        errorMessage:
+            'Failed to load baby monitor devices. Please check your network and try again.',
       );
     }
   }
@@ -453,10 +469,7 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
       await loadDevices();
       return pairedDevice;
     } catch (e) {
-      state = state.copyWith(
-        isScanning: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isScanning: false, errorMessage: e.toString());
       rethrow;
     }
   }
@@ -467,10 +480,7 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
       await _deviceRepo.renameDevice(deviceId, newName);
       await loadDevices();
     } catch (e) {
-      state = state.copyWith(
-        isScanning: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isScanning: false, errorMessage: e.toString());
       rethrow;
     }
   }
@@ -481,10 +491,7 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
       await _deviceRepo.reassignBaby(deviceId, babyId);
       await loadDevices();
     } catch (e) {
-      state = state.copyWith(
-        isScanning: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isScanning: false, errorMessage: e.toString());
       rethrow;
     }
   }
@@ -495,10 +502,7 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
       await _deviceRepo.unpairDevice(deviceId);
       await loadDevices();
     } catch (e) {
-      state = state.copyWith(
-        isScanning: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isScanning: false, errorMessage: e.toString());
       rethrow;
     }
   }
@@ -509,7 +513,9 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
   }
 }
 
-final deviceProvider = StateNotifierProvider<DeviceNotifier, DeviceState>((ref) {
+final deviceProvider = StateNotifierProvider<DeviceNotifier, DeviceState>((
+  ref,
+) {
   final deviceRepo = ref.watch(deviceRepositoryProvider);
   final cacheService = ref.watch(cacheServiceProvider);
   return DeviceNotifier(deviceRepo: deviceRepo, cacheService: cacheService);

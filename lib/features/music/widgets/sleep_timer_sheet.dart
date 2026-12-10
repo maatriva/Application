@@ -120,7 +120,7 @@ class SleepTimerSheet extends ConsumerWidget {
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: AppColors.divider.withOpacity(0.5),
+                        color: AppColors.divider.withValues(alpha: 0.5),
                       ),
                     ),
                     child: Row(

@@ -1,5 +1,5 @@
 import 'dart:async';
-// ignore: avoid_web_libraries_in_flutter
+// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:html' as html;
 import 'package:flutter/foundation.dart';
 import 'voice_recorder_stub.dart';
@@ -53,7 +53,12 @@ Future<VoiceRecorderResult?> stopVoiceRecording(int durationSecs) async {
           final dataUrl = reader.result as String?;
           _stopStreamTracks();
           if (dataUrl != null && dataUrl.isNotEmpty) {
-            completer.complete(VoiceRecorderResult(dataUrl: dataUrl, durationSeconds: durationSecs));
+            completer.complete(
+              VoiceRecorderResult(
+                dataUrl: dataUrl,
+                durationSeconds: durationSecs,
+              ),
+            );
           } else {
             completer.complete(null);
           }
