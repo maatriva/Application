@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,6 +127,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
               final prefs = ref.read(sharedPreferencesProvider);
               await prefs.remove('custom_base_url');
               ApiConfig.setCustomBaseUrl(null);
+              ref.read(apiClientProvider).setBaseUrl(ApiConfig.baseUrl);
               if (mounted && dialogCtx.mounted) {
                 Navigator.pop(dialogCtx);
                 setState(() {});
@@ -152,6 +153,7 @@ class _JoinSharedBabyScreenState extends ConsumerState<JoinSharedBabyScreen>
                 final prefs = ref.read(sharedPreferencesProvider);
                 await prefs.setString('custom_base_url', newUrl);
                 ApiConfig.setCustomBaseUrl(newUrl);
+                ref.read(apiClientProvider).setBaseUrl(ApiConfig.baseUrl);
                 if (mounted && dialogCtx.mounted) {
                   Navigator.pop(dialogCtx);
                   setState(() {});

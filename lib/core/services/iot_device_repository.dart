@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../shared/enums/sensor_enums.dart';
 import '../../shared/models/sensor_payload.dart';

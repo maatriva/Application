@@ -35,9 +35,10 @@ class AppColors {
   static const Color deepPlum = Color(0xFF3A2F4B);
   static const Color mutedPlum = Color(0xFF6A5A7B);
   static const Color subtlePlum = Color(0xFF8E7E9E);
-  static const Color plumDusk = Color(0xFF3B2A4A);
-  static const Color plumDuskDark = Color(0xFF2A1D36);
-  static const Color plumDuskLight = Color(0xFF48345B);
+  // Remapped to canonical Cream & Warm White website palette to prevent dark plum overrides
+  static const Color plumDusk = warmWhite;
+  static const Color plumDuskDark = cream;
+  static const Color plumDuskLight = blush;
 
   // High-Contrast Button & Interactive Label Tokens (WCAG AA Compliant)
   static const Color buttonTextLight = Color(0xFF261A32);
@@ -101,61 +102,43 @@ class AppColors {
   // --- 3. WARM PLUM-TINTED CLAY SHADOWS (No Cold Gray) ---
   static List<BoxShadow> softShadow = [
     BoxShadow(
-      color: const Color(0xFF3A2F4B).withValues(alpha: 0.08),
-      blurRadius: 18,
+      color: const Color(0xFF3A2F4B).withValues(alpha: 0.06),
+      blurRadius: 14,
       spreadRadius: 0,
-      offset: const Offset(0, 6),
+      offset: const Offset(0, 4),
     ),
     BoxShadow(
-      color: const Color(0xFF3A2F4B).withValues(alpha: 0.03),
-      blurRadius: 8,
+      color: const Color(0xFF3A2F4B).withValues(alpha: 0.02),
+      blurRadius: 6,
       spreadRadius: 0,
-      offset: const Offset(0, 2),
+      offset: const Offset(0, 1),
     ),
   ];
 
   static List<BoxShadow> clayShadow = [
     BoxShadow(
-      color: const Color(0xFFFFFCF8).withValues(alpha: 0.95),
-      blurRadius: 12,
-      spreadRadius: -2,
-      offset: const Offset(-5, -5),
-    ),
-    BoxShadow(
-      color: const Color(0xFF3A2F4B).withValues(alpha: 0.08),
-      blurRadius: 18,
+      color: const Color(0xFF3A2F4B).withValues(alpha: 0.06),
+      blurRadius: 14,
       spreadRadius: 0,
-      offset: const Offset(5, 9),
+      offset: const Offset(0, 4),
     ),
   ];
 
   static List<BoxShadow> clayHeroShadow = [
     BoxShadow(
-      color: const Color(0xFFFFFCF8).withValues(alpha: 0.9),
-      blurRadius: 16,
-      spreadRadius: -3,
-      offset: const Offset(-6, -6),
-    ),
-    BoxShadow(
-      color: const Color(0xFFD9825F).withValues(alpha: 0.18),
-      blurRadius: 24,
+      color: const Color(0xFFD9825F).withValues(alpha: 0.14),
+      blurRadius: 20,
       spreadRadius: 0,
-      offset: const Offset(6, 12),
+      offset: const Offset(0, 8),
     ),
   ];
 
   static List<BoxShadow> predictiveClayShadow = [
     BoxShadow(
-      color: const Color(0xFFFFFCF8).withValues(alpha: 0.9),
-      blurRadius: 14,
-      spreadRadius: -2,
-      offset: const Offset(-4, -4),
-    ),
-    BoxShadow(
-      color: const Color(0xFF3A2F4B).withValues(alpha: 0.07),
-      blurRadius: 18,
+      color: const Color(0xFF3A2F4B).withValues(alpha: 0.05),
+      blurRadius: 12,
       spreadRadius: 0,
-      offset: const Offset(4, 8),
+      offset: const Offset(0, 4),
     ),
   ];
 

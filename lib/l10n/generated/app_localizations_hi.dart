@@ -145,7 +145,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get relationshipLabel => 'शिशु से संबंध';
 
   @override
-  String get relationshipMother => 'माता';
+  String get relationshipMother => 'मुख्य अभिभावक';
 
   @override
   String get relationshipFather => 'पिता';
@@ -176,7 +176,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loginTitle => 'पुनः स्वागत है';
 
   @override
-  String get loginSubtitle => 'अपनी शांत और सुरक्षित नर्सरी में प्रवेश करें';
+  String get loginSubtitle => 'आपके शिशु की देखभाल और सुकून, एक ही स्थान पर।';
 
   @override
   String get registerTitle => 'मातृवा यात्रा आरंभ करें';
@@ -188,7 +188,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get emailLabel => 'ईमेल पता';
 
   @override
-  String get emailHint => 'mother@maatriva.com';
+  String get emailHint => 'parent@maatriva.com';
 
   @override
   String get passwordLabel => 'पासवर्ड';

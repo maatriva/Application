@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -232,40 +233,49 @@ class AiMonitoringScreen extends ConsumerWidget {
     final dashboardState = ref.watch(dashboardProvider);
     final features = _buildFeaturesWithLiveTelemetry(dashboardState);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallPhone = screenWidth < 360;
-    final gridChildAspectRatio = isSmallPhone ? 1.15 : 1.25;
+    final gridChildAspectRatio = isSmallPhone ? 1.45 : 1.55;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Row(
           children: [
             const Icon(
               Icons.auto_awesome_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.terracotta,
               size: 22,
             ),
             const SizedBox(width: 8),
             Text(
-              'AI Monitoring',
+              'AI Health Insights',
               style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold,
-                color: AppColors.navyDeep,
+                color: isDark ? AppColors.cream : AppColors.deepPlum,
                 fontSize: 20.sp,
               ),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'AI Assistant Chat',
+            icon: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: AppColors.terracotta,
+            ),
+            onPressed: () => context.push('/ai-assistant'),
+          ),
           if (!isCaregiver)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.help_outline_rounded,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.cream : AppColors.textSecondary,
               ),
               onPressed: () => context.push('/ai-subscription'),
             ),
@@ -278,7 +288,7 @@ class AiMonitoringScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!isCaregiver)
+              if (kDebugMode && !isCaregiver)
                 Container(
                   margin: EdgeInsets.only(bottom: 12.h),
                   padding: EdgeInsets.symmetric(
@@ -341,7 +351,7 @@ class AiMonitoringScreen extends ConsumerWidget {
                 ),
 
               // 1. AI STATUS SUMMARY CARD
-              _buildUltraSmallAiStatusCard(context),
+              _buildUltraSmallAiStatusCard(context, dashboardState),
 
               SizedBox(height: 24.h),
 
@@ -381,7 +391,23 @@ class AiMonitoringScreen extends ConsumerWidget {
   }
 
   /// AI STATUS SUMMARY CARD
-  Widget _buildUltraSmallAiStatusCard(BuildContext context) {
+  Widget _buildUltraSmallAiStatusCard(BuildContext context, DashboardState dashboardState) {
+    final device = dashboardState.device;
+    final isOffline = device == null ||
+        (device.status != 'online' &&
+            device.status != 'ONLINE' &&
+            device.status != 'Connected' &&
+            device.status != 'PAIRED');
+
+    final statusText = isOffline ? 'Standby' : 'Active';
+    final statusColor = isOffline ? AppColors.statusCaution : AppColors.statusNormal;
+    final statusBg = isOffline ? AppColors.blush : const Color(0xFFE8F5E9);
+    final summaryMessage = isOffline
+        ? 'Awaiting live nursery telemetry stream'
+        : 'Posture, acoustic crying and vitals monitored';
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return ClayContainer(
       borderRadius: 18,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -390,12 +416,12 @@ class AiMonitoringScreen extends ConsumerWidget {
           Container(
             padding: EdgeInsets.all(8.r),
             decoration: BoxDecoration(
-              color: AppColors.royalBlue.withValues(alpha: 0.1),
+              color: AppColors.terracotta.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.auto_awesome_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.terracotta,
               size: 20.r,
             ),
           ),
@@ -407,11 +433,11 @@ class AiMonitoringScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Text(
-                      '✨ AI Status',
+                      'AI Nursery Engine',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: isDark ? AppColors.cream.withValues(alpha: 0.7) : AppColors.textSecondary,
                       ),
                     ),
                     SizedBox(width: 8.w),
@@ -421,15 +447,15 @@ class AiMonitoringScreen extends ConsumerWidget {
                         vertical: 2.h,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
+                        color: statusBg,
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Text(
-                        '92 • Stable',
+                        statusText,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF2E7D32),
+                          color: statusColor,
                         ),
                       ),
                     ),
@@ -437,11 +463,11 @@ class AiMonitoringScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'No major concerns detected',
+                  summaryMessage,
                   style: GoogleFonts.outfit(
-                    fontSize: 14.sp,
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.navyDeep,
+                    color: isDark ? AppColors.cream : AppColors.deepPlum,
                   ),
                 ),
               ],

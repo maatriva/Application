@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -211,11 +211,11 @@ class _CaretakerManagementScreenState
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: AppColors.plumShadow,
                         blurRadius: 16,
-                        offset: const Offset(0, 6),
+                        offset: Offset(0, 6),
                       ),
                     ],
                     border: Border.all(
@@ -474,7 +474,6 @@ class _CaretakerManagementScreenState
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () => _showExtendBottomSheet(
-                            context,
                             notifier,
                             session,
                           ),
@@ -538,11 +537,11 @@ class _CaretakerManagementScreenState
                       border: Border.all(
                         color: AppColors.roseClay.withValues(alpha: 0.3),
                       ),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: AppColors.plumShadow,
                           blurRadius: 8,
-                          offset: const Offset(0, 3),
+                          offset: Offset(0, 3),
                         ),
                       ],
                     ),
@@ -611,7 +610,7 @@ class _CaretakerManagementScreenState
                                             '✓ Permissions updated',
                                           ),
                                           backgroundColor: AppColors.statusNormal,
-                                          duration: const Duration(seconds: 2),
+                                          duration: Duration(seconds: 2),
                                         ),
                                       );
                                     } else {
@@ -713,7 +712,6 @@ class _CaretakerManagementScreenState
 
   /// Extend Access Modal Bottom Sheet using Flip Clock
   void _showExtendBottomSheet(
-    BuildContext context,
     CaregiverAccessNotifier notifier,
     ActiveSession session,
   ) {

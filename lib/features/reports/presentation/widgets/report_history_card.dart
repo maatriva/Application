@@ -22,11 +22,11 @@ class ReportHistoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 16,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
         ],
         border: Border.all(

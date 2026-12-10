@@ -1,4 +1,4 @@
-library clay;
+﻿library clay;
 
 export 'clay_card.dart';
 export 'clay_button.dart';

@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import '../../core/config/api_config.dart';
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_client.dart';
@@ -315,6 +315,8 @@ class CaregiverRepositoryImpl implements CaregiverRepository {
       expiresInMinutes = 10080; // Hard maximum 7 days
     }
 
+    final normalizedPermissions = _normalizeOutgoingPermissions(permissions);
+
     final response = await _apiClient.post(
       '/caregivers/grant-temporary',
       body: {
@@ -322,7 +324,7 @@ class CaregiverRepositoryImpl implements CaregiverRepository {
         'caregiverEmail': email == '*' ? null : email,
         'permission': role ?? 'LIVE_MONITOR_ONLY',
         'durationMinutes': expiresInMinutes,
-        'permissions': permissions,
+        'permissions': normalizedPermissions,
       },
       requireAuth: true,
     );
@@ -449,12 +451,60 @@ class CaregiverRepositoryImpl implements CaregiverRepository {
     );
   }
 
+  Map<String, bool> _normalizeOutgoingPermissions(
+    Map<String, bool> permissions,
+  ) {
+    final normalized = Map<String, bool>.from(permissions);
+    if (permissions.containsKey('live_video') ||
+        permissions.containsKey('camera_snapshot')) {
+      final cam =
+          permissions['live_video'] ?? permissions['camera_snapshot'] ?? false;
+      normalized['live_video'] = cam;
+      normalized['camera_snapshot'] = cam;
+    }
+    if (permissions.containsKey('health') ||
+        permissions.containsKey('health_data')) {
+      final health =
+          permissions['health'] ?? permissions['health_data'] ?? true;
+      normalized['health'] = health;
+      normalized['health_data'] = health;
+    }
+    if (permissions.containsKey('ai_monitoring') ||
+        permissions.containsKey('ai_assistant')) {
+      final ai =
+          permissions['ai_monitoring'] ?? permissions['ai_assistant'] ?? true;
+      normalized['ai_monitoring'] = ai;
+      normalized['ai_assistant'] = ai;
+    }
+    if (permissions.containsKey('real_time_alerts') ||
+        permissions.containsKey('emergency_alerts')) {
+      final alerts = permissions['real_time_alerts'] ??
+          permissions['emergency_alerts'] ??
+          true;
+      normalized['real_time_alerts'] = alerts;
+      normalized['emergency_alerts'] = alerts;
+    }
+    if (permissions.containsKey('custom_parent_folder') ||
+        permissions.containsKey('custom_music')) {
+      final music = permissions['custom_parent_folder'] ??
+          permissions['custom_music'] ??
+          false;
+      normalized['custom_parent_folder'] = music;
+      normalized['custom_music'] = music;
+    }
+    return normalized;
+  }
+
   @override
   Future<Map<String, dynamic>> updatePermissions(
     String permissionId,
     Map<String, bool> permissions,
   ) async {
-    final payload = {'permissionId': permissionId, 'permissions': permissions};
+    final normalizedPermissions = _normalizeOutgoingPermissions(permissions);
+    final payload = {
+      'permissionId': permissionId,
+      'permissions': normalizedPermissions,
+    };
 
     final primaryRoute =
         '/caregivers/temporary-permission/$permissionId/permissions';

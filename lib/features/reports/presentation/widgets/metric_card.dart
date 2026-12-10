@@ -34,16 +34,16 @@ class MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 16,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 6,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
         border: Border.all(
@@ -298,16 +298,16 @@ class BabyPositionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 16,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 6,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
         border: Border.all(

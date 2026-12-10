@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/clay_theme.dart';
 
@@ -36,18 +36,10 @@ class ClayMaterial {
     return [
       BoxShadow(
         color: isDark
-            ? const Color(0xFF191122).withValues(alpha: 0.7)
-            : const Color(0xFF3A2F4B).withValues(alpha: 0.08),
-        offset: const Offset(0, 8),
-        blurRadius: 18,
-        spreadRadius: 0,
-      ),
-      BoxShadow(
-        color: isDark
-            ? const Color(0xFF5A4470).withValues(alpha: 0.3)
-            : const Color(0xFFFFFCF8).withValues(alpha: 0.95),
-        offset: const Offset(-2, -3),
-        blurRadius: 8,
+            ? const Color(0xFF191122).withValues(alpha: 0.5)
+            : const Color(0xFF3A2F4B).withValues(alpha: 0.06),
+        offset: const Offset(0, 4),
+        blurRadius: 14,
         spreadRadius: 0,
       ),
     ];
@@ -173,22 +165,22 @@ class _ClayMaterialSurfaceState extends State<ClayMaterialSurface> {
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: Stack(
           children: [
-            // Layer 2: Top-left inner highlight (approx 55% white opacity)
+            // Layer 2: Top-left subtle highlight
             if (widget.showHighlight)
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                height: 2.0,
+                height: 1.5,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Colors.white.withValues(alpha: 0.1),
-                        Colors.white.withValues(alpha: 0.55),
-                        Colors.white.withValues(alpha: 0.1),
+                        Colors.white.withValues(alpha: 0.0),
+                        Colors.white.withValues(alpha: 0.15),
+                        Colors.white.withValues(alpha: 0.0),
                       ],
                     ),
                   ),

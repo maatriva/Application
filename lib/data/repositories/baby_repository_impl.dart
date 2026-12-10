@@ -1,6 +1,7 @@
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/cache_service.dart';
+import '../../core/utils/app_log.dart';
 import '../../domain/repositories/baby_repository.dart';
 import '../../shared/models/baby_profile.dart';
 
@@ -46,7 +47,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.createBaby error: $e');
+      AppLog.e('createBaby error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',
@@ -78,7 +79,7 @@ class BabyRepositoryImpl implements BabyRepository {
       }
       return babies;
     } catch (e) {
-      print('BabyRepositoryImpl.getBabies error: $e');
+      AppLog.e('getBabies error', error: e, tag: 'BabyRepository');
       if (_cacheService != null) {
         final cachedMap = _cacheService.getCachedSelectedBaby();
         if (cachedMap != null) {
@@ -99,7 +100,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.getBabyById error: $e');
+      AppLog.e('getBabyById error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',
@@ -138,7 +139,7 @@ class BabyRepositoryImpl implements BabyRepository {
     } on ApiException {
       rethrow;
     } catch (e) {
-      print('BabyRepositoryImpl.updateBaby error: $e');
+      AppLog.e('updateBaby error', error: e, tag: 'BabyRepository');
       throw const ApiException(
         statusCode: 0,
         message: 'No internet connection or server unreachable.',

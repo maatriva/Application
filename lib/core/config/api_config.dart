@@ -41,7 +41,7 @@ class ApiConfig {
   );
 
   static const String devWebBaseUrl = 'http://localhost:3000/api';
-  static const String devAndroidEmulatorBaseUrl = 'http://10.0.2.2:3000/api';
+  static const String devAndroidEmulatorBaseUrl = 'http://172.20.144.1:3000/api';
   static const String stagingBaseUrl = 'https://staging-api.maatriva.cloud/api';
   static const String prodBaseUrl = 'https://maatriva-api.onrender.com/api';
 

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +32,7 @@ class CaregiverStatusCard extends StatefulWidget {
 
 class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
   Timer? _timer;
+  bool _hasTriggeredExpired = false;
 
   @override
   void initState() {
@@ -40,6 +41,14 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
       });
+    }
+  }
+
+  @override
+  void didUpdateWidget(CaregiverStatusCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expiresAt != oldWidget.expiresAt) {
+      _hasTriggeredExpired = false;
     }
   }
 
@@ -54,9 +63,12 @@ class _CaregiverStatusCardState extends State<CaregiverStatusCard> {
     final now = DateTime.now();
     final diff = widget.expiresAt!.difference(now);
     if (diff.isNegative) {
-      if (widget.onLogoutExpired != null) {
+      if (widget.onLogoutExpired != null && !_hasTriggeredExpired) {
+        _hasTriggeredExpired = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          widget.onLogoutExpired!();
+          if (mounted) {
+            widget.onLogoutExpired?.call();
+          }
         });
       }
       return '00h 00m 00s (Expired)';

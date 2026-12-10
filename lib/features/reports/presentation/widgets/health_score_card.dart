@@ -66,17 +66,17 @@ class _HealthScoreCardState extends State<HealthScoreCard>
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(32),
-        boxShadow: [
+        boxShadow: const [
           // Elegant claymorphic shadow design
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 24,
-            offset: const Offset(0, 16),
+            offset: Offset(0, 16),
           ),
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
         border: Border.all(

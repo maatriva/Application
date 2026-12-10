@@ -22,6 +22,9 @@ class ProfileScreen extends ConsumerWidget {
     final deviceState = ref.watch(deviceProvider);
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
+    final hasActiveCaregiverPerm =
+        authSession?.hasActiveCaregiverPermission ?? false;
+    final isRestrictedCaregiver = isCaregiver && !hasActiveCaregiverPerm;
     final isSubscribed = ref.watch(aiSubscriptionProvider).isSubscribed;
     final isParentSubscribed = !isCaregiver && isSubscribed;
 
@@ -30,19 +33,21 @@ class ProfileScreen extends ConsumerWidget {
         .where((d) => d.type.toLowerCase() == 'smart cradle')
         .toList();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
         ),
         title: Text(
-          'Caregiver Profile',
+          isCaregiver ? 'Caregiver Profile' : 'Parent Profile',
           style: GoogleFonts.outfit(
-            color: AppColors.textPrimary,
+            color: isDark ? AppColors.cream : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 20.sp,
           ),
@@ -71,13 +76,15 @@ class ProfileScreen extends ConsumerWidget {
               _buildCaregiverDetailsCard(context, profile, isParentSubscribed),
               SizedBox(height: 16.h),
 
-              // 2. Registered Babies Section
-              _buildRegisteredBabiesCard(context, ref),
-              SizedBox(height: 16.h),
+              if (!isRestrictedCaregiver) ...[
+                // 2. Registered Babies Section
+                _buildRegisteredBabiesCard(context, ref),
+                SizedBox(height: 16.h),
 
-              // 3. Smart Cradle Section
-              _buildSmartCradleCard(context, smartCradles),
-              SizedBox(height: 16.h),
+                // 3. Smart Cradle Section
+                _buildSmartCradleCard(context, smartCradles),
+                SizedBox(height: 16.h),
+              ],
 
               // 4. App Info & Sign Out
               _buildAppInfoAndSignOutCard(context, ref),
@@ -86,7 +93,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
       ),
-      bottomNavigationBar: const BottomNavigation(currentIndex: -1),
+      bottomNavigationBar: const BottomNavigation(currentIndex: 4),
     );
   }
 
@@ -594,7 +601,7 @@ class ProfileScreen extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             leading: Container(
               padding: EdgeInsets.all(8.r),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.blush,
                 shape: BoxShape.circle,
               ),

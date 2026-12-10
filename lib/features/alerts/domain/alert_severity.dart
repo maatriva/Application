@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../../core/theme/clay_theme.dart';
 import '../../../../shared/models/alert_payload.dart';
 
-/// 4-tier mother-friendly alert severity ladder.
+/// 4-tier parent-friendly alert severity ladder.
 /// Never rely on color alone: each level provides a clear semantic label and distinctive icon.
 enum AlertSeverityLevel {
   info,

@@ -81,12 +81,15 @@ class _ClayContainerState extends State<ClayContainer>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveBgColor = (widget.color == Colors.white)
+        ? (isDark ? AppColors.plumDusk : AppColors.warmWhite)
+        : widget.color;
     final effectiveShadows = widget.shadows ?? AppColors.clayShadow;
     final effectiveBorder =
         widget.border ??
         Border.all(
-          color: (isDark ? AppColors.plumDuskLight : AppColors.roseClay)
-              .withValues(alpha: 0.3),
+          color: (isDark ? AppColors.plumDuskLight : AppColors.blush)
+              .withValues(alpha: 0.8),
           width: 1.2,
         );
 
@@ -104,7 +107,7 @@ class _ClayContainerState extends State<ClayContainer>
         margin: widget.margin,
         padding: widget.padding ?? const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: widget.gradient == null ? widget.color : null,
+          color: widget.gradient == null ? effectiveBgColor : null,
           gradient: widget.gradient,
           borderRadius: BorderRadius.circular(widget.borderRadius),
           border: effectiveBorder,

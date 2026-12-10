@@ -103,11 +103,11 @@ class CaretakerAccessRestrictedWidget extends StatelessWidget {
                           : AppColors.roseClay.withValues(alpha: 0.3)),
                   width: 1.5,
                 ),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: AppColors.plumShadow,
                     blurRadius: 24,
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                   ),
                 ],
               ),

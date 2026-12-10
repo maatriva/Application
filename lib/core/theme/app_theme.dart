@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'clay_theme.dart';
 import 'clay_typography.dart';
 import '../../shared/widgets/clay/clay_page_transitions.dart';
@@ -22,7 +22,7 @@ class AppTheme {
       extensions: [clay],
       colorScheme: ColorScheme.light(
         primary: clay.primary, // Terracotta #D9825F
-        onPrimary: clay.onPrimary, // Deep plum-cocoa #3A2F4B
+        onPrimary: Colors.white, // Crisp white matching website buttons
         secondary: clay.secondary, // Rose clay #F2B8A8
         onSecondary: clay.onSecondary,
         tertiary: clay.moonGold, // Honey gold #F0C675
@@ -80,76 +80,6 @@ class AppTheme {
     );
   }
 
-  /// Dark: Moonlit Nursery Theme
-  static ThemeData get darkTheme {
-    final clay = ClayTheme.darkMoonlitNursery;
-    final textTheme = ClayTypography.darkTextTheme(
-      clay.textPrimary,
-      clay.textSecondary,
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF2A1D36), // Deep Plum Dusk scaffold
-      extensions: [clay],
-      colorScheme: ColorScheme.dark(
-        primary: clay.primary, // Softened Terracotta #E29474
-        onPrimary: clay.onPrimary, // Deep Plum #2A1D36
-        secondary: clay.secondary, // Softened Rose clay #D99F90
-        onSecondary: clay.onSecondary,
-        tertiary: clay.moonGold, // Softened Honey gold #E5BC68
-        onTertiary: clay.onPrimary,
-        surface: clay.surface, // Plum dusk surface #3B2A4A
-        onSurface: clay.textPrimary, // Cream #FFF6EE (never pure white!)
-        surfaceContainerHighest: clay.surfaceAlt, // Lighter plum dusk #48345B
-        outline: clay.borderSubtle, // Cream at 12%
-        error: clay.danger, // Coral-red #FF7E7E
-        onError: const Color(0xFF2A1D36),
-      ),
-      textTheme: textTheme,
-      cardTheme: CardThemeData(
-        color: clay.cardBackground,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ClayGeometry.cardRadius),
-          side: BorderSide(color: clay.borderSubtle, width: 1),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: clay.primary,
-          foregroundColor: clay.onPrimary,
-          elevation: 0,
-          minimumSize: const Size(
-            ClayGeometry.minTouchTarget,
-            ClayGeometry.minTouchTarget,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(ClayGeometry.buttonRadius),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: ClayTypography.labelLarge(color: clay.onPrimary),
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(ClayGeometry.sheetRadius),
-          ),
-        ),
-      ),
-      chipTheme: ChipThemeData(
-        shape: const StadiumBorder(),
-        backgroundColor: clay.surfaceAlt,
-        labelStyle: ClayTypography.labelMedium(color: clay.textPrimary),
-      ),
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: ClayPageTransitionBuilder(),
-          TargetPlatform.iOS: ClayPageTransitionBuilder(),
-        },
-      ),
-    );
-  }
+  /// Dark Theme: Enforces the canonical Cream Dawn Clay website palette across all pages
+  static ThemeData get darkTheme => lightTheme;
 }

@@ -20,16 +20,35 @@ export const generalApiLimiter = rateLimit({
 
 /**
  * Strict Authentication Rate Limiter
- * Applied to /auth/login, /auth/register, /auth/refresh to prevent credential stuffing and brute-force attacks.
+ * Counts failed attempts only (skipSuccessfulRequests: true) so multi-device
+ * development/shared networks do not get locked out by valid logins.
  */
 export const authLimiter = rateLimit({
   windowMs: env.AUTH_RATE_LIMIT_WINDOW_MS,
   max: env.AUTH_RATE_LIMIT_MAX,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
     message: 'Too many authentication attempts. Please try again later.',
+  },
+  statusCode: 429,
+});
+
+/**
+ * Dedicated Token Refresh Rate Limiter
+ * Keeps automatic JWT refreshes isolated from the failed-login brute-force budget.
+ */
+export const refreshLimiter = rateLimit({
+  windowMs: env.AUTH_RATE_LIMIT_WINDOW_MS,
+  max: Math.max(env.AUTH_RATE_LIMIT_MAX * 8, 120),
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many session refresh attempts. Please try again later.',
   },
   statusCode: 429,
 });

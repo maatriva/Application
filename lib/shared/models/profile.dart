@@ -118,7 +118,7 @@ class ProfileState extends Equatable {
   final String parentEmail;
   final String parentPhone;
   final String parentAvatar;
-  final String relationship; // Mother, Father, Guardian, Other
+  final String relationship; // Parent, Guardian, Other
 
   final String partnerName;
   final String partnerPhone;

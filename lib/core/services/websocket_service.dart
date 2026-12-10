@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:http/http.dart' as http;
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
+import '../network/api_client.dart';
 import '../storage/secure_storage_service.dart';
 import '../config/app_config.dart';
 import '../utils/app_log.dart';
@@ -21,7 +21,7 @@ enum WsConnectionState {
 class WebSocketService with WidgetsBindingObserver {
   final String wsBaseUrl;
   final SecureStorageService _secureStorage;
-  IO.Socket? _socket;
+  io.Socket? _socket;
 
   // Stream controllers to publish telemetry
   final StreamController<Map<String, dynamic>> _telemetryController =
@@ -53,7 +53,7 @@ class WebSocketService with WidgetsBindingObserver {
   WsConnectionState _currentState = WsConnectionState.disconnected;
   String? _selectedBabyId;
   bool _isConnecting = false;
-  bool _isRefreshing = false;
+  int _authRetryCount = 0;
   VoidCallback? onSessionExpired;
   VoidCallback? onAppResumed;
 
@@ -147,54 +147,20 @@ class WebSocketService with WidgetsBindingObserver {
   }
 
   Future<String?> _forceRefreshToken(String targetUrl) async {
-    if (_isRefreshing) {
-      _log('Token refresh already in progress, returning stored token');
-      return await _secureStorage.getAccessToken();
-    }
-    _isRefreshing = true;
-    debugPrint('[Auth] Refreshing access token via /auth/refresh...');
-
-    try {
-      final refreshToken = await _secureStorage.getRefreshToken();
-      if (refreshToken == null || refreshToken.isEmpty) {
-        throw Exception('Refresh token missing');
+    debugPrint('[Auth] Refreshing access token via shared single-flight refresh...');
+    final newAccessToken =
+        await RefreshTokenInterceptor.performSingleFlightRefresh(
+      secureStorage: _secureStorage,
+      apiBaseUrl: targetUrl,
+    );
+    if (newAccessToken == null || newAccessToken.isEmpty) {
+      final remainingRefresh = await _secureStorage.getRefreshToken();
+      if (remainingRefresh == null || remainingRefresh.isEmpty) {
+        onSessionExpired?.call();
       }
-
-      final response = await http.post(
-        Uri.parse('$targetUrl/auth/refresh'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'refreshToken': refreshToken}),
-      );
-
-      final resJson = jsonDecode(response.body);
-      if (response.statusCode != 200 || resJson['success'] != true) {
-        throw Exception(
-          resJson['message'] ??
-              'Refresh request failed with status ${response.statusCode}',
-        );
-      }
-
-      final newAccessToken = resJson['data']['accessToken'] as String;
-      final userId = await _secureStorage.getUserId() ?? '';
-      final userRole = await _secureStorage.getUserRole() ?? 'PARENT';
-
-      await _secureStorage.saveSession(
-        accessToken: newAccessToken,
-        refreshToken: refreshToken,
-        userId: userId,
-        userRole: userRole,
-      );
-
-      debugPrint('[Auth] Token refresh successful. New token saved.');
-      _isRefreshing = false;
-      return newAccessToken;
-    } catch (e) {
-      debugPrint('[Auth] Token refresh failed: $e');
-      _isRefreshing = false;
-      await _secureStorage.clearSession();
-      onSessionExpired?.call();
       return null;
     }
+    return newAccessToken;
   }
 
   /// Establishes the Socket.IO connection with authentication token parameters.
@@ -239,13 +205,14 @@ class WebSocketService with WidgetsBindingObserver {
         cleanUrl = cleanUrl.replaceFirst('wss://', 'https://');
       }
 
-      _socket = IO.io(
+      _socket = io.io(
         cleanUrl,
-        IO.OptionBuilder()
+        io.OptionBuilder()
             .setTransports(
               kIsWeb ? ['polling', 'websocket'] : ['websocket', 'polling'],
             )
             .setAuth(authPayload)
+            .enableForceNew()
             .disableAutoConnect()
             .enableReconnection()
             .setReconnectionDelay(1000)
@@ -257,6 +224,7 @@ class WebSocketService with WidgetsBindingObserver {
       // Connection event handlers
       _socket!.onConnect((_) {
         _isConnecting = false;
+        _authRetryCount = 0;
         _log('Socket Connected');
         _log('JWT Authentication Success');
         debugPrint('[Socket.IO] Authentication successful');
@@ -288,9 +256,19 @@ class WebSocketService with WidgetsBindingObserver {
           );
           await disconnect();
 
-          final currentToken = await _secureStorage.getAccessToken();
+          if (_authRetryCount >= 3) {
+            debugPrint(
+              '[Socket.IO] Exceeded max auth reconnect attempts ($_authRetryCount). Stopping reconnect loop.',
+            );
+            _updateState(WsConnectionState.error);
+            return;
+          }
+          _authRetryCount++;
+
           final refreshedToken = await _forceRefreshToken(targetUrl);
-          if (refreshedToken != null && refreshedToken != currentToken) {
+          if (refreshedToken != null &&
+              refreshedToken.isNotEmpty &&
+              refreshedToken != token) {
             debugPrint(
               '[Socket.IO] Re-connecting with newly refreshed JWT token...',
             );
@@ -548,10 +526,13 @@ class WebSocketService with WidgetsBindingObserver {
 
   /// Emits an event to the Socket.IO server.
   void emit(String event, [dynamic data]) {
+    final isTeardownEvent = event == 'leave-room' || event == 'webrtc:leave';
     if (_socket != null) {
       if (_socket!.connected) {
         _log('Emitting event: $event');
         _socket!.emit(event, data);
+      } else if (isTeardownEvent) {
+        _log('Skipping $event: socket not connected.');
       } else {
         _secureStorage.getAccessToken().then((token) {
           if (token != null && token.isNotEmpty) {
@@ -569,6 +550,8 @@ class WebSocketService with WidgetsBindingObserver {
           }
         });
       }
+    } else if (isTeardownEvent) {
+      _log('Skipping $event: socket is already disconnected.');
     } else {
       _secureStorage.getAccessToken().then((token) {
         if (token != null && token.isNotEmpty) {

@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @relationshipMother.
   ///
   /// In en, this message translates to:
-  /// **'Mother'**
+  /// **'Parent'**
   String get relationshipMother;
 
   /// No description provided for @relationshipFather.
@@ -413,13 +413,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome Back, Mother'**
+  /// **'Welcome Back'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Step into your peaceful nursery haven'**
+  /// **'Your baby\'s comfort and care, all in one place.'**
   String get loginSubtitle;
 
   /// No description provided for @registerTitle.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailHint.
   ///
   /// In en, this message translates to:
-  /// **'mother@maatriva.com'**
+  /// **'parent@maatriva.com'**
   String get emailHint;
 
   /// No description provided for @passwordLabel.
@@ -479,13 +479,13 @@ abstract class AppLocalizations {
   /// No description provided for @signInButton.
   ///
   /// In en, this message translates to:
-  /// **'Sign In to Nursery'**
+  /// **'Sign In'**
   String get signInButton;
 
   /// No description provided for @signUpButton.
   ///
   /// In en, this message translates to:
-  /// **'Create Parent Account'**
+  /// **'Create Account'**
   String get signUpButton;
 
   /// No description provided for @dontHaveAccount.

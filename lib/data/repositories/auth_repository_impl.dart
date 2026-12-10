@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_client.dart';

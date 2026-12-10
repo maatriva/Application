@@ -145,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relationshipLabel => 'Relationship to Baby';
 
   @override
-  String get relationshipMother => 'Mother';
+  String get relationshipMother => 'Parent';
 
   @override
   String get relationshipFather => 'Father';
@@ -173,10 +173,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipForNow => 'Skip for now';
 
   @override
-  String get loginTitle => 'Welcome Back, Mother';
+  String get loginTitle => 'Welcome Back';
 
   @override
-  String get loginSubtitle => 'Step into your peaceful nursery haven';
+  String get loginSubtitle =>
+      'Your baby\'s comfort and care, all in one place.';
 
   @override
   String get registerTitle => 'Begin Your Nursery Journey';
@@ -189,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailLabel => 'Email Address';
 
   @override
-  String get emailHint => 'mother@maatriva.com';
+  String get emailHint => 'parent@maatriva.com';
 
   @override
   String get passwordLabel => 'Password';
@@ -207,10 +208,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPassword => 'Forgot password?';
 
   @override
-  String get signInButton => 'Sign In to Nursery';
+  String get signInButton => 'Sign In';
 
   @override
-  String get signUpButton => 'Create Parent Account';
+  String get signUpButton => 'Create Account';
 
   @override
   String get dontHaveAccount => 'Don\'t have an account?';

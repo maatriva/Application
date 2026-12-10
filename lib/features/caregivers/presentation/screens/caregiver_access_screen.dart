@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -86,7 +86,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
     );
   }
 
-  void _confirmRevoke(BuildContext context, ActiveSession session) {
+  void _confirmRevoke(ActiveSession session) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -714,7 +714,7 @@ class _CaregiverAccessScreenState extends ConsumerState<CaregiverAccessScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => _confirmRevoke(context, session),
+                      onPressed: () => _confirmRevoke(session),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
                           color: AppColors.statusCritical,

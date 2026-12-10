@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Offline cache service for saving last known device status, sensor values, theme preferences, and baby metadata.
@@ -200,10 +200,17 @@ class CacheService {
     await _prefs.remove(_caregiverGrantedSessionKey);
   }
 
-  /// Clears cache completely on logout or account switch.
+  /// Clears user-specific cache on logout or account switch while preserving app config and onboarding status.
   Future<void> clearCache() async {
     try {
-      await _prefs.clear();
+      await _prefs.remove(_devicesCacheKey);
+      await _prefs.remove(_userProfileKey);
+      await _prefs.remove(_selectedBabyIdKey);
+      await _prefs.remove(_caregiverGrantedSessionKey);
+      final keys = _prefs.getKeys().where((k) => k.startsWith(_vitalsCacheKeyPrefix)).toList();
+      for (final k in keys) {
+        await _prefs.remove(k);
+      }
     } catch (_) {}
   }
 }

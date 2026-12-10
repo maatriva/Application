@@ -155,7 +155,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const BottomNavigation(currentIndex: -1),
+      bottomNavigationBar: const BottomNavigation(currentIndex: 2),
     );
   }
 }

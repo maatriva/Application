@@ -217,6 +217,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       }
       return vitals;
     } catch (e) {
+      if (e is ApiException && (e.statusCode == 401 || e.statusCode == 403)) {
+        rethrow;
+      }
       final cached = _cacheService.getCachedVitals(deviceId);
       if (cached != null) {
         return cached.values

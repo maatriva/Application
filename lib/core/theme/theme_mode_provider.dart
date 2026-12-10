@@ -10,16 +10,12 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     : super(_loadInitialMode(_cacheService));
 
   static ThemeMode _loadInitialMode(CacheService cache) {
+    // Default to light (cream website palette) across all pages
     final cached = cache.getCachedThemeMode();
-    switch (cached) {
-      case 'light':
-        return ThemeMode.light;
-      case 'dark':
-        return ThemeMode.dark;
-      case 'system':
-      default:
-        return ThemeMode.system;
+    if (cached == 'dark') {
+      return ThemeMode.dark;
     }
+    return ThemeMode.light;
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

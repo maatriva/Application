@@ -157,6 +157,7 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
 
   Future<void> _submitCustomLullaby() async {
     await _stopPreview();
+    if (!mounted) return;
     final authState = ref.read(authNotifierProvider);
     if (authState.session?.role == UserRole.caregiver) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -495,7 +496,7 @@ class _ParentUploadDialogState extends ConsumerState<ParentUploadDialog> {
                 controller: _artistController,
                 decoration: InputDecoration(
                   labelText: 'Artist / Parent Name',
-                  hintText: 'e.g. Mom & Dad',
+                  hintText: 'e.g. Parents',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

@@ -82,9 +82,24 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       return;
     }
 
-    final userDone = _prefs.getBool('${_onboardingKey}_$userEmail') ?? false;
+    final userDone =
+        (_prefs.getBool('${_onboardingKey}_$userEmail') ?? false) ||
+        (_prefs.getBool(_onboardingKey) ?? false);
 
-    if (userDone) {
+    // If paired devices or baby exist in cache, onboarding is already completed
+    final cachedDevicesRaw = _prefs.getString('maatriva_cache_devices');
+    final hasCachedDevices = cachedDevicesRaw != null &&
+        cachedDevicesRaw.trim().isNotEmpty &&
+        cachedDevicesRaw != '[]';
+    final hasCachedBaby = _prefs.getString('maatriva_cache_selected_baby') != null;
+
+    if (userDone || hasCachedDevices || hasCachedBaby) {
+      if (userEmail.isNotEmpty) {
+        await _prefs.setBool('${_onboardingKey}_$userEmail', true);
+        await _prefs.setBool('${_welcomeKey}_$userEmail', true);
+      }
+      await _prefs.setBool(_welcomeKey, true);
+      await _prefs.setBool(_onboardingKey, true);
       state = state.copyWith(
         currentStep: OnboardingStep.completed,
         isLoading: false,
@@ -103,6 +118,26 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
         final hasProfileName =
             profile.parentName.isNotEmpty &&
             profile.parentName != 'No Name Set';
+
+        final babies = await _babyRepo.getBabies();
+        final devices = await _deviceRepo.getDevices();
+
+        // Returning user detection: if user already has babies, devices, or paired cradle,
+        // they have already completed setup! Never trap them in onboarding again.
+        if (babies.isNotEmpty || devices.isNotEmpty) {
+          debugPrint(
+            '[Onboarding] Returning user $userEmail detected with ${babies.length} baby/babies and ${devices.length} device(s). Marking completed.',
+          );
+          await _prefs.setBool('${_onboardingKey}_$userEmail', true);
+          await _prefs.setBool('${_welcomeKey}_$userEmail', true);
+          await _prefs.setBool(_welcomeKey, true);
+          await _prefs.setBool(_onboardingKey, true);
+          state = state.copyWith(
+            currentStep: OnboardingStep.completed,
+            isLoading: false,
+          );
+          return;
+        }
 
         if (!isWelcomeDone) {
           debugPrint(
@@ -126,7 +161,6 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
           return;
         }
 
-        final babies = await _babyRepo.getBabies();
         if (babies.isEmpty) {
           debugPrint(
             '[Onboarding] Parent has 0 babies in database for $userEmail. Showing Baby Registration step.',
@@ -138,7 +172,6 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
           return;
         }
 
-        final devices = await _deviceRepo.getDevices();
         if (devices.isEmpty) {
           debugPrint(
             '[Onboarding] Parent has baby registered but 0 paired devices for $userEmail. Showing Device Pairing step.',
@@ -156,6 +189,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
         await _prefs.setBool('${_onboardingKey}_$userEmail', true);
         await _prefs.setBool('${_welcomeKey}_$userEmail', true);
         await _prefs.setBool(_welcomeKey, true);
+        await _prefs.setBool(_onboardingKey, true);
         state = state.copyWith(
           currentStep: OnboardingStep.completed,
           isLoading: false,
@@ -165,15 +199,16 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
         debugPrint(
           '[Onboarding] Error checking database profile/babies/devices: $e',
         );
+        // Do not trap returning authenticated users on network errors
         state = state.copyWith(
-          currentStep: OnboardingStep.profileSetup,
+          currentStep: OnboardingStep.completed,
           isLoading: false,
         );
       }
     } catch (e) {
       debugPrint('OnboardingNotifier checkStatus error: $e');
       state = state.copyWith(
-        currentStep: OnboardingStep.profileSetup,
+        currentStep: OnboardingStep.completed,
         isLoading: false,
       );
     }

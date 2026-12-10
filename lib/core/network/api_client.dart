@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../config/api_config.dart';
@@ -21,7 +21,7 @@ class AuthInterceptor extends Interceptor {
     final requireAuth = options.extra['requireAuth'] ?? true;
     if (requireAuth) {
       final token = await _secureStorage.getAccessToken();
-      if (token != null) {
+      if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       }
     }
@@ -46,31 +46,60 @@ class RefreshTokenInterceptor extends Interceptor {
     _ongoingRefreshFuture = null;
   }
 
-  Future<void> _handleSessionExpiredOnce() async {
+  static Future<void> _handleSessionExpiredOnceStatic(
+    SecureStorageService secureStorage,
+  ) async {
     if (_isSessionExpiredHandled) return;
     _isSessionExpiredHandled = true;
     try {
-      await _secureStorage.clearSession();
+      await secureStorage.clearSession();
     } catch (_) {}
     ApiClient.onSessionExpired?.call();
   }
 
-  Future<String?> _executeTokenRefresh() async {
+  /// Shared single-flight refresh entrypoint used by both Dio HTTP interceptors
+  /// and WebSocketService so rotated refresh tokens never race across callers.
+  static Future<String?> performSingleFlightRefresh({
+    required SecureStorageService secureStorage,
+    required String apiBaseUrl,
+    Dio? baseDio,
+  }) async {
+    _ongoingRefreshFuture ??= _executeTokenRefreshStatic(
+      secureStorage: secureStorage,
+      apiBaseUrl: apiBaseUrl,
+      baseDio: baseDio,
+    );
+    return await _ongoingRefreshFuture;
+  }
+
+  static Future<String?> _executeTokenRefreshStatic({
+    required SecureStorageService secureStorage,
+    required String apiBaseUrl,
+    Dio? baseDio,
+  }) async {
     try {
-      final refreshToken = await _secureStorage.getRefreshToken();
+      final refreshToken = await secureStorage.getRefreshToken();
       if (refreshToken == null || refreshToken.trim().isEmpty) {
-        await _handleSessionExpiredOnce();
+        await _handleSessionExpiredOnceStatic(secureStorage);
         return null;
       }
 
       // Dedicated Dio clone to bypass interceptors during token update
+      final cleanBase = apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final refreshBase =
+          cleanBase.endsWith('/api') ? cleanBase : '$cleanBase/api';
       final refreshDio = Dio(
         BaseOptions(
-          baseUrl: _dio.options.baseUrl,
-          connectTimeout: _dio.options.connectTimeout,
-          receiveTimeout: _dio.options.receiveTimeout,
+          baseUrl: refreshBase,
+          connectTimeout:
+              baseDio?.options.connectTimeout ?? const Duration(seconds: 15),
+          receiveTimeout:
+              baseDio?.options.receiveTimeout ?? const Duration(seconds: 15),
         ),
-      )..httpClientAdapter = _dio.httpClientAdapter;
+      );
+      if (baseDio != null) {
+        refreshDio.httpClientAdapter = baseDio.httpClientAdapter;
+      }
 
       final response = await refreshDio.post(
         '/auth/refresh',
@@ -103,14 +132,15 @@ class RefreshTokenInterceptor extends Interceptor {
         }
 
         if (newAccessToken == null || newAccessToken.isEmpty) {
-          throw Exception('No access token found in refresh response');
+          await _handleSessionExpiredOnceStatic(secureStorage);
+          return null;
         }
 
-        final userId = await _secureStorage.getUserId() ?? '';
-        final userRole = await _secureStorage.getUserRole() ?? 'PARENT';
-        final userEmail = await _secureStorage.getUserEmail();
+        final userId = await secureStorage.getUserId() ?? '';
+        final userRole = await secureStorage.getUserRole() ?? 'PARENT';
+        final userEmail = await secureStorage.getUserEmail();
 
-        await _secureStorage.saveSession(
+        await secureStorage.saveSession(
           accessToken: newAccessToken,
           refreshToken: newRefreshToken,
           userId: userId,
@@ -124,18 +154,40 @@ class RefreshTokenInterceptor extends Interceptor {
           tag: 'REFRESH',
         );
         return newAccessToken;
+      } else if (response.statusCode == 401 || response.statusCode == 403) {
+        await _handleSessionExpiredOnceStatic(secureStorage);
+        return null;
       } else {
-        throw Exception(
-          'Refresh request failed with status: ${response.statusCode}',
+        AppLog.w(
+          'Single-flight token refresh returned status ${response.statusCode}',
+          tag: 'REFRESH',
         );
+        return null;
       }
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+      AppLog.w(
+        'Single-flight token refresh DioException (status=$statusCode): $e',
+        tag: 'REFRESH',
+      );
+      if (statusCode == 401 || statusCode == 403) {
+        await _handleSessionExpiredOnceStatic(secureStorage);
+      }
+      return null;
     } catch (e) {
       AppLog.w('Single-flight token refresh failed: $e', tag: 'REFRESH');
-      await _handleSessionExpiredOnce();
       return null;
     } finally {
       _ongoingRefreshFuture = null;
     }
+  }
+
+  Future<String?> _executeTokenRefresh() {
+    return _executeTokenRefreshStatic(
+      secureStorage: _secureStorage,
+      apiBaseUrl: _dio.options.baseUrl,
+      baseDio: _dio,
+    );
   }
 
   @override
@@ -317,13 +369,14 @@ class ApiClient {
       return;
     }
 
-    // 3. Selective dev fallback candidate based on target platform
-    final String fallbackCandidate =
+    // 3. Selective dev fallback candidates based on target platform
+    final List<String> fallbackCandidates =
         defaultTargetPlatform == TargetPlatform.android
-        ? ApiConfig.devAndroidEmulatorBaseUrl
-        : ApiConfig.devWebBaseUrl;
+        ? [ApiConfig.devWebBaseUrl, ApiConfig.devAndroidEmulatorBaseUrl]
+        : [ApiConfig.devWebBaseUrl];
 
-    if (fallbackCandidate != currentBase) {
+    for (final fallbackCandidate in fallbackCandidates) {
+      if (fallbackCandidate == currentBase) continue;
       try {
         if (kDebugMode) {
           debugPrint(
@@ -342,6 +395,9 @@ class ApiClient {
           debugPrint(
             '[Network] ✓ Discovered reachable backend server at $fallbackCandidate!',
           );
+          if (kDebugMode) {
+            ApiConfig.setCustomBaseUrl(fallbackCandidate);
+          }
           setBaseUrl(fallbackCandidate);
           _backendInitialized = true;
           return;
@@ -354,7 +410,7 @@ class ApiClient {
         '[Network] ⚠️ Backend unreachable at $currentBase.\n'
         'If running on a physical Android device:\n'
         '- Launch with: flutter run --dart-define=API_BASE_URL=http://<YOUR-PC-IP>:3000/api\n'
-        '- Or tap "Server IP" on the Login screen and enter your PC\'s Wi-Fi IP address.',
+        '- Or long-press the logo on the Login screen and enter your PC\'s Wi-Fi IP (or http://localhost:3000 with adb reverse).',
       );
     }
 

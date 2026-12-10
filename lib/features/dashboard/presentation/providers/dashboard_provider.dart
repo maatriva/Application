@@ -1,12 +1,14 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/api_config.dart';
+import '../../../../core/errors/api_exception.dart';
 import '../../../../core/services/providers.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../domain/repositories/baby_repository.dart';
 import '../../../../domain/repositories/device_repository.dart';
 import '../../../../domain/repositories/profile_repository.dart';
@@ -116,10 +118,33 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
             final updatedTelemetry = Map<String, VitalsTelemetry>.from(
               state.latestTelemetry ?? {},
             );
+            DateTime? newestTimestamp;
             for (var v in telemetryList) {
               updatedTelemetry[v.sensorType] = v;
+              if (newestTimestamp == null || v.timestamp.isAfter(newestTimestamp)) {
+                newestTimestamp = v.timestamp;
+              }
             }
-            state = state.copyWith(latestTelemetry: updatedTelemetry);
+            final isRecent = newestTimestamp != null &&
+                DateTime.now().toUtc().difference(newestTimestamp.toUtc()).abs() <
+                    const Duration(minutes: 3);
+            ClientDeviceInfo? updatedDevice = state.device;
+            if (isRecent && updatedDevice != null) {
+              _resetHeartbeatTimer();
+              if (updatedDevice.status == 'offline' ||
+                  updatedDevice.status == 'OFFLINE') {
+                updatedDevice = updatedDevice.copyWith(status: 'ONLINE');
+              }
+            }
+            state = state.copyWith(
+              latestTelemetry: updatedTelemetry,
+              device: updatedDevice,
+            );
+          }
+        } on ApiException catch (apiErr) {
+          if (apiErr.statusCode == 401 || apiErr.statusCode == 403) {
+            // Stop polling immediately if unauthorized/forbidden to prevent error loops
+            _telemetryPollTimer?.cancel();
           }
         } catch (_) {}
       }
@@ -336,8 +361,9 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
             ApiConfig.stagingBaseUrl,
           }.where((s) => s.trim().isNotEmpty).toList();
 
-          print(
-            '[DEBUG] Auto-resuming QR join with candidate servers: $candidateServers',
+          AppLog.d(
+            'Auto-resuming QR join with candidate servers: $candidateServers',
+            tag: 'DashboardProvider',
           );
           for (final candidateUrl in candidateServers) {
             try {
@@ -346,21 +372,23 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
                 '/caregivers/accept',
                 body: {'token': token},
               );
-              print(
-                '[DEBUG] Auto-resume invitation ACCEPTED on server: $candidateUrl',
+              AppLog.i(
+                'Auto-resume invitation ACCEPTED on server: $candidateUrl',
+                tag: 'DashboardProvider',
               );
               ApiConfig.setCustomBaseUrl(candidateUrl);
               await prefs.remove('pending_qr_join_data');
               break;
             } catch (e) {
-              print(
-                '[DEBUG] Auto-resume candidate server $candidateUrl failed: $e',
+              AppLog.w(
+                'Auto-resume candidate server $candidateUrl failed: $e',
+                tag: 'DashboardProvider',
               );
             }
           }
         }
       } catch (e) {
-        print('[DEBUG] Auto-resume join failed: $e');
+        AppLog.e('Auto-resume join failed', error: e, tag: 'DashboardProvider');
       }
     }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/clay_theme.dart';
@@ -153,7 +153,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
                         fontFamily: 'Fredoka',
                         fontSize: 26,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.cream,
+                        color: AppColors.deepPlum,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -216,7 +216,7 @@ class _NightWatchScreenState extends State<NightWatchScreen>
             fontFamily: 'Fredoka',
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: AppColors.cream,
+            color: AppColors.deepPlum,
           ),
         ),
         const SizedBox(height: 2),

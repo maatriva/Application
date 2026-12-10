@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maatriva/core/theme/app_colors.dart';
+import 'package:maatriva/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:maatriva/features/profile/provider/profile_provider.dart';
 
-class AiSummaryCard extends StatelessWidget {
+class AiSummaryCard extends ConsumerWidget {
   const AiSummaryCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final baby = ref.watch(dashboardProvider.select((s) => s.baby));
+    final profileBabyName = ref.watch(
+      profileProvider.select((s) => s.babyName),
+    );
+    final babyName = (baby?.name.trim().isNotEmpty == true)
+        ? baby!.name.trim()
+        : (profileBabyName.trim().isNotEmpty ? profileBabyName.trim() : 'Baby');
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -46,11 +57,11 @@ class AiSummaryCard extends StatelessWidget {
           const SizedBox(width: 16),
 
           // Title and Subtext
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'AI Smart Summary',
                   style: TextStyle(
                     fontSize: 16,
@@ -58,10 +69,10 @@ class AiSummaryCard extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  'Everything looks normal. Liam is sleeping comfortably. His breathing is steady and room temperature is optimal for deep sleep.',
-                  style: TextStyle(
+                  'Everything looks normal. $babyName is sleeping comfortably. Breathing is steady and room temperature is optimal for deep sleep.',
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     height: 1.5,

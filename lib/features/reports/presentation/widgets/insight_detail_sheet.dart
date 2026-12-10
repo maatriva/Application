@@ -39,11 +39,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 24,
-            offset: const Offset(0, -6),
+            offset: Offset(0, -6),
           ),
         ],
       ),
@@ -242,11 +242,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.plumDuskLight : AppColors.warmWhite,
                   borderRadius: BorderRadius.circular(20.r),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: AppColors.plumShadow,
                       blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
@@ -472,11 +472,11 @@ class _InsightDetailSheetState extends State<InsightDetailSheet> {
       decoration: BoxDecoration(
         color: isDark ? AppColors.plumDuskLight : AppColors.warmWhite,
         borderRadius: BorderRadius.circular(18.r),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.plumShadow,
             blurRadius: 8,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),

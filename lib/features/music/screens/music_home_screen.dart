@@ -445,11 +445,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                     : Colors.white.withValues(alpha: 0.8),
                 width: 1.5,
               ),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                   color: AppColors.plumShadow,
                   blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  offset: Offset(0, 6),
                 ),
               ],
             ),
@@ -631,11 +631,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       color: AppColors.roseClay.withValues(alpha: 0.5),
                       width: 1.0,
                     ),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: AppColors.plumShadow,
                         blurRadius: 14,
-                        offset: const Offset(0, 4),
+                        offset: Offset(0, 4),
                       ),
                     ],
                   ),
@@ -721,11 +721,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                       color: AppColors.roseClay.withValues(alpha: 0.5),
                       width: 1.0,
                     ),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: AppColors.plumShadow,
                         blurRadius: 14,
-                        offset: const Offset(0, 4),
+                        offset: Offset(0, 4),
                       ),
                     ],
                   ),
@@ -939,11 +939,11 @@ class _MusicHomeScreenState extends ConsumerState<MusicHomeScreen> {
                             : AppColors.roseClay.withValues(alpha: 0.4),
                       ),
                       boxShadow: isSelected
-                          ? [
+                          ? const [
                               BoxShadow(
                                 color: AppColors.plumShadow,
                                 blurRadius: 8,
-                                offset: const Offset(0, 3),
+                                offset: Offset(0, 3),
                               ),
                             ]
                           : null,

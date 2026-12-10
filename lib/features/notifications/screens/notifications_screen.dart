@@ -75,16 +75,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     final showEmptyState = filteredList.isEmpty;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.textPrimary,
+            color: isDark ? AppColors.cream : AppColors.textPrimary,
             size: 20,
           ),
           onPressed: () {
@@ -96,9 +98,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           },
         ),
         title: Text(
-          'Notifications',
+          'Alerts & Notifications',
           style: GoogleFonts.plusJakartaSans(
-            color: AppColors.textPrimary,
+            color: isDark ? AppColors.cream : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
@@ -160,7 +162,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: [
           // Top Search bar & Chips panel
           Container(
-            color: Colors.white,
+            color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
             padding: const EdgeInsets.only(bottom: 16),
             child: Column(
               children: [
@@ -172,7 +174,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: isDark ? AppColors.plumDuskDark : AppColors.cream,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: TextField(

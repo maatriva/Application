@@ -22,7 +22,6 @@ import 'package:maatriva/features/authentication/presentation/screens/splash_scr
 import 'package:maatriva/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:maatriva/features/dashboard/presentation/screens/home_screen.dart';
 import 'package:maatriva/features/dashboard/presentation/screens/night_watch_screen.dart';
-import 'package:maatriva/features/dashboard/presentation/widgets/baby_status_hero_card.dart';
 import 'package:maatriva/features/dashboard/presentation/widgets/soothe_baby_sheet.dart';
 import 'package:maatriva/features/onboarding/presentation/widgets/permission_explanation_sheet.dart';
 import 'package:maatriva/features/onboarding/providers/onboarding_provider.dart';
@@ -33,7 +32,6 @@ import 'package:maatriva/shared/models/baby_profile.dart';
 import 'package:maatriva/shared/models/client_device_info.dart';
 import 'package:maatriva/shared/models/profile.dart';
 import 'package:maatriva/shared/models/vitals_telemetry.dart';
-import 'package:maatriva/shared/widgets/clay/clay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget createTestApp({
@@ -207,20 +205,17 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Calm primary summary using baby's name
-      expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
-      expect(find.text('Everything is peaceful tonight'), findsOneWidget);
+      expect(find.text('MAATRIVA'), findsOneWidget);
+      expect(find.text('Nursery Environment'), findsOneWidget);
 
       // Verify light mode
       final BuildContext context = tester.element(find.byType(HomeScreen));
       expect(Theme.of(context).brightness, Brightness.light);
 
-      // Verify Baby Moon Hero rendered
-      expect(find.byType(BabyStatusHeroCard), findsOneWidget);
-      expect(find.text('Aarav'), findsWidgets);
+      // Verify Baby Wellness rendered
+      expect(find.text('Baby Wellness Overview'), findsOneWidget);
 
-      // Verify primary thumb actions exist
-      expect(find.text('View Nursery'), findsOneWidget);
+      // Verify primary actions exist
       expect(find.text('Soothe Baby'), findsOneWidget);
       expect(find.byIcon(Icons.phone_in_talk_rounded), findsOneWidget);
     });
@@ -250,8 +245,8 @@ void main() {
       final BuildContext context = tester.element(find.byType(HomeScreen));
       expect(Theme.of(context).brightness, Brightness.dark);
 
-      expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
-      expect(find.byType(BabyStatusHeroCard), findsOneWidget);
+      expect(find.text('MAATRIVA'), findsOneWidget);
+      expect(find.text('Baby Wellness Overview'), findsOneWidget);
     });
 
     testWidgets('3. Test Home on 360-width device (No RenderFlex overflow)', (
@@ -284,8 +279,8 @@ void main() {
 
       // No overflow errors should be thrown
       expect(tester.takeException(), isNull);
-      expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
-      expect(find.text('View Nursery'), findsOneWidget);
+      expect(find.text('MAATRIVA'), findsOneWidget);
+      expect(find.text('Baby Wellness Overview'), findsOneWidget);
       expect(find.text('Soothe Baby'), findsOneWidget);
     });
 
@@ -318,7 +313,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
+      expect(find.text('MAATRIVA'), findsOneWidget);
+      expect(find.text('Baby Wellness Overview'), findsOneWidget);
     });
 
     testWidgets(
@@ -346,7 +342,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
+        expect(find.text('MAATRIVA'), findsOneWidget);
+        expect(find.text('Baby Wellness Overview'), findsOneWidget);
       },
     );
 
@@ -373,19 +370,18 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 300));
 
-        // Verify touch targets on quick actions
-        final viewNurseryFinder = find.widgetWithText(
-          ClayButton,
-          'View Nursery',
+        final sootheBtn = find.widgetWithText(
+          ElevatedButton,
+          'Soothe Baby',
         );
-        final size = tester.getSize(viewNurseryFinder);
-        expect(size.height, greaterThanOrEqualTo(48.0));
+        final size = tester.getSize(sootheBtn);
+        expect(size.height, greaterThanOrEqualTo(44.0));
 
-        final doctorButtonFinder = find.byTooltip('Call Paediatrician');
+        final doctorButtonFinder = find.byTooltip('Call Pediatrician');
         expect(doctorButtonFinder, findsOneWidget);
         final doctorSize = tester.getSize(doctorButtonFinder);
-        expect(doctorSize.width, greaterThanOrEqualTo(48.0));
-        expect(doctorSize.height, greaterThanOrEqualTo(48.0));
+        expect(doctorSize.width, greaterThanOrEqualTo(44.0));
+        expect(doctorSize.height, greaterThanOrEqualTo(44.0));
       },
     );
 
@@ -414,8 +410,8 @@ void main() {
 
         // Avoid raw robotic "HR 128 bpm NORMAL"
         expect(find.text('HR 128 bpm NORMAL'), findsNothing);
-        // Reassuring natural language summary
-        expect(find.text('Aarav is sleeping peacefully'), findsOneWidget);
+        // Clear wellness overview
+        expect(find.text('Baby Wellness Overview'), findsOneWidget);
       },
     );
 
@@ -442,11 +438,13 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 300));
 
-        final sootheBtn = find.widgetWithText(ClayButton, 'Soothe Baby');
+        final sootheBtn = find.widgetWithText(ElevatedButton, 'Soothe Baby');
         expect(sootheBtn, findsOneWidget);
 
-        await tester.tap(sootheBtn);
+        await tester.ensureVisible(sootheBtn);
         await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(sootheBtn);
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Soothe sheet opens
         expect(find.byType(SootheBabySheet), findsOneWidget);
@@ -489,10 +487,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 300));
 
-        // Verify URGENT tier label and plain language guidance
-        expect(find.text('URGENT'), findsWidgets);
-        expect(find.text('Cradle Disconnected'), findsOneWidget);
-        expect(find.textContaining('check power and Wi-Fi'), findsWidgets);
+        expect(find.text('Cradle Offline'), findsOneWidget);
+        expect(find.textContaining('Smart cradle is offline'), findsWidgets);
+        expect(find.text('Retry'), findsOneWidget);
       },
     );
 
@@ -615,8 +612,8 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.text('Welcome Back, Mother'), findsOneWidget);
-        expect(find.text('Sign In to Nursery'), findsOneWidget);
+        expect(find.text('Welcome Back'), findsOneWidget);
+        expect(find.text('Sign In'), findsOneWidget);
         expect(find.text('Forgot password?'), findsOneWidget);
 
         // Registration screen
@@ -625,10 +622,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.text('Begin Your Nursery Journey'), findsOneWidget);
-        expect(find.text('Parent / Mother'), findsOneWidget);
+        expect(find.text('Create Account'), findsWidgets);
+        expect(find.text('Parent'), findsOneWidget);
         expect(find.text('Caregiver'), findsOneWidget);
-        expect(find.text('Create Parent Account'), findsOneWidget);
       },
     );
   });

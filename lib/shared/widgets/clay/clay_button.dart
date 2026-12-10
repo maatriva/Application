@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../core/theme/clay_theme.dart';
 import '../../../core/theme/clay_typography.dart';
 import 'clay_material.dart';
@@ -74,7 +74,7 @@ class _ClayButtonState extends State<ClayButton> {
       case ClayButtonVariant.primary:
         gradient = isEnabled ? clay.primaryGradient : null;
         bg = isEnabled ? clay.primary : clay.primary.withValues(alpha: 0.45);
-        fg = clay.onPrimary;
+        fg = Colors.white;
         shadows = isEnabled
             ? ClayMaterial.outerShadow(context, isPressed: _isPressed)
             : const [];

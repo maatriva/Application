@@ -7,14 +7,14 @@ import 'package:maatriva/core/theme/app_typography.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 
 class GreetingSection extends ConsumerStatefulWidget {
-  final String motherName;
+  final String parentName;
   final String babyStatus;
   final bool isCaregiver;
   final DateTime? expiresAt;
 
   const GreetingSection({
     super.key,
-    required this.motherName,
+    required this.parentName,
     required this.babyStatus,
     this.isCaregiver = false,
     this.expiresAt,
@@ -71,18 +71,25 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
     if (difference.isNegative) {
       if (widget.isCaregiver && !_hasTriggeredLogout) {
         _hasTriggeredLogout = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final authNotifier = ref.read(authNotifierProvider.notifier);
+          final stillActive =
+              await authNotifier.verifyCaregiverActivePermissions(null, true);
+          if (!stillActive && mounted) {
+            await authNotifier.revokeCaregiverBabyAccess();
+            if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
-                  'Caregiver access duration set by parent has expired. Automatically logging out...',
+                  'Caregiver access duration set by parent has expired.',
                 ),
                 backgroundColor: Colors.redAccent,
                 duration: Duration(seconds: 4),
               ),
             );
-            ref.read(authNotifierProvider.notifier).logout();
+          } else {
+            _hasTriggeredLogout = false;
           }
         });
       }
@@ -215,7 +222,7 @@ class _GreetingSectionState extends ConsumerState<GreetingSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Good Morning, ${widget.motherName}',
+          'Welcome Back, ${widget.parentName}',
           style: AppTypography.displayHeader,
         ),
         const SizedBox(height: 6),

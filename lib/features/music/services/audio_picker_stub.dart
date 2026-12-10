@@ -21,7 +21,7 @@ class AudioPickerResult {
 /// Built-in gallery music presets available for quick addition
 final List<AudioPickerResult> galleryPresets = [
   AudioPickerResult(
-    name: 'Mother\'s Gentle Humming.mp3',
+    name: 'Gentle Humming Lullaby.mp3',
     dataUrl: 'assets/audio/lullaby_classic.wav',
     duration: const Duration(minutes: 3, seconds: 12),
     artist: 'Family Voice & Gallery',

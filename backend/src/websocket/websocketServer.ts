@@ -597,6 +597,7 @@ export class WebsocketServerManager {
             const isAuth = await (prisma as any).temporaryCaregiverPermission.findFirst({
               where: {
                 caregiverId: userId,
+                status: 'ACTIVE',
                 revoked: false,
                 expiresAt: { gt: now },
               },
@@ -606,16 +607,30 @@ export class WebsocketServerManager {
             });
 
             if (!isAuth && !isBaseCaregiver) {
-              console.log(`[Socket.IO] Caregiver ${userId} temporary permission expired naturally. Disconnecting socket.`);
-              socket.emit('caregiver:access_expired', {
-                message: 'Your caregiver access has expired.',
+              const expiredResult = await (prisma as any).temporaryCaregiverPermission.updateMany({
+                where: {
+                  caregiverId: userId,
+                  status: 'ACTIVE',
+                  revoked: false,
+                  expiresAt: { lte: now },
+                },
+                data: { status: 'EXPIRED' },
               });
-              for (const room of socket.rooms) {
-                if (room.startsWith('baby:') || room.startsWith('webrtc:baby:')) {
+
+              const babyRooms = Array.from(socket.rooms).filter(
+                (room) => room.startsWith('baby:') || room.startsWith('webrtc:baby:')
+              );
+
+              if (babyRooms.length > 0 || expiredResult.count > 0) {
+                console.log(`[Socket.IO] Caregiver ${userId} temporary permission expired naturally. Removing baby room access.`);
+                socket.emit('caregiver:access_expired', {
+                  message: 'Your caregiver access has expired.',
+                });
+                for (const room of babyRooms) {
                   socket.leave(room);
                 }
+                socket.disconnect(true);
               }
-              socket.disconnect(true);
             }
           }
         }

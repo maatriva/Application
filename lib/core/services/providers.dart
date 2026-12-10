@@ -151,6 +151,9 @@ webSocketServiceProvider = Provider<WebSocketService>((ref) {
   };
 
   service.onAppResumed = () {
+    final currentSession = ref.read(authNotifierProvider).session;
+    if (currentSession?.role != UserRole.caregiver) return;
+
     debugPrint(
       '[AppResume] App resumed. Re-verifying caregiver permissions...',
     );
@@ -180,23 +183,23 @@ webSocketServiceProvider = Provider<WebSocketService>((ref) {
       service.connect(force: true);
     } else if (next.status == AuthStatus.unauthenticated) {
       service.setSelectedBaby(null);
-      service.disconnect();
       try {
         ref.read(webrtcServiceProvider.notifier).disconnectStream();
       } catch (_) {}
+      service.disconnect();
     }
   });
 
   service.caregiverRevokedStream.listen((msg) async {
+    final currentSession = ref.read(authNotifierProvider).session;
+    if (currentSession == null || currentSession.role != UserRole.caregiver) {
+      return;
+    }
+
     debugPrint(
-      '[CaregiverRevoked] Revocation or expiration event received. Clearing session & logging out...',
+      '[CaregiverRevoked] Revocation or expiration event received. Revoking baby access...',
     );
-    final cache = ref.read(cacheServiceProvider);
-    await cache.clearCaregiverGrantedSession();
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby');
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby_id');
-    await cache.sharedPreferences.remove('maatriva_cache_selected_baby_name');
-    await ref.read(authNotifierProvider.notifier).logout();
+    await ref.read(authNotifierProvider.notifier).revokeCaregiverBabyAccess();
 
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
@@ -415,13 +418,17 @@ webSocketServiceProvider = Provider<WebSocketService>((ref) {
         data['newExpiresAt'] as String? ??
         data['sessionExpiresAt'] as String?;
 
-    final extMinsNum =
-        data['extensionMinutes'] as num? ??
-        data['addedMinutes'] as num? ??
-        data['durationMinutes'] as num? ??
-        data['addMinutes'] as num? ??
-        30;
-    final extMins = extMinsNum.toInt();
+    final rawExtNum =
+        data['extensionMinutes'] ??
+        data['addedMinutes'] ??
+        data['durationMinutes'] ??
+        data['addMinutes'];
+    int? parsedExtMins;
+    if (rawExtNum is num) {
+      parsedExtMins = rawExtNum.round();
+    } else if (rawExtNum != null) {
+      parsedExtMins = int.tryParse(rawExtNum.toString());
+    }
 
     final cache = ref.read(cacheServiceProvider);
     final cachedSession = cache.getCaregiverGrantedSession();
@@ -432,10 +439,27 @@ webSocketServiceProvider = Provider<WebSocketService>((ref) {
       );
     }
 
+    final parsedNewExpires = rawNewExpiresAtStr != null
+        ? DateTime.tryParse(rawNewExpiresAtStr)
+        : null;
+    if (parsedExtMins == null &&
+        parsedNewExpires != null &&
+        currentExpiresAt != null) {
+      final baseTime = currentExpiresAt.isBefore(DateTime.now())
+          ? DateTime.now()
+          : currentExpiresAt;
+      final diffMins =
+          (parsedNewExpires.toUtc().difference(baseTime.toUtc()).inSeconds / 60)
+              .round();
+      if (diffMins > 0) {
+        parsedExtMins = diffMins;
+      }
+    }
+    final extMins = parsedExtMins ?? 30;
+
     DateTime newExpiresAt;
-    if (rawNewExpiresAtStr != null &&
-        DateTime.tryParse(rawNewExpiresAtStr) != null) {
-      newExpiresAt = DateTime.tryParse(rawNewExpiresAtStr)!;
+    if (parsedNewExpires != null) {
+      newExpiresAt = parsedNewExpires;
     } else if (currentExpiresAt != null) {
       final baseTime = currentExpiresAt.isBefore(DateTime.now())
           ? DateTime.now()
@@ -482,12 +506,7 @@ webSocketServiceProvider = Provider<WebSocketService>((ref) {
 final webrtcServiceProvider =
     StateNotifierProvider<WebrtcNotifier, WebrtcState>((ref) {
       final ws = ref.watch(webSocketServiceProvider);
-      final notifier = WebrtcNotifier(ws);
-
-      ref.onDispose(() {
-        notifier.dispose();
-      });
-      return notifier;
+      return WebrtcNotifier(ws);
     });
 
 // IotDeviceRepository provider

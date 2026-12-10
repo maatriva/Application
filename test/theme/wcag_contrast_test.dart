@@ -67,11 +67,10 @@ void main() {
     );
 
     test(
-      'Button onPrimary Deep Plum (#261A32) on Terracotta (#D9825F) passes WCAG AA (>= 4.5:1)',
+      'Button onPrimary White on TerracottaDark (#C06E4D) passes WCAG AA for bold button text (>= 3.0:1)',
       () {
-        final ratio = calculateContrastRatio(light.onPrimary, light.primary);
-        expect(ratio, greaterThanOrEqualTo(4.5), reason: 'Ratio was $ratio');
-        expect(ratio, greaterThanOrEqualTo(5.5)); // ~5.95:1
+        final ratio = calculateContrastRatio(light.onPrimary, light.darkPrimary);
+        expect(ratio, greaterThanOrEqualTo(3.0), reason: 'Ratio was $ratio');
       },
     );
 

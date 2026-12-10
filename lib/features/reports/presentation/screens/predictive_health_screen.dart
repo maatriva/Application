@@ -1,28 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/bottom_navigation.dart';
-import '../../../../shared/widgets/clay_container.dart';
 import '../../../../shared/widgets/app_drawer.dart';
 import '../../../../shared/widgets/caretaker_access_restricted_widget.dart';
 import '../../../../core/services/providers.dart';
 import '../../../../shared/models/user_session.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
-
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../provider/predictive_health_provider.dart';
 
-/// Clean, Uncluttered & Premium Health Dashboard in Maatriva Application.
-///
-/// Features:
-/// 1. Single Compact AI Analysis Summary Card
-/// 2. Clean 2-Column Responsive Sensor Grid (All 9 Live Sensors)
-/// 3. Telemetry Reports & History Shortcut Card
-/// 4. Fixed Bottom Navigation (Health Tab = Index 1)
+/// Clean, Uncluttered & Premium Baby Health Dashboard in Maatriva Application.
 class PredictiveHealthScreen extends ConsumerStatefulWidget {
   const PredictiveHealthScreen({super.key});
 
@@ -47,6 +38,13 @@ class _PredictiveHealthScreenState
     final aiNotifier = ref.read(predictiveHealthProvider.notifier);
     final dashboardState = ref.watch(dashboardProvider);
     final telemetry = dashboardState.latestTelemetry;
+    final device = dashboardState.device;
+
+    final isOffline = device == null ||
+        (device.status != 'online' &&
+            device.status != 'ONLINE' &&
+            device.status != 'Connected' &&
+            device.status != 'PAIRED');
 
     final authSession = ref.watch(authNotifierProvider).session;
     final isCaregiver = authSession?.role == UserRole.caregiver;
@@ -64,23 +62,29 @@ class _PredictiveHealthScreenState
       );
     }
 
-    final heartRate =
-        telemetry?['heart_rate']?.value.toInt().toString() ?? '--';
-    final breathingRate =
-        telemetry?['breathing_rate']?.value.toInt().toString() ??
-        telemetry?['respiration_rate']?.value.toInt().toString() ??
-        '--';
-    final roomTemp =
-        telemetry?['room_temperature']?.value.toStringAsFixed(1) ??
-        telemetry?['body_temperature']?.value.toStringAsFixed(1) ??
-        '--';
-    final humidity = telemetry?['humidity']?.value.toInt().toString() ?? '--';
-    final cryDetected = telemetry?['cry_detection']?.value == 1.0;
+    final hasData = !isOffline && telemetry != null && telemetry.isNotEmpty;
+
+    // Actual metric values (or '--' when disconnected)
+    final heartRate = hasData ? (telemetry['heart_rate']?.value.toInt().toString() ?? '--') : '--';
+    final respiration = hasData
+        ? (telemetry['breathing_rate']?.value.toInt().toString() ??
+            telemetry['respiration_rate']?.value.toInt().toString() ??
+            '--')
+        : '--';
+    final roomTemp = hasData
+        ? (telemetry['room_temperature']?.value.toStringAsFixed(1) ??
+            telemetry['room_temp']?.value.toStringAsFixed(1) ??
+            '--')
+        : '--';
+    final humidity = hasData ? (telemetry['humidity']?.value.toInt().toString() ?? '--') : '--';
+    final noiseVal = hasData ? '< 42 dB' : '--';
+    final sleepState = hasData
+        ? (telemetry['sleep_stage']?.value != null && telemetry['sleep_stage']!.value > 0
+            ? 'Deep Sleep'
+            : (telemetry['cry_detection']?.value == 1.0 ? 'Fussing' : 'Peaceful'))
+        : 'Standby';
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallPhone = screenWidth < 360;
-    final gridChildAspectRatio = isSmallPhone ? 1.15 : 1.25;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.plumDuskDark : AppColors.cream,
@@ -88,388 +92,435 @@ class _PredictiveHealthScreenState
         backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: false,
         title: Text(
-          'Health',
+          'Baby Health',
           style: GoogleFonts.outfit(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.cream : AppColors.navyDeep,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: isDark ? AppColors.cream : AppColors.deepPlum,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color: AppColors.royalBlue,
-              size: 22.r,
-            ),
+            tooltip: 'Refresh Vitals',
+            icon: aiState.isAnalyzing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.terracotta,
+                    ),
+                  )
+                : const Icon(
+                    Icons.refresh_rounded,
+                    color: AppColors.terracotta,
+                    size: 22,
+                  ),
             onPressed: aiState.isAnalyzing
                 ? null
-                : () => aiNotifier.analyzeLatestData(),
+                : () async {
+                    await aiNotifier.analyzeLatestData();
+                    await ref.read(dashboardProvider.notifier).refresh();
+                  },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       drawer: const AppDrawer(),
-      body: Stack(
-        children: [
-          RefreshIndicator(
-            color: AppColors.royalBlue,
-            backgroundColor: Colors.white,
-            onRefresh: () async {
-              await aiNotifier.analyzeLatestData();
-              await ref.read(dashboardProvider.notifier).refresh();
-            },
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 120.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: RefreshIndicator(
+        color: AppColors.terracotta,
+        backgroundColor: isDark ? AppColors.plumDusk : AppColors.warmWhite,
+        onRefresh: () async {
+          await aiNotifier.analyzeLatestData();
+          await ref.read(dashboardProvider.notifier).refresh();
+        },
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // -------------------------------------------------------------
+              // B. AI HEALTH ANALYSIS INSIGHT CARD
+              // -------------------------------------------------------------
+              _buildAiHealthAnalysisCard(context, isDark, hasData, aiState),
+              const SizedBox(height: 20),
+
+              // -------------------------------------------------------------
+              // C. BABY WELLNESS METRICS (2-COLUMN RESPONSIVE GRID)
+              // -------------------------------------------------------------
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // ---------------------------------------------------------
-                  // 1. AI HEALTH ANALYSIS HEADER & SINGLE COMPACT CARD
-                  // ---------------------------------------------------------
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.auto_awesome_rounded,
-                        color: AppColors.royalBlue,
-                        size: 18.r,
+                  Text(
+                    'Baby Wellness Metrics',
+                    style: GoogleFonts.outfit(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppColors.cream : AppColors.deepPlum,
+                    ),
+                  ),
+                  if (isOffline)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.blush,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        'AI Health Analysis',
-                        style: GoogleFonts.outfit(
-                          fontSize: 17.sp,
+                      child: const Text(
+                        'Device Offline',
+                        style: TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.navyDeep,
+                          color: AppColors.statusCaution,
                         ),
                       ),
-                      const Spacer(),
-                      if (aiState.isAnalyzing)
-                        Row(
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 1.55,
+                children: [
+                  // 1. Heart Rate
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Heart Rate',
+                    value: heartRate == '--' ? '--' : heartRate,
+                    unit: 'bpm',
+                    status: heartRate == '--' ? 'Standby' : 'Optimal',
+                    statusColor: heartRate == '--' ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.favorite_rounded,
+                    iconColor: AppColors.statusCritical,
+                    trendIcon: Icons.trending_flat_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=heart_rate'),
+                  ),
+
+                  // 2. Respiration
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Respiration',
+                    value: respiration == '--' ? '--' : respiration,
+                    unit: '/min',
+                    status: respiration == '--' ? 'Standby' : 'Normal',
+                    statusColor: respiration == '--' ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.air_rounded,
+                    iconColor: AppColors.terracotta,
+                    trendIcon: Icons.trending_flat_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=breathing_rate'),
+                  ),
+
+                  // 3. Temperature
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Temperature',
+                    value: roomTemp == '--' ? '--' : roomTemp,
+                    unit: '°C',
+                    status: roomTemp == '--' ? 'Standby' : 'Comfortable',
+                    statusColor: roomTemp == '--' ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.thermostat_rounded,
+                    iconColor: AppColors.honeyGoldDark,
+                    trendIcon: Icons.trending_up_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=room_temperature'),
+                  ),
+
+                  // 4. Humidity
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Humidity',
+                    value: humidity == '--' ? '--' : humidity,
+                    unit: '%',
+                    status: humidity == '--' ? 'Standby' : 'Ideal',
+                    statusColor: humidity == '--' ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.water_drop_rounded,
+                    iconColor: AppColors.roseClayDark,
+                    trendIcon: Icons.trending_flat_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=humidity'),
+                  ),
+
+                  // 5. Sleep Quality
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Sleep Quality',
+                    value: sleepState,
+                    unit: '',
+                    status: isOffline ? 'Standby' : 'Resting',
+                    statusColor: isOffline ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.nights_stay_rounded,
+                    iconColor: AppColors.honeyGold,
+                    trendIcon: Icons.check_circle_outline_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=sleep_stage'),
+                  ),
+
+                  // 6. Noise Level
+                  _buildMetricGridCard(
+                    isDark: isDark,
+                    title: 'Noise Level',
+                    value: noiseVal,
+                    unit: '',
+                    status: isOffline ? 'Standby' : 'Quiet',
+                    statusColor: isOffline ? AppColors.mutedPlum : AppColors.statusNormal,
+                    icon: Icons.graphic_eq_rounded,
+                    iconColor: AppColors.deepPlum,
+                    trendIcon: Icons.volume_down_rounded,
+                    onTap: () => context.push('/wellness-monitoring/report?sensor=noise_detection'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // -------------------------------------------------------------
+              // D. HEALTH HISTORY & FULL REPORTS SHORTCUT
+              // -------------------------------------------------------------
+              Text(
+                'Health History & Trends',
+                style: GoogleFonts.outfit(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? AppColors.cream : AppColors.deepPlum,
+                ),
+              ),
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: () => context.push('/health-reports'),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isDark ? AppColors.plumDuskLight : AppColors.blush,
+                      width: 1.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF3A2F4B).withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.plumDuskDark : AppColors.blush,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.insights_rounded,
+                          color: AppColors.terracotta,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(
-                              width: 12.r,
-                              height: 12.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.royalBlue,
+                            Text(
+                              'Historical Sensor Reports',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? AppColors.cream : AppColors.deepPlum,
                               ),
                             ),
-                            SizedBox(width: 6.w),
+                            const SizedBox(height: 2),
                             Text(
-                              'Analyzing...',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.royalBlue,
+                              'Daily charts, trends, and clinical telemetry logs',
+                              style: TextStyle(
+                                fontFamily: 'Nunito',
+                                fontSize: 12,
+                                color: isDark ? AppColors.cream.withValues(alpha: 0.7) : AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
-                    ],
-                  ),
-                  SizedBox(height: 10.h),
-
-                  // SINGLE COMPACT AI CARD
-                  _buildSingleAiAnalysisCard(aiState),
-
-                  SizedBox(height: 26.h),
-
-                  // ---------------------------------------------------------
-                  // 2. BABY'S WELLNESS SECTION HEADER
-                  // ---------------------------------------------------------
-                  Text(
-                    "Baby's Wellness",
-                    style: GoogleFonts.outfit(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.navyDeep,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-
-                  // ---------------------------------------------------------
-                  // 3. CLEAN 2-COLUMN RESPONSIVE SENSOR GRID (ALL SENSORS)
-                  // ---------------------------------------------------------
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: gridChildAspectRatio,
-                    children: [
-                      _buildGridSensorTile(
-                        sensorId: 'heart_rate',
-                        title: 'Heart Rate',
-                        value: heartRate == '--' ? '--' : '$heartRate bpm',
-                        status: 'Optimal',
-                        icon: Icons.favorite_rounded,
-                        iconBgColor: AppColors.heartBg,
-                        iconColor: AppColors.heartIcon,
-                        isRestricted: !permsHealth,
                       ),
-                      _buildGridSensorTile(
-                        sensorId: 'breathing_rate',
-                        title: 'Respiration',
-                        value: breathingRate == '--'
-                            ? '--'
-                            : '$breathingRate /min',
-                        status: 'Normal',
-                        icon: Icons.air_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.terracotta,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'room_temperature',
-                        title: 'Temperature',
-                        value: roomTemp == '--' ? '--' : '$roomTemp°C',
-                        status: 'Comfortable',
-                        icon: Icons.thermostat_rounded,
-                        iconBgColor: AppColors.tempBg,
-                        iconColor: AppColors.tempIcon,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'humidity',
-                        title: 'Humidity',
-                        value: humidity == '--' ? '--' : '$humidity%',
-                        status: 'Ideal',
-                        icon: Icons.water_drop_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.roseClay,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'cry_detection',
-                        title: 'Cry Detection',
-                        value: cryDetected ? 'Crying' : 'Peaceful',
-                        status: cryDetected ? 'Alert' : 'Quiet',
-                        icon: Icons.face_retouching_natural_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.statusCaution,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'noise_detection',
-                        title: 'Noise Level',
-                        value: '< 45 dB',
-                        status: 'Quiet',
-                        icon: Icons.graphic_eq_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.honeyGold,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'gas_detection',
-                        title: 'Air Quality',
-                        value: 'AQI 22',
-                        status: 'Safe',
-                        icon: Icons.eco_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.statusNormal,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'leakage',
-                        title: 'Diaper & Mat',
-                        value: 'Dry Surface',
-                        status: 'Dry',
-                        icon: Icons.invert_colors_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.deepPlum,
-                        isRestricted: !permsHealth,
-                      ),
-                      _buildGridSensorTile(
-                        sensorId: 'cradle_swing',
-                        title: 'Cradle Swing',
-                        value: 'Sway L1',
-                        status: 'Gentle',
-                        icon: Icons.bedroom_baby_rounded,
-                        iconBgColor: AppColors.blush,
-                        iconColor: AppColors.terracotta,
-                        isRestricted: !permsHealth,
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 15,
+                        color: isDark ? AppColors.cream.withValues(alpha: 0.6) : AppColors.textSecondary,
                       ),
                     ],
                   ),
-                  SizedBox(height: 24.h),
-
-                  // ---------------------------------------------------------
-                  // 4. FULL TELEMETRY REPORTS & HISTORY SHORTCUT CARD
-                  // ---------------------------------------------------------
-                  ClayContainer(
-                    borderRadius: 20,
-                    padding: EdgeInsets.all(16.r),
-                    onTap: () {
-                      if (!permsHealth) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Access restricted by primary parent.',
-                            ),
-                          ),
-                        );
-                      } else {
-                        context.push('/health-reports');
-                      }
-                    },
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(10.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.royalBlue.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.assessment_rounded,
-                            color: AppColors.royalBlue,
-                            size: 22.r,
-                          ),
-                        ),
-                        SizedBox(width: 14.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Full Telemetry Reports & History',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 14.5.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.navyDeep,
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                'View historical charts, cardiac logs, and export PDFs',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11.sp,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 14.r,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+              const SizedBox(height: 12),
 
-          // Bottom Bar Navigation
-          const Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: BottomNavigation(currentIndex: 1),
+              // AI Clinical Disclaimer Reassurance
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.plumDuskDark : AppColors.blush.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 16,
+                      color: AppColors.mutedPlum,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'AI insights complement parent care and are not a substitute for medical diagnoses.',
+                        style: TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 11,
+                          color: isDark ? AppColors.cream.withValues(alpha: 0.7) : AppColors.textSecondary,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
+      bottomNavigationBar: const BottomNavigation(currentIndex: 1),
     );
   }
 
-  /// SINGLE COMPACT AI ANALYSIS CARD (Takes ~15-20% viewport height)
-  Widget _buildSingleAiAnalysisCard(PredictiveHealthState state) {
-    final statusText = state.overallStatusText.isNotEmpty
-        ? state.overallStatusText
-        : "Your baby's monitored patterns look stable today.";
+  /// B. AI Health Analysis Insight Card
+  Widget _buildAiHealthAnalysisCard(
+    BuildContext context,
+    bool isDark,
+    bool hasData,
+    PredictiveHealthState aiState,
+  ) {
+    // When data is missing, offline or stale: NEVER show "Stable Patterns" or "Vitals OK"
+    final statusLabel = hasData
+        ? (aiState.isAnalyzing ? 'Analyzing Monitored Data...' : aiState.overallLevel.displayName)
+        : 'Telemetry Standby';
+    final statusBadgeColor = hasData
+        ? (aiState.isAnalyzing ? AppColors.statusCaution : aiState.overallLevel.color)
+        : AppColors.statusCaution;
 
-    final recommendationText = (state.recommendations.isNotEmpty)
-        ? state.recommendations.first.title
-        : 'Maintain current nursery temperature and humidity range.';
+    final summaryText = hasData
+        ? (aiState.overallStatusText.isNotEmpty
+            ? aiState.overallStatusText
+            : "Monitored vitals and sleep patterns are currently being tracked.")
+        : "Smart cradle telemetry is offline or disconnected. Connect device to resume live AI pattern tracking.";
 
-    return ClayContainer(
-      borderRadius: 22,
-      padding: EdgeInsets.all(16.r),
+    final recommendationText = hasData
+        ? (aiState.recommendations.isNotEmpty
+            ? aiState.recommendations.first.title
+            : "Maintain current nursery environment and feeding schedule.")
+        : "Verify cradle Wi-Fi and power connection to update clinical health insights.";
+
+    final lastUpdated = hasData ? aiState.lastAnalysisTimeStr : 'No active stream';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark ? AppColors.plumDuskLight : AppColors.blush,
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF3A2F4B).withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header: Status tag & last updated
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 8.r,
-                    height: 8.r,
-                    decoration: const BoxDecoration(
-                      color: AppColors.statusNormal,
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: statusBadgeColor,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  SizedBox(width: 6.w),
+                  const SizedBox(width: 8),
                   Text(
-                    'Stable Patterns',
+                    statusLabel,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.statusNormal,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: statusBadgeColor,
                     ),
                   ),
                 ],
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: AppColors.blush,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Text(
-                  '● Vitals OK',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.terracotta,
-                  ),
+              Text(
+                lastUpdated,
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? AppColors.cream.withValues(alpha: 0.6) : AppColors.textSecondary,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          const SizedBox(height: 10),
+
+          // Summary Text
           Text(
-            statusText,
+            summaryText,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.sp,
+              fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.navyDeep,
+              color: isDark ? AppColors.cream : AppColors.deepPlum,
               height: 1.4,
             ),
           ),
-          SizedBox(height: 10.h),
+          const SizedBox(height: 12),
+
+          // Recommendation Callout
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.blush,
-              borderRadius: BorderRadius.circular(12.r),
+              color: isDark ? AppColors.plumDuskDark : AppColors.blush.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.lightbulb_rounded,
+                const Icon(
+                  Icons.auto_awesome_rounded,
                   color: AppColors.honeyGoldDark,
-                  size: 15.r,
+                  size: 16,
                 ),
-                SizedBox(width: 8.w),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     recommendationText,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5.sp,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.deepPlum,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? AppColors.cream : AppColors.deepPlum,
                     ),
                   ),
                 ),
@@ -481,90 +532,119 @@ class _PredictiveHealthScreenState
     );
   }
 
-  /// COMPACT 2-COLUMN SENSOR GRID TILE
-  Widget _buildGridSensorTile({
-    required String sensorId,
+  /// C. Compact 2-Column Sensor Grid Card (Consistent Dimensions, No Excessive Blank Space)
+  Widget _buildMetricGridCard({
+    required bool isDark,
     required String title,
     required String value,
+    required String unit,
     required String status,
+    required Color statusColor,
     required IconData icon,
-    required Color iconBgColor,
     required Color iconColor,
-    required bool isRestricted,
+    required IconData trendIcon,
+    required VoidCallback onTap,
   }) {
-    return ClayContainer(
-      onTap: () {
-        if (isRestricted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Access restricted by primary parent.'),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isDark ? AppColors.plumDuskLight : AppColors.blush,
+            width: 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF3A2F4B).withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-          );
-        } else {
-          context.push('/wellness-monitoring/report?sensor=$sensorId');
-        }
-      },
-      borderRadius: 20,
-      padding: EdgeInsets.all(14.r),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: EdgeInsets.all(7.r),
-                decoration: BoxDecoration(
-                  color: iconBgColor,
-                  shape: BoxShape.circle,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Top: Icon & Status Chip
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.plumDuskDark : AppColors.blush,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 16, color: iconColor),
                 ),
-                child: Icon(icon, size: 18.r, color: iconColor),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: AppColors.royalBlue.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  status,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.royalBlue,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    status,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: statusColor,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+              ],
+            ),
+
+            // Bottom: Title & Value with Unit
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Nunito',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? AppColors.cream.withValues(alpha: 0.7) : AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.navyDeep,
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      value,
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? AppColors.cream : AppColors.deepPlum,
+                      ),
+                    ),
+                    if (unit.isNotEmpty) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        unit,
+                        style: TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? AppColors.cream.withValues(alpha: 0.6) : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+﻿import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +15,7 @@ import '../features/reports/presentation/screens/predictive_health_screen.dart';
 import '../features/dashboard/presentation/screens/telemetry_history_screen.dart';
 import '../features/dashboard/presentation/screens/wellness_monitoring_screen.dart';
 import '../features/dashboard/presentation/screens/sensor_report_screen.dart';
+import '../features/monitoring/presentation/screens/live_monitoring_screen.dart';
 import '../features/caregivers/presentation/screens/caregiver_access_screen.dart';
 import '../features/caregivers/presentation/screens/create_caregiver_access_screen.dart';
 import '../features/caregivers/presentation/screens/caretaker_management_screen.dart';
@@ -79,6 +80,7 @@ class AppRoutes {
   static const String predictiveHealth = '/predictive-health';
   static const String telemetryHistory = '/telemetry-history';
   static const String wellnessMonitoring = '/wellness-monitoring';
+  static const String liveMonitoring = '/live-monitoring';
   static const String sensorReport = '/wellness-monitoring/report';
   static const String caregiverAccess = '/caregiver-access';
   static const String createCaregiverAccess = '/caregiver/create';
@@ -172,9 +174,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
         final isCaregiver = auth.session?.role == UserRole.caregiver;
 
-        // Caregiver role route restrictions: redirect subscription purchase and parent management screens
+        // Caregiver role route restrictions
         if (isCaregiver) {
           final loc = state.matchedLocation;
+          final hasActivePerm =
+              auth.session?.hasActiveCaregiverPermission ?? false;
 
           // Caretakers cannot manage caregivers or edit parent details
           final isParentOnlyRoute =
@@ -187,8 +191,27 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             return AppRoutes.home;
           }
 
-          // Caretakers must never land on subscription purchase screens
-          if (loc == AppRoutes.aiSubscription || loc == AppRoutes.aiPurchase) {
+          // When caregiver access is revoked, expired, or not yet granted,
+          // restrict access strictly to Home (Join QR), QR Join, and Profile section.
+          if (!hasActivePerm) {
+            final isAllowedWhenRestricted =
+                loc == AppRoutes.home ||
+                loc == AppRoutes.joinSharedBaby ||
+                loc == AppRoutes.caregiverAcceptInvite ||
+                loc == AppRoutes.profile ||
+                loc == AppRoutes.profileEdit ||
+                loc == AppRoutes.settingsNotifications ||
+                loc == AppRoutes.settingsPrivacy ||
+                loc == AppRoutes.helpCenter ||
+                isLoggingInOrRegistering ||
+                loc == AppRoutes.splash;
+
+            if (!isAllowedWhenRestricted) {
+              return AppRoutes.home;
+            }
+          } else if (loc == AppRoutes.aiSubscription ||
+              loc == AppRoutes.aiPurchase) {
+            // Caretakers must never land on subscription purchase screens
             return AppRoutes.aiMonitoring;
           }
         }
@@ -200,55 +223,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           return null;
         }
 
-        // MANDATORY SMART CRADLE CONNECTION GUARD (Parent accounts only)
-        if (!isCaregiver) {
-          final deviceState = ref.read(deviceProvider);
-
-          // Wait if devices are actively scanning and no cached devices are present yet
-          if (deviceState.isScanning && deviceState.devices.isEmpty) {
-            return null;
-          }
-
-          final hasPairedCradle = deviceState.devices.isNotEmpty;
-
-          final isAllowedWithoutDevice =
-              state.matchedLocation == AppRoutes.devicePairing ||
-              state.matchedLocation == AppRoutes.onboarding ||
-              state.matchedLocation == AppRoutes.profileEdit ||
-              state.matchedLocation == AppRoutes.helpCenter ||
-              state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.splash;
-
-          if (!hasPairedCradle && !isAllowedWithoutDevice) {
-            debugPrint(
-              '[RouterRedirect] Parent has 0 paired cradles. Redirecting from ${state.matchedLocation} to ${AppRoutes.devicePairing}.',
-            );
-            return AppRoutes.devicePairing;
-          }
-        }
-
         // Role-based login redirection verification
         if (isLoggingInOrRegistering ||
             state.matchedLocation == AppRoutes.splash ||
             isGoingToOnboarding) {
-          if (isCaregiver) {
-            final hasActivePerm =
-                auth.session?.hasActiveCaregiverPermission ?? false;
-            if (hasActivePerm) {
-              return AppRoutes.home;
-            }
-            return AppRoutes.joinSharedBaby;
-          }
-
-          final deviceState = ref.read(deviceProvider);
-          if (deviceState.isScanning && deviceState.devices.isEmpty) {
-            return null;
-          }
-
-          if (deviceState.devices.isEmpty) {
-            return AppRoutes.devicePairing;
-          }
-          // Parent account with paired cradle device: open baby dashboard directly
           return AppRoutes.home;
         }
         return null;
@@ -369,6 +347,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.wellnessMonitoring,
         builder: (context, state) => const WellnessMonitoringScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.liveMonitoring,
+        builder: (context, state) => const LiveMonitoringScreen(),
       ),
       GoRoute(
         path: AppRoutes.sensorReport,

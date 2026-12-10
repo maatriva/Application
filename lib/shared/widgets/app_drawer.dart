@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,11 +33,11 @@ class AppDrawer extends ConsumerWidget {
             decoration: BoxDecoration(
               color: isDark ? AppColors.plumDusk : AppColors.warmWhite,
               borderRadius: BorderRadius.circular(28),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                   color: AppColors.plumShadow,
                   blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  offset: Offset(0, 8),
                 ),
               ],
             ),
@@ -80,7 +80,7 @@ class AppDrawer extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Maatriva is a premium, AI-powered smart baby monitoring ecosystem designed by pediatric specialists and IoT engineers. Our mission is to provide mothers and caregivers with clinical-grade, predictive health analytics and soothing automation to ensure every child sleeps safe and grows healthy.',
+                  'Maatriva is a premium, AI-powered smart baby monitoring ecosystem designed by pediatric specialists and IoT engineers. Our mission is to provide parents and caregivers with clinical-grade, predictive health analytics and soothing automation to ensure every child sleeps safe and grows healthy.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
@@ -201,7 +201,7 @@ class AppDrawer extends ConsumerWidget {
                   color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.help_outline_rounded,
                   color: AppColors.terracotta,
                   size: 30,
@@ -272,7 +272,7 @@ class AppDrawer extends ConsumerWidget {
                   color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.lock_outline_rounded,
                   color: AppColors.terracotta,
                   size: 30,
@@ -343,7 +343,7 @@ class AppDrawer extends ConsumerWidget {
                   color: isDark ? AppColors.plumDuskLight : AppColors.blush,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.description_outlined,
                   color: AppColors.terracotta,
                   size: 30,
@@ -407,7 +407,7 @@ class AppDrawer extends ConsumerWidget {
           ),
           title: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.lock_outline_rounded,
                 color: AppColors.statusCaution,
                 size: 24,
@@ -1059,11 +1059,11 @@ class AppDrawer extends ConsumerWidget {
                         offset: const Offset(0, 4),
                       ),
                     ]
-                  : [
+                  : const [
                       BoxShadow(
                         color: AppColors.plumShadow,
                         blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        offset: Offset(0, 2),
                       ),
                     ],
             ),
@@ -1125,7 +1125,7 @@ class AppDrawer extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.lock_rounded,
                           size: 10,
                           color: AppColors.statusCaution,

@@ -8,6 +8,7 @@ import 'package:maatriva/features/dashboard/presentation/providers/dashboard_pro
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:maatriva/features/authentication/presentation/providers/auth_provider.dart';
+import 'package:maatriva/features/profile/provider/profile_provider.dart';
 import 'package:maatriva/shared/models/user_session.dart';
 
 class CameraCard extends ConsumerStatefulWidget {
@@ -20,12 +21,6 @@ class CameraCard extends ConsumerStatefulWidget {
 class _CameraCardState extends ConsumerState<CameraCard> {
   @override
   void dispose() {
-    // Clean up WebRTC connection when screen/card is disposed
-    Future.microtask(() {
-      if (mounted) {
-        ref.read(webrtcServiceProvider.notifier).disconnectStream();
-      }
-    });
     super.dispose();
   }
 
@@ -60,7 +55,8 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         height: 230,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          color: AppColors.plumDuskDark,
+          color: AppColors.warmWhite,
+          border: Border.all(color: AppColors.blush, width: 1.2),
           boxShadow: AppColors.softShadow,
         ),
         padding: const EdgeInsets.all(20),
@@ -79,7 +75,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 style: GoogleFonts.outfit(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.cream,
+                  color: AppColors.deepPlum,
                 ),
               ),
               const SizedBox(height: 6),
@@ -88,7 +84,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
-                  color: Colors.white70,
+                  color: AppColors.mutedPlum,
                 ),
               ),
             ],
@@ -103,7 +99,14 @@ class _CameraCardState extends ConsumerState<CameraCard> {
 
     final baby = dashboardState.baby;
     final babyId = baby?.id;
-    final babyName = baby?.name ?? 'Baby';
+    final profileBabyName = ref.watch(
+      profileProvider.select((s) => s.babyName),
+    );
+    final babyName = (baby?.name.trim().isNotEmpty == true)
+        ? baby!.name.trim()
+        : (profileBabyName.trim().isNotEmpty
+              ? profileBabyName.trim()
+              : 'Baby');
 
     // Auto-connect stream if disconnected, baby ID is available, and user has permission
     if (babyId != null && babyId.isNotEmpty) {
@@ -175,6 +178,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'NURSERY LIVE FEED',
@@ -193,13 +197,18 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                     ),
                   ],
                 ),
-                Text(
-                  'POWER AC Power   |   TEMP $tempText   HUMIDITY $humidityText',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
-                    fontSize: 8,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.2,
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'POWER AC   |   TEMP $tempText   HUM $humidityText',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
               ],
@@ -412,7 +421,7 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         );
       case WebrtcStatus.connecting:
         return Container(
-          color: AppColors.plumDuskDark,
+          color: const Color(0xFFFBF4ED),
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -425,9 +434,9 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                 Text(
                   'Establishing secure cradle stream...',
                   style: TextStyle(
-                    color: AppColors.cream.withValues(alpha: 0.7),
+                    color: AppColors.deepPlum.withValues(alpha: 0.8),
                     fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -436,29 +445,29 @@ class _CameraCardState extends ConsumerState<CameraCard> {
         );
       case WebrtcStatus.offline:
         return Container(
-          color: AppColors.plumDuskDark,
+          color: const Color(0xFFFBF4ED),
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.videocam_off_rounded,
-                  color: Colors.white24,
+                  color: AppColors.terracottaSoft,
                   size: 42,
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Cradle Camera is Offline',
                   style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
+                    color: AppColors.deepPlum,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Auto-checking camera connection...',
-                  style: TextStyle(color: Colors.white30, fontSize: 10),
+                  style: TextStyle(color: AppColors.mutedPlum, fontSize: 11),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
@@ -467,14 +476,18 @@ class _CameraCardState extends ConsumerState<CameraCard> {
                   icon: const Icon(Icons.refresh_rounded, size: 14),
                   label: const Text(
                     'Reconnect Camera',
-                    style: TextStyle(fontSize: 11),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.terracotta,
                     foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,

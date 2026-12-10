@@ -49,6 +49,8 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
   StreamSubscription? _caregiverPermsSub;
   StreamSubscription? _wsStateSubscription;
   bool _isReconnecting = false;
+  bool _isRemoteDescriptionSet = false;
+  final List<Map<String, dynamic>> _pendingIceCandidates = [];
 
   WebrtcNotifier(this._wsService) : super(WebrtcState.initial()) {
     _listenToSocketState();
@@ -79,6 +81,12 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
             '[WebRTC] Camera permission disabled by parent. Disconnecting WebRTC stream...',
           );
           disconnectStream();
+        } else if (_currentBabyId != null &&
+            state.status != WebrtcStatus.streaming) {
+          debugPrint(
+            '[WebRTC] Camera permission enabled by parent. Reconnecting WebRTC stream...',
+          );
+          reconnectStream();
         }
       }
     });
@@ -135,7 +143,11 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     try {
       await initializeRenderer();
 
-      // Register signaling callbacks
+      // Register signaling callbacks (clear stale listeners first to avoid duplicates on reconnect)
+      _wsService.unregisterHandler('camera-status');
+      _wsService.unregisterHandler('offer');
+      _wsService.unregisterHandler('ice-candidate');
+      _wsService.unregisterHandler('join:error');
       _wsService.registerHandler('camera-status', _handleCameraStatus);
       _wsService.registerHandler('offer', _handleOffer);
       _wsService.registerHandler('ice-candidate', _handleIceCandidate);
@@ -211,10 +223,14 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     await _cleanupPeerConnection();
 
     _currentBabyId = null;
-    state = WebrtcState.initial();
+    if (mounted) {
+      state = WebrtcState.initial();
+    }
   }
 
   Future<void> _cleanupPeerConnection() async {
+    _isRemoteDescriptionSet = false;
+    _pendingIceCandidates.clear();
     if (_peerConnection != null) {
       debugPrint('[WebRTC] Disposing peer connection');
       try {
@@ -226,7 +242,13 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     }
 
     _remoteStream = null;
-    videoRenderer.srcObject = null;
+    if (_isRendererInitialized) {
+      try {
+        videoRenderer.srcObject = null;
+      } catch (e) {
+        debugPrint('[WebRTC] Error setting srcObject null: $e');
+      }
+    }
   }
 
   void _scheduleAutoReconnect() {
@@ -293,8 +315,8 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
 
   void _handleJoinError(dynamic data) {
     debugPrint('[WebRTC] join:error received: $data');
-    final errMsg = (data is Map && data['error'] != null)
-        ? data['error'].toString()
+    final errMsg = (data is Map && (data['error'] ?? data['message']) != null)
+        ? (data['error'] ?? data['message']).toString()
         : 'Access denied to camera feed';
     final graceful =
         errMsg.toLowerCase().contains('denied') ||
@@ -405,7 +427,26 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
       await pc.setRemoteDescription(
         RTCSessionDescription(sdpMap['sdp'], sdpMap['type']),
       );
+      _isRemoteDescriptionSet = true;
       debugPrint('[WebRTC] Remote Description Set');
+
+      if (_pendingIceCandidates.isNotEmpty) {
+        final queued = List<Map<String, dynamic>>.from(_pendingIceCandidates);
+        _pendingIceCandidates.clear();
+        for (final candidateMap in queued) {
+          try {
+            await pc.addCandidate(
+              RTCIceCandidate(
+                candidateMap['candidate'],
+                candidateMap['sdpMid'],
+                candidateMap['sdpMLineIndex'],
+              ),
+            );
+          } catch (e) {
+            debugPrint('[WebRTC] Error adding queued ICE candidate: $e');
+          }
+        }
+      }
 
       debugPrint('[WebRTC] Creating Answer');
       final answer = await pc.createAnswer();
@@ -433,14 +474,20 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
     debugPrint('[WebRTC] ICE Candidate Received');
     if (data is! Map) return;
     final candidateMap = data['candidate'];
-    if (candidateMap == null || _peerConnection == null) return;
+    if (candidateMap is! Map) return;
+    final typedMap = Map<String, dynamic>.from(candidateMap);
+
+    if (_peerConnection == null || !_isRemoteDescriptionSet) {
+      _pendingIceCandidates.add(typedMap);
+      return;
+    }
 
     try {
       await _peerConnection!.addCandidate(
         RTCIceCandidate(
-          candidateMap['candidate'],
-          candidateMap['sdpMid'],
-          candidateMap['sdpMLineIndex'],
+          typedMap['candidate'],
+          typedMap['sdpMid'],
+          typedMap['sdpMLineIndex'],
         ),
       );
       debugPrint('[WebRTC] ICE Candidate Added');
@@ -472,11 +519,15 @@ class WebrtcNotifier extends StateNotifier<WebrtcState> {
 
     _reconnectTimer?.cancel();
     _stopOfflinePolling();
-    disconnectStream().then((_) {
-      if (_isRendererInitialized) {
+    _cleanupPeerConnection();
+    if (_isRendererInitialized) {
+      try {
         videoRenderer.dispose();
+      } catch (e) {
+        debugPrint('[WebRTC] Error disposing videoRenderer: $e');
       }
-    });
+      _isRendererInitialized = false;
+    }
     super.dispose();
   }
 }

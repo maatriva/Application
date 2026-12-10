@@ -49,8 +49,9 @@ class DeviceCard extends StatelessWidget {
 
     // Color theme based on device status
     Color getStatusColor() {
-      if (!device.isConnected)
+      if (!device.isConnected) {
         return AppColors.textSecondary.withValues(alpha: 0.4);
+      }
       switch (device.status) {
         case 'Connected':
         case 'Online':
@@ -284,7 +285,7 @@ class DeviceCard extends StatelessWidget {
                   fit: BoxFit.contain,
                   child: Switch.adaptive(
                     value: isConnected,
-                    activeColor: AppColors.primary,
+                    activeTrackColor: AppColors.primary,
                     onChanged: onToggle,
                   ),
                 ),

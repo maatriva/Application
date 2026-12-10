@@ -233,7 +233,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
           SizedBox(width: 12.w),
           Switch.adaptive(
             value: value,
-            activeColor: AppColors.primary,
+            activeTrackColor: AppColors.primary,
             onChanged: onChanged,
           ),
         ],

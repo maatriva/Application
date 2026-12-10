@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,6 +90,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
           hasActiveCaregiverPerm = await verifyCaregiverActivePermissions(
             session,
           );
+        } else {
+          try {
+            await _ref.read(cacheServiceProvider).clearCaregiverGrantedSession();
+            _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
+          } catch (_) {}
         }
 
         final finalSession = session.copyWith(
@@ -100,6 +105,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
         );
         if (mounted) {
           state = AuthState.authenticated(finalSession);
+        }
+
+        // Returning user with valid session: ensure onboarding is marked complete
+        if (finalSession.email.isNotEmpty) {
+          try {
+            final prefs = _ref.read(sharedPreferencesProvider);
+            await prefs.setBool(
+              'maatriva_onboarding_completed_${finalSession.email}',
+              true,
+            );
+            await prefs.setBool(
+              'maatriva_welcome_completed_${finalSession.email}',
+              true,
+            );
+            await prefs.setBool('maatriva_onboarding_completed', true);
+            await prefs.setBool('maatriva_welcome_completed', true);
+          } catch (_) {}
         }
 
         if (userRole == UserRole.caregiver) {
@@ -146,6 +168,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         email: email,
         password: password,
       );
+      ApiClient.resetSessionExpiredGuard();
       final userSession = session.email.isEmpty
           ? session.copyWith(email: email)
           : session;
@@ -153,10 +176,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
         '[AUTH] Login successful! Session issued for userId=${userSession.id}, role=${userSession.role.name}.',
       );
 
+      if (userSession.role != UserRole.caregiver) {
+        _caregiverPermissionTimer?.cancel();
+        _caregiverPermissionTimer = null;
+        _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
+      }
+
       bool hasActiveCaregiverPerm = false;
       if (userSession.role == UserRole.caregiver) {
         hasActiveCaregiverPerm = await verifyCaregiverActivePermissions(
           userSession,
+          true,
         );
       }
 
@@ -169,8 +199,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         final existingGrantedSession = cache.getCaregiverGrantedSession();
         await cache.clearCache();
 
-        // Preserve active caregiver session if time is remaining
-        if (existingGrantedSession != null) {
+        // Preserve active caregiver session only for a caregiver with valid remaining time
+        if (userSession.role == UserRole.caregiver &&
+            hasActiveCaregiverPerm &&
+            existingGrantedSession != null) {
           final expiresAtStr = existingGrantedSession['expiresAt'] as String?;
           if (expiresAtStr != null) {
             final expiresAt = DateTime.tryParse(expiresAtStr)?.toUtc();
@@ -184,6 +216,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
           } else {
             await cache.cacheCaregiverGrantedSession(existingGrantedSession);
           }
+        } else if (userSession.role != UserRole.caregiver ||
+            !hasActiveCaregiverPerm) {
+          _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
         }
 
         _ref.invalidate(dashboardProvider);
@@ -196,15 +231,38 @@ class AuthNotifier extends StateNotifier<AuthState> {
         _ref.invalidate(alertsProvider);
       } catch (_) {}
 
-      // Existing user logging in: bypass onboarding directly to Dashboard
-      await _ref.read(onboardingProvider.notifier).completeOnboarding();
-
       if (mounted) {
         state = AuthState.authenticated(finalSession);
         debugPrint(
           '[AUTH] AuthState updated to authenticated (hasActiveCaregiverPermission=$hasActiveCaregiverPerm). Navigating to Dashboard.',
         );
       }
+
+      if (userSession.role == UserRole.caregiver) {
+        _startCaregiverRevocationCheckTimer();
+      }
+
+      // Existing user logging in: mark onboarding complete in preferences for this email
+      try {
+        final prefs = _ref.read(sharedPreferencesProvider);
+        if (finalSession.email.isNotEmpty) {
+          await prefs.setBool(
+            'maatriva_onboarding_completed_${finalSession.email}',
+            true,
+          );
+          await prefs.setBool(
+            'maatriva_welcome_completed_${finalSession.email}',
+            true,
+          );
+        }
+        await prefs.setBool('maatriva_onboarding_completed', true);
+        await prefs.setBool('maatriva_welcome_completed', true);
+        await _ref.read(onboardingProvider.notifier).completeOnboarding();
+      } catch (_) {}
+
+      try {
+        await _ref.read(deviceProvider.notifier).loadDevices();
+      } catch (_) {}
 
       _loadProfileInBackground();
       _registerPushTokenInBackground();
@@ -260,6 +318,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         lastName: lastName,
         role: role,
       );
+      ApiClient.resetSessionExpiredGuard();
 
       final requestedRole = parseRole(role);
       if (session.role != requestedRole) {
@@ -302,6 +361,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       try {
         final cache = _ref.read(cacheServiceProvider);
         await cache.clearCache();
+        if (!hasActiveCaregiverPerm) {
+          _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
+        }
         _ref.invalidate(dashboardProvider);
         _ref.invalidate(profileProvider);
         _ref.invalidate(healthReportsProvider);
@@ -311,6 +373,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         _ref.invalidate(notificationsProvider);
         _ref.invalidate(alertsProvider);
       } catch (_) {}
+
+      if (session.role == UserRole.caregiver) {
+        _startCaregiverRevocationCheckTimer();
+      }
 
       _loadProfileInBackground();
       _registerPushTokenInBackground();
@@ -347,14 +413,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
         .catchError((err) {
           debugPrint('[PROFILE] Background profile fetch notice: $err');
           final errStr = err.toString().toLowerCase();
-          if (errStr.contains('401') ||
+          final isAuthFailure =
+              (err is ApiException && err.statusCode == 401) ||
+              errStr.contains('401') ||
               errStr.contains('unauthorized') ||
-              errStr.contains('404') ||
-              errStr.contains('not found') ||
               errStr.contains('invalid token') ||
-              errStr.contains('user not found')) {
+              errStr.contains('user not found');
+          if (isAuthFailure) {
             debugPrint(
-              '[AUTH] User account deleted or session revoked on server. Triggering auto-logout!',
+              '[AUTH] Session unauthorized or user deleted on server. Triggering auto-logout!',
             );
             logout();
           }
@@ -512,6 +579,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         );
         final cache = _ref.read(cacheServiceProvider);
         await cache.clearCaregiverGrantedSession();
+        _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
         if (mounted &&
             state.session != null &&
             state.session!.hasActiveCaregiverPermission != false) {
@@ -523,6 +591,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
     } catch (e) {
       debugPrint('[Caregiver] Permission verification error: $e');
+      _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
       if (mounted &&
           state.session != null &&
           state.session!.hasActiveCaregiverPermission != false) {
@@ -536,10 +605,43 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Clears active caregiver baby monitoring access while keeping the caregiver
+  /// account signed in so they return to the QR scan screen.
+  Future<void> revokeCaregiverBabyAccess() async {
+    try {
+      final cache = _ref.read(cacheServiceProvider);
+      await cache.clearCaregiverGrantedSession();
+      await cache.sharedPreferences.remove('maatriva_cache_selected_baby');
+      await cache.sharedPreferences.remove('maatriva_cache_selected_baby_id');
+      await cache.sharedPreferences.remove('maatriva_cache_selected_baby_name');
+      _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
+      _lastCaregiverCheckTime = DateTime.now();
+      _lastCaregiverCheckResult = false;
+      _ref.invalidate(dashboardProvider);
+    } catch (_) {}
+
+    if (mounted &&
+        state.session != null &&
+        state.session!.role == UserRole.caregiver &&
+        state.session!.hasActiveCaregiverPermission != false) {
+      state = AuthState.authenticated(
+        state.session!.copyWith(hasActiveCaregiverPermission: false),
+      );
+    }
+  }
+
   Future<void> logout() async {
     debugPrint(
       '[AUTH] Logout initiated by user. Updating state to unauthenticated immediately.',
     );
+
+    _caregiverPermissionTimer?.cancel();
+    _caregiverPermissionTimer = null;
+    _lastCaregiverCheckTime = null;
+    _lastCaregiverCheckResult = null;
+    try {
+      _ref.read(caregiverSessionExpiryProvider.notifier).state = null;
+    } catch (_) {}
 
     // 1. Immediately update auth state to unauthenticated so GoRouter redirects instantly
     state = AuthState.unauthenticated();
@@ -601,21 +703,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           debugPrint(
             '[CaregiverRevocation] Parent revoked access! Invalidation triggered.',
           );
-          final cache = _ref.read(cacheServiceProvider);
-          await cache.clearCaregiverGrantedSession();
-          await cache.sharedPreferences.remove('maatriva_cache_selected_baby');
-          await cache.sharedPreferences.remove(
-            'maatriva_cache_selected_baby_id',
-          );
-          await cache.sharedPreferences.remove(
-            'maatriva_cache_selected_baby_name',
-          );
-          _ref.invalidate(dashboardProvider);
-          if (mounted && state.session != null) {
-            state = AuthState.authenticated(
-              state.session!.copyWith(hasActiveCaregiverPermission: false),
-            );
-          }
+          await revokeCaregiverBabyAccess();
         }
       }
     });
